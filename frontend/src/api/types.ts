@@ -12,6 +12,8 @@ export interface Player {
   class: string | null;
   team: Team;
   diedAt: number | null;
+  /** Voluntary arena departure - /afk or the minimap leave button (ARF >= 1.5). */
+  leftAt: number | null;
 }
 
 export interface MatchMetadata {
@@ -260,6 +262,32 @@ export interface ArenaPrinciplesDoc {
   title: string;
   intro: ArenaPrincipleBlock[];
   principles: ArenaPrincipleEntry[];
+}
+
+/** One entry of the Common Mistakes taxonomy — a single named mistake type
+ * (not a match's own detected mistake, see `Mistake` above). */
+export interface MistakeEntry {
+  category: string;
+  categoryNumber: number;
+  title: string;
+  severity: string | null;
+  description: string | null;
+  examples: string[];
+  principles: string[];
+  indicators: string[];
+}
+
+export interface MistakeCategory {
+  number: number;
+  name: string;
+  mistakes: MistakeEntry[];
+}
+
+/** GET /brain/mistakes — db/files/mistakes/mistakes.md, parsed. */
+export interface MistakeTaxonomyDoc {
+  title: string;
+  intro: ArenaPrincipleBlock[];
+  categories: MistakeCategory[];
 }
 
 export interface SpellRecord {

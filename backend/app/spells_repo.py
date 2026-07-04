@@ -39,6 +39,7 @@ _PG_COLUMNS = (
     ("immunity_scope", "immunityScope"), ("dispel", "dispel"),
     ("trinket", "trinket"), ("cooldown_buff", "cooldownBuff"),
     ("noise", "noise"), ("class_signature", "classSignature"),
+    ("curated", "curated"),
     ("description", "description"), ("sources", "sources"),
 )
 _PG_SELECT_COLUMNS = ", ".join(col for col, _ in _PG_COLUMNS)
@@ -76,16 +77,43 @@ def _pg_by_id(spell_id: int) -> dict | None:
     return _pg_row_to_record(row) if row else None
 
 
-def _pg_all_tooltip_records() -> list[dict]:
+def _pg_all_records() -> list[dict]:
     from psycopg.rows import dict_row
     from .db import connection
     with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute(f"SELECT {_PG_SELECT_COLUMNS} FROM spells")
         rows = cur.fetchall()
+    return [_pg_row_to_record(r) for r in rows]
+
+
+def _pg_all_tooltip_records() -> list[dict]:
     return [
         {k: rec.get(k) for k in TOOLTIP_FIELDS}
-        for rec in (_pg_row_to_record(r) for r in rows)
+        for rec in _pg_all_records()
     ]
+
+
+def all_records() -> list[dict]:
+    """Every full spell record (all classification + fact fields), whichever
+    backend is active. Used to feed analyzer/spells.py's in-process cache -
+    see `sync_analyzer_cache()` - as well as anywhere the full record (not
+    just the tooltip subset) is needed."""
+    return _pg_all_records() if _use_pg() else spells_mod.all_spells()
+
+
+def sync_analyzer_cache() -> None:
+    """Make analyzer/spells.py (the pipeline's spell accessor) read from
+    Postgres instead of reference/spells.json when Postgres is the storage
+    backend - the DB is the source of truth for the running web app; the
+    JSON file remains the source of truth only for the standalone
+    `analyze.py` CLI, which never calls this. Call at backend startup and
+    after any write that changes the `spells` table (spell_import.py's
+    `upsert`) so the pipeline never analyzes against stale data.
+
+    A no-op in file mode (analyzer already reads the JSON file directly).
+    """
+    if _use_pg():
+        spells_mod.use_records(_pg_all_records())
 
 
 def upsert(record: dict) -> None:
@@ -133,6 +161,29 @@ def upsert(record: dict) -> None:
                 f"INSERT INTO spells ({', '.join(columns)}) VALUES ({placeholders})",
                 values,
             )
+
+
+# Compact fields for the "needs curation" list - just enough to find and
+# recognize the spell (Settings page), not the full record.
+UNCURATED_FIELDS = ("spellID", "name", "class", "category", "description")
+
+
+def uncurated_records() -> list[dict]:
+    """Spells with curated=False - stub-classified (analyzer/spell_build.py's
+    STUB_CLASSIFICATION), auto-imported by a live match and never reviewed by
+    a human/LLM since. Surfaced in Settings so that review backlog is
+    visible instead of silently accumulating."""
+    if _use_pg():
+        from psycopg.rows import dict_row
+        from .db import connection
+        with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(f"SELECT {_PG_SELECT_COLUMNS} FROM spells WHERE curated = FALSE")
+            rows = cur.fetchall()
+        recs = [_pg_row_to_record(r) for r in rows]
+    else:
+        recs = [r for r in spells_mod.all_spells() if not r.get("curated", True)]
+    recs.sort(key=lambda r: (r.get("name") or "").lower())
+    return [{k: r.get(k) for k in UNCURATED_FIELDS} for r in recs]
 
 
 def by_name(name: str) -> dict | None:

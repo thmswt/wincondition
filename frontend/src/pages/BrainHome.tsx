@@ -1,12 +1,18 @@
 import { useNavigate } from "react-router-dom";
-import { useArenaPrinciples, useClassGuides, useGuides } from "../api/hooks";
+import {
+  useArenaPrinciples,
+  useClassGuides,
+  useGuides,
+  useMistakeTaxonomy,
+} from "../api/hooks";
 import { PageHeader } from "../components/ui";
 
 // Mirrors frontend_mockup/ArenaMind.dc.html's Brain section. "Matchup Guides",
-// "Class & Talent Guides" and "Arena Principles" are backed by real data
-// (matchup_guides table / db/files/guides / db/files/principles Markdown);
-// the rest have no data model yet, so they're shown as present-but-disabled
-// rather than faked with mock content.
+// "Class & Talent Guides", "Arena Principles" and "Common Mistakes" are
+// backed by real data (matchup_guides table / db/files/guides /
+// db/files/principles / db/files/mistakes Markdown); the rest have no data
+// model yet, so they're shown as present-but-disabled rather than faked with
+// mock content.
 interface Category {
   key: string;
   icon: string;
@@ -48,6 +54,7 @@ const CATEGORIES: Category[] = [
     icon: "⚠",
     title: "Common Mistakes",
     desc: "Patterns the coach flags most.",
+    to: "/brain/mistakes",
   },
 ];
 
@@ -93,12 +100,15 @@ export default function BrainHome() {
   const { data } = useGuides();
   const { data: classGuides } = useClassGuides();
   const { data: principles } = useArenaPrinciples();
+  const { data: mistakes } = useMistakeTaxonomy();
 
   const countFor = (key: string): number | undefined => {
     if (key === "matchups") return data?.length;
     if (key === "classes")
       return classGuides?.reduce((n, c) => n + c.specs.length, 0);
     if (key === "principles") return principles?.principles.length;
+    if (key === "mistakes")
+      return mistakes?.categories.reduce((n, c) => n + c.mistakes.length, 0);
     return undefined;
   };
 

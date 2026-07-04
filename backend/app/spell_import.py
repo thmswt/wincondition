@@ -105,6 +105,7 @@ def _import_one(sid: int, name: str) -> None:
 
         if _use_pg():
             spells_repo.upsert(record)
+            spells_repo.sync_analyzer_cache()
         else:
             spell_store.append_spell(record)
 

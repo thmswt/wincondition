@@ -43,6 +43,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Attempts to cure 1 poison effect on the target, and 1 more poison effect every 2 seconds for 8 sec.",
     "sources": [
       "pipeline"
@@ -86,6 +87,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -134,6 +136,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases the target's Agility by 20 for 30 min.",
     "sources": [
       "pipeline"
@@ -186,7 +189,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "An aimed shot that increases ranged damage by 870 and reduces healing done to that target by 50%. Lasts 10 sec.",
     "sources": [
       "pipeline"
@@ -243,7 +247,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Ambush the target, causing 275% weapon damage plus 335 to the target. Must be stealthed and behind the target. Requires a dagger in the main hand. Awards 1 combo point.",
     "sources": [
       "pipeline"
@@ -293,6 +298,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Increases the effect of your next Curse of Doom or Curse of Agony by 50%, or your next Curse of Exhaustion by an additional 20%. Lasts 30 sec.",
     "sources": [
       "pipeline"
@@ -342,6 +348,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Amplifies magic used against the targeted party member, increasing damage taken from spells by up to 15 and healing spells by up to 30. Lasts 10 min.",
     "sources": [
       "pipeline"
@@ -385,6 +392,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -433,6 +441,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases your melee and ranged attack power by 200. Effect lasts for 20 sec.",
     "sources": [
       "pipeline"
@@ -483,6 +492,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -526,6 +536,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -574,6 +585,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Infuses the target's party with brilliance, increasing their Intellect by 40 for 1 hour.",
     "sources": [
       "pipeline"
@@ -622,7 +634,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Causes an explosion of arcane magic around the caster, causing 34 to 38 Arcane damage to all targets within 10 yards.",
     "sources": [
       "pipeline"
@@ -669,7 +682,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Increases the target's Intellect by 2 for 30 min.",
     "sources": [
       "pipeline"
@@ -719,7 +733,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Launches an Arcane Missile at the enemy, causing 265 Arcane damage.",
     "sources": [
       "pipeline"
@@ -769,7 +784,8 @@
     "trinket": false,
     "cooldownBuff": true,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "When activated, your spells deal 30% more damage while costing 30% more mana to cast. This effect lasts 15 sec.",
     "sources": [
       "pipeline"
@@ -819,7 +835,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "An instant shot that causes (Ranged Attack Power * 0.15 + 200) Arcane damage and dispels 1 Magic effect.",
     "sources": [
       "pipeline"
@@ -870,6 +887,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Silence all enemies within 8 yards for 2 sec. In addition, you gain 10 Mana for each Mana Tap charge currently affecting you.",
     "sources": [
       "pipeline"
@@ -932,6 +950,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -979,6 +998,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases the target's Armor by 120 for 30 min.",
     "sources": [
       "pipeline"
@@ -1031,7 +1051,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "The hunter takes on the aspects of a cheetah, increasing movement speed by 30%. If the hunter is struck, he will be dazed for 4 sec. Only one Aspect can be active at a time.",
     "sources": [
       "pipeline"
@@ -1080,7 +1101,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "The hunter takes on the aspects of a hawk, increasing ranged attack power by 155. Only one Aspect can be active at a time.",
     "sources": [
       "pipeline"
@@ -1128,7 +1150,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "The hunter takes on the aspects of a monkey, increasing chance to dodge by 8%. Only one Aspect can be active at a time.",
     "sources": [
       "pipeline"
@@ -1181,7 +1204,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "The hunter and group members within 30 yards take on the aspects of a pack of cheetahs, increasing movement speed by 30%. If a pack member is struck, they will be dazed for 4 sec. Only one Aspect can be active at a time.",
     "sources": [
       "pipeline"
@@ -1230,7 +1254,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "The hunter takes on the aspects of a viper, regenerating mana equal to up to 55% of his Intellect plus 35% of his level every 5 sec. The lower the hunter's current mana, the more mana will be regenerated. Only one Aspect can be active at a time.",
     "sources": [
       "pipeline"
@@ -1274,6 +1299,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -1326,7 +1352,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Automatically shoots the target until cancelled.",
     "sources": [
       "pipeline"
@@ -1374,7 +1401,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Increases all damage caused by 30% for 20 sec. Causes Forebearance, preventing the use of Divine Shield, Divine Protection, Blessing of Protection again for 1 min.",
     "sources": [
       "pipeline"
@@ -1427,6 +1455,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Banishes the enemy target, preventing all action but making it invulnerable for up to 30 sec. Only one target can be banished at a time. Only works on Demons and Elementals.",
     "sources": [
       "pipeline"
@@ -1477,6 +1506,7 @@
     "cooldownBuff": true,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "The druid's skin becomes as tough as bark. All damage taken is reduced by 20%. While protected, damaging attacks will not cause spellcasting delays. This spell is usable while stunned, frozen, incapacitated, feared or asleep. Lasts 12 sec.",
     "sources": [
       "pipeline"
@@ -1528,6 +1558,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Stuns the target for 4 sec.",
     "sources": [
       "pipeline"
@@ -1577,7 +1608,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "The warrior shouts, increasing the melee attack power of all party members within 20 yards by 306. Lasts 2 min.",
     "sources": [
       "pipeline"
@@ -1637,6 +1669,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "A balanced combat stance.",
     "sources": [
       "pipeline"
@@ -1690,6 +1723,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Shapeshift into bear form, increasing melee attack power by 120, armor contribution from items by 180%, and Stamina by 25%. Also protects the caster from Polymorph effects and allows the use of various bear abilities. The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
     "sources": [
       "pipeline"
@@ -1741,7 +1775,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "The warrior enters a berserker rage, becoming immune to Fear, Sap and Incapacitate effects and generating extra rage when taking damage. Lasts 10 sec.",
     "sources": [
       "pipeline"
@@ -1800,6 +1835,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "An aggressive stance. Critical hit chance is increased by 3% and all damage taken is increased by 10%.",
     "sources": [
       "pipeline"
@@ -1849,8 +1885,63 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases your casting and attack speed by 10% to 30%. At full health the speed increase is 10% with a greater effect up to 30% if you are badly hurt when you activate Berserking. Lasts 10 sec.",
     "sources": [
+      "pipeline"
+    ]
+  },
+  {
+    "spellID": 19574,
+    "name": "Bestial Wrath",
+    "class": "HUNTER",
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": 120.0,
+    "castTime": 0.0,
+    "gcd": 0.0,
+    "gcdCategory": "Normal",
+    "duration": null,
+    "school": "Physical",
+    "dispelType": null,
+    "mechanic": null,
+    "cost": "10% of base mana",
+    "range": 100.0,
+    "maxTargets": null,
+    "auraProcChance": null,
+    "effects": [
+      "Apply Aura: Mod Size % | Value: 50% | PVP Multiplier: 1",
+      "Apply Aura: Mod Damage Done % (Arcane, Fire, Frost, Holy, Nature, Physical, Shadow) | Value: 50% | PVP Multiplier: 1",
+      "Apply Aura: Immunity - Mechanic (Stunned) | PVP Multiplier: 1"
+    ],
+    "flags": [
+      "Cannot be used while shapeshifted",
+      "Unaffected by invulnerability",
+      "Generates no threat",
+      "Remove auras on immunity"
+    ],
+    "icon": "ability_druid_ferociousbite",
+    "important": false,
+    "interrupt": false,
+    "cc": false,
+    "ccKind": null,
+    "ccSchool": null,
+    "drCategory": null,
+    "cooldownCategory": "offensive",
+    "offensive": true,
+    "defensive": false,
+    "burst": true,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": true,
+    "curated": true,
+    "description": "Send your pet into a rage causing 50% additional damage for 18 sec. While enraged, the beast does not feel pity or remorse or fear and it cannot be stopped unless killed.",
+    "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -1900,6 +1991,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Heals a friendly target and the caster for 1053 to 1350. Low threat.",
     "sources": [
       "pipeline"
@@ -1943,6 +2035,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Bite the enemy, causing 108 to 132 damage.",
     "sources": [
       "pipeline"
@@ -1991,6 +2084,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -2034,6 +2128,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -2085,6 +2180,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Heals the target over 6 sec.",
     "sources": [
       "pipeline"
@@ -2135,6 +2231,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -2185,6 +2282,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Places a Blessing on the friendly target, granting immunity to movement impairing effects for 10 sec. Players may only have one Blessing on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -2233,7 +2331,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Places a Blessing on the friendly target, increasing total stats by 10% for 10 min. Players may only have one Blessing on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -2284,6 +2383,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Places a Blessing on the friendly target, increasing the effects of Holy Light spells used on the target by up to 580 and the effects of Flash of Light spells used on the target by up to 185. Lasts 10 min. Players may only have one Blessing on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -2333,7 +2433,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Places a Blessing on the friendly target, increasing attack power by 220 for 10 min. Players may only have one Blessing on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -2385,6 +2486,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "A targeted party member is protected from all physical attacks for 10 sec, but during that time they cannot attack or use physical abilities. Players may only have one Blessing on them per Paladin at any one time. Once protected, the target cannot be made invulnerable by Divine Shield, Divine Protection or Blessing of Protection again for 1 min.",
     "sources": [
       "pipeline"
@@ -2434,6 +2536,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Places a Blessing on the friendly target, reducing damage dealt from all sources by up to 24 for 10 min. In addition, when the target blocks a melee attack the attacker will take 35 Holy damage. Players may only have one Blessing on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -2477,6 +2580,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -2523,6 +2627,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Increases damage and healing done by magical spells and effects by up to 155 for 20 sec.",
     "sources": [
       "pipeline"
@@ -2573,7 +2678,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Places a Blessing on the friendly target, restoring 41 mana every 5 seconds for 10 min. Players may only have one Blessing on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -2626,6 +2732,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Blinds the target, causing it to wander disoriented for up to 10 sec. Any damage caused will remove the effect.",
     "sources": [
       "pipeline"
@@ -2677,6 +2784,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Teleports the caster 20 yards forward, unless something is in the way. Also frees the caster from stuns and bonds.",
     "sources": [
       "pipeline"
@@ -2730,7 +2838,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Ice shards pelt the target area doing ( 26 * 8) Frost damage over 8 sec.",
     "sources": [
       "pipeline"
@@ -2782,6 +2891,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -2825,6 +2935,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -2877,6 +2988,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases attack power by 6, but reduces healing effects on you by 50%. Lasts 15 sec.",
     "sources": [
       "pipeline"
@@ -2924,6 +3036,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Increases party members' Stamina by 70.",
     "sources": [
       "pipeline"
@@ -2975,6 +3088,7 @@
     "cooldownBuff": true,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Increases melee, ranged, and spell casting speed by 30% for all party members. Lasts 40 sec.",
     "sources": [
       "pipeline"
@@ -3024,7 +3138,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Generates 10 rage at the cost of health, and then generates an additional 10 rage over 10 sec.",
     "sources": [
       "pipeline"
@@ -3072,7 +3187,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -3122,6 +3238,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summons your pet to you.",
     "sources": [
       "pipeline"
@@ -3176,8 +3293,66 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Shapeshift into cat form, increasing melee attack power by 40 plus Agility. Also protects the caster from Polymorph effects and allows the use of various cat abilities. The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
     "sources": [
+      "pipeline"
+    ]
+  },
+  {
+    "spellID": 11578,
+    "name": "Charge",
+    "class": "WARRIOR",
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": 15.0,
+    "castTime": 0.0,
+    "gcd": 0.0,
+    "gcdCategory": null,
+    "duration": null,
+    "school": "Physical",
+    "dispelType": null,
+    "mechanic": null,
+    "cost": null,
+    "range": 25.0,
+    "maxTargets": null,
+    "auraProcChance": null,
+    "effects": [
+      "Charge | Value: 1 | PVP Multiplier: 1",
+      "Dummy | Value: 150 | Radius: 0 yards | PVP Multiplier: 1 | Server-side script",
+      "Trigger Spell Charge Stun"
+    ],
+    "flags": [
+      "Is Ability",
+      "Cannot be used while shapeshifted",
+      "Do Not Sheath",
+      "Cannot be used in combat",
+      "Unaffected by invulnerability",
+      "Generates no threat",
+      "Attack on Charge to Unit"
+    ],
+    "icon": "ability_warrior_charge",
+    "important": false,
+    "interrupt": false,
+    "cc": true,
+    "ccKind": "stun",
+    "ccSchool": "physical",
+    "drCategory": "stun",
+    "cooldownCategory": "cc",
+    "offensive": false,
+    "defensive": false,
+    "burst": false,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": true,
+    "curated": true,
+    "description": "Charge an enemy, generate 15 rage, and stun it for 1 sec. Cannot be used in combat.",
+    "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -3226,6 +3401,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Chastise the target, causing 370 to 430 Holy damage and Immobilizing them for up to 2 sec. Only works against Humanoids. This spell causes very low threat.",
     "sources": [
       "pipeline"
@@ -3281,6 +3457,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Stuns the target for 4 sec. Must be stealthed. Awards 2 combo points.",
     "sources": [
       "pipeline"
@@ -3331,6 +3508,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -3383,6 +3561,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -3434,6 +3613,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Claw the enemy, causing 190 additional damage. Awards 1 combo point.",
     "sources": [
       "pipeline"
@@ -3483,7 +3663,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Cleanses a friendly target, removing 1 poison effect, 1 disease effect, and 1 magic effect.",
     "sources": [
       "pipeline"
@@ -3533,6 +3714,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -3584,6 +3766,7 @@
     "cooldownBuff": true,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Instantly removes all existing harmful spell effects and increases your chance to resist all spells by 90% for 5 sec. Does not remove effects that prevent you from using Cloak of Shadows.",
     "sources": [
       "pipeline"
@@ -3632,6 +3815,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "When activated, this spell finishes the cooldown on all Frost spells you recently cast.",
     "sources": [
       "pipeline"
@@ -3679,7 +3863,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -3728,6 +3913,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases maximum health of all party members within 20 yards by 1080. Lasts 2 min.",
     "sources": [
       "pipeline"
@@ -3783,6 +3969,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gives a 35% chance of ignoring spell interruption when damaged to all party members within 30 yards. Players may only have one Aura on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -3831,7 +4018,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Dazes the target, slowing movement speed by 50% for 4 sec.",
     "sources": [
       "pipeline"
@@ -3881,7 +4069,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Targets in a cone in front of the caster take 102 to 112 Frost damage and are slowed by 50% for 8 sec.",
     "sources": [
       "pipeline"
@@ -3930,6 +4119,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Conjures a mana emerald that can be used to instantly restore 2340 to 2460 mana. 3 charges. Conjured items disappear if logged out for more than 15 minutes.",
     "sources": [
       "pipeline"
@@ -3980,7 +4170,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Consecrates the land beneath the Paladin, doing 192 Holy damage over 8 sec to enemies who enter the area.",
     "sources": [
       "pipeline"
@@ -4028,6 +4219,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Corrupts the target, causing 900 Shadow damage over 18 sec.",
     "sources": [
       "pipeline"
@@ -4072,7 +4264,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Counters the enemy's spellcast, preventing any spell from that school of magic from being cast for 8 sec. Generates a high amount of threat.",
     "sources": [
       "pipeline"
@@ -4121,6 +4314,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -4170,6 +4364,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Creates a Master Healthstone that can be used to instantly restore 2080 health. Conjured items disappear if logged out for more than 15 minutes.",
     "sources": [
       "pipeline"
@@ -4215,6 +4410,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Turn ten Motes of Air into Primal Air.",
     "sources": [
       "pipeline"
@@ -4260,6 +4456,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Turn ten Motes of Fire into Primal Fire.",
     "sources": [
       "pipeline"
@@ -4305,6 +4502,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Turn ten Motes of Water into Primal Water.",
     "sources": [
       "pipeline"
@@ -4355,6 +4553,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -4409,6 +4608,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases the mounted speed by 20% for all party members within 30 yards. Players may only have one Aura on them per Paladin at any one time. This does not stack with other movement speed increasing effects.",
     "sources": [
       "pipeline"
@@ -4458,7 +4658,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "An instant strike that causes 110% weapon damage and refreshes all Judgements on the target.",
     "sources": [
       "pipeline"
@@ -4502,6 +4703,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -4551,6 +4753,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Curses the target with agony, causing 1356 Shadow damage over 24 sec. This damage is dealt slowly at first, and builds up as the Curse reaches its full duration. Only one Curse per Warlock can be active on any one target.",
     "sources": [
       "pipeline"
@@ -4598,6 +4801,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Reduces the target's movement speed by 30 % for 12 sec. Only one Curse per Warlock can be active on any one target.",
     "sources": [
       "pipeline"
@@ -4641,6 +4845,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Reduces all of an enemy's attributes by 5 for 10 min.",
     "sources": [
       "pipeline"
@@ -4689,6 +4894,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Curses the target for 5 min, reducing Arcane, Fire, Frost, and Shadow resistances by 88 and increasing Arcane, Fire, Frost, and Shadow damage taken by 10%. Only one Curse per Warlock can be active on any one target.",
     "sources": [
       "pipeline"
@@ -4739,6 +4945,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Forces the target to speak in Demonic, increasing the casting time of all spells by 60%. Only one Curse per Warlock can be active on any one target. Lasts 30 sec.",
     "sources": [
       "pipeline"
@@ -4791,6 +4998,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Tosses the enemy target into the air, preventing all action but making them invulnerable for up to 6 sec. Only one target can be affected by your Cyclone at a time.",
     "sources": [
       "pipeline"
@@ -4840,6 +5048,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Dampens magic used against the targeted party member, decreasing damage taken from spells by up to 120 and healing spells by up to 240. Lasts 10 min.",
     "sources": [
       "pipeline"
@@ -4913,6 +5122,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Reduces healing and absorption effects.",
     "sources": [
       "pipeline"
@@ -4963,6 +5173,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Returns you to Hearthstone Location. Speak to an Innkeeper in a different place to change your home location.",
     "sources": [
       "pipeline"
@@ -5012,6 +5223,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases movement speed by 70% for 15 sec. Does not break prowling.",
     "sources": [
       "pipeline"
@@ -5061,6 +5273,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "A concussive strike that reduces movement speed by 70%.",
     "sources": [
       "pipeline"
@@ -5110,6 +5323,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -5164,6 +5378,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Finishing move that reduces the movement of the target by 50% for 6 sec and causes increased thrown weapon damage: 1 point : (59 + 105 + Ranged weapon min base damage) - (75 + 105 + Ranged weapon max base damage) damage 2 points: [59 + (210) + Ranged weapon min base damage] - [75 + (210) + Ranged weapon max base damage] damage 3 points: [59 + (315) + Ranged weapon min base damage] - [75 + (315) + Ranged weapon max base damage] damage 4 points: [59 + (420) + Ranged weapon min base damage] - [75 + (420) + Ranged weapon max base damage] damage 5 points: [59 + (525) + Ranged weapon min base damage] - [75 + (525) + Ranged weapon max base damage] damage",
     "sources": [
       "pipeline"
@@ -5212,6 +5427,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Causes the enemy target to run in horror for 3 sec and causes 526 Shadow damage. The caster gains 100% of the damage caused in health.",
     "sources": [
       "pipeline"
@@ -5264,7 +5480,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "When activated, increases your physical damage by 20% and makes you immune to Fear effects, but increases all damage taken by 5%. Lasts 30 sec.",
     "sources": [
       "pipeline"
@@ -5310,6 +5527,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases your Spirit by +300 for 20 sec.",
     "sources": [
       "pipeline"
@@ -5358,6 +5576,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Your critical strikes cause the opponent to bleed.",
     "sources": [
       "pipeline"
@@ -5415,6 +5634,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "A defensive combat stance. Decreases damage taken by 10% and damage caused by 10%. Increases threat generated.",
     "sources": [
       "pipeline"
@@ -5466,6 +5686,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Protects the caster, increasing armor by 210, Shadow resistance by 3 and restores 7 health every 5 sec. Only one type of Armor spell can be active on the Warlock at any time. Lasts 30 min.",
     "sources": [
       "pipeline"
@@ -5515,6 +5736,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Protects the caster, increasing armor by 40 and restores 3 Health per 5 sec. for 30 min.",
     "sources": [
       "pipeline"
@@ -5564,6 +5786,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Increases Master's spell damage by a percentage of the active demon's Stamina plus Intellect.",
     "sources": [
       "pipeline"
@@ -5612,6 +5835,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "The druid roars, decreasing nearby enemies' melee attack power by 248. Lasts 30 sec.",
     "sources": [
       "pipeline"
@@ -5660,7 +5884,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Reduces the melee attack power of all enemies within 10 yards by 300 for 30 sec.",
     "sources": [
       "pipeline"
@@ -5708,6 +5933,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Instantly heals the caster for 1637 to 1924.",
     "sources": [
       "pipeline"
@@ -5756,6 +5982,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Allows the friendly target to detect lesser invisibility for 10 min.",
     "sources": [
       "pipeline"
@@ -5809,6 +6036,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gives 275 additional armor to party members within 30 yards. Players may only have one Aura on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -5856,6 +6084,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Purges 1 harmful magic effect from a friend or 1 beneficial magic effect from an enemy. If an effect is devoured, the Felhunter will be healed for 915.",
     "sources": [
       "pipeline"
@@ -5899,6 +6128,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -5946,7 +6176,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Afflicts the target with a disease that causes 1216 Shadow damage over 24 sec. Damage caused by the Devouring Plague heals the caster.",
     "sources": [
       "pipeline"
@@ -6001,8 +6232,62 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": true,
+    "curated": true,
     "description": "Shapeshift into dire bear form, increasing melee attack power by 210, armor contribution from items by 400%, and Stamina by 25%. Also protects the caster from Polymorph effects and allows the use of various bear abilities. The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
     "sources": [
+      "pipeline"
+    ]
+  },
+  {
+    "spellID": 676,
+    "name": "Disarm",
+    "class": "WARRIOR",
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": 60.0,
+    "castTime": 0.0,
+    "gcd": 1.5,
+    "gcdCategory": "Normal",
+    "duration": null,
+    "school": "Physical",
+    "dispelType": null,
+    "mechanic": "Disarmed",
+    "cost": "20 Rage",
+    "range": 5.0,
+    "maxTargets": null,
+    "auraProcChance": null,
+    "effects": [
+      "Apply Aura: Disarm | PVP Multiplier: 1"
+    ],
+    "flags": [
+      "Is Ability",
+      "Cannot be used while shapeshifted",
+      "Do Not Sheath",
+      "Initiates Combat (Enabled Auto-Attack)",
+      "Discount Power On Miss"
+    ],
+    "icon": "ability_warrior_disarm",
+    "important": false,
+    "interrupt": false,
+    "cc": false,
+    "ccKind": null,
+    "ccSchool": null,
+    "drCategory": null,
+    "cooldownCategory": "utility",
+    "offensive": false,
+    "defensive": false,
+    "burst": false,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": true,
+    "curated": true,
+    "description": "Disarm the enemy's weapon for 10 sec.",
+    "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -6054,6 +6339,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Dismiss your pet. Dismissing your pet will reduce its happiness by 50.",
     "sources": [
       "pipeline"
@@ -6101,7 +6387,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Dispels magic on the target, removing 2 harmful spells from a friend or 2 beneficial spells from an enemy.",
     "sources": [
       "pipeline"
@@ -6156,6 +6443,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Throws a distraction, attracting the attention of all nearby monsters for 10 seconds. Does not break stealth.",
     "sources": [
       "pipeline"
@@ -6199,6 +6487,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases movement speed by 80% for 15 sec.",
     "sources": [
       "pipeline"
@@ -6250,6 +6539,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "When activated, gives your next Flash of Light, Holy Light, or Holy Shock spell a 100% critical effect chance.",
     "sources": [
       "pipeline"
@@ -6301,7 +6591,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "You are protected from all physical attacks and spells for 6 sec, but during that time you cannot attack or use physical abilities yourself. Once protected, the target cannot be made invulnerable by Divine Shield, Divine Protection or Blessing of Protection again for 1 min.",
     "sources": [
       "pipeline"
@@ -6353,7 +6644,8 @@
     "trinket": false,
     "cooldownBuff": true,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Protects the paladin from all damage and spells for 12 sec, but increases the time between your attacks by 100%. Once protected, the target cannot be made invulnerable by Divine Shield, Divine Protection, Blessing of Protection again or use Avenging Wrath for 1 min.",
     "sources": [
       "pipeline"
@@ -6405,6 +6697,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Holy power infuses the target, increasing their Spirit by 50 for 30 min.",
     "sources": [
       "pipeline"
@@ -6455,6 +6748,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Transfers 108 health every 1 sec from the target to the caster. Lasts 5 sec.",
     "sources": [
       "pipeline"
@@ -6507,6 +6801,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Transfers 200 Mana every 1 sec from the target to the caster. Lasts 5 sec.",
     "sources": [
       "pipeline"
@@ -6562,6 +6857,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Drains the soul of the target, causing 620 Shadow damage over 15 sec. If the target dies while being drained, and yields experience or honor, the caster gains a Soul Shard. Soul Shards are required for other spells.",
     "sources": [
       "pipeline"
@@ -6613,6 +6909,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Restores 7200 mana over 30 sec. Must remain seated while drinking.",
     "sources": [
       "pipeline"
@@ -6663,7 +6960,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Protects the target with an earthen shield, giving a 30% chance of ignoring spell interruption when damaged and causing attacks to heal the shielded target for 270. This effect can only occur once every few seconds. 6 charges. Lasts 10 min. Earth Shield can only be placed on one target at a time and only one Elemental Shield can be active on a target at a time.",
     "sources": [
       "pipeline"
@@ -6713,6 +7011,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Instantly shocks the target with concussive force, causing 19 to 22 Nature damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 2 sec.",
     "sources": [
       "pipeline"
@@ -6763,6 +7062,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -6809,7 +7109,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Summons an Earthbind Totem with 5 health at the feet of the caster for 45 sec that slows the movement speed of enemies within 10 yards.",
     "sources": [
       "pipeline"
@@ -6853,6 +7154,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -6902,6 +7204,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases Resilience Rating by 30 for 1 hour. Guardian Elixir.",
     "sources": [
       "pipeline"
@@ -6950,6 +7253,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Permanently enchant boots to increase Agility by 12. Requires a level 35 or higher item.",
     "sources": [
       "pipeline"
@@ -6998,6 +7302,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Permanently enchant bracers to increase the health of the wearer by 5.",
     "sources": [
       "pipeline"
@@ -7046,6 +7351,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Permanently enchant gloves to grant +15 Strength. Requires a level 35 or higher item.",
     "sources": [
       "pipeline"
@@ -7095,6 +7401,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Permanently enchant a Melee Weapon to occasionally increase Agility by 120 and attack speed slightly. Requires a level 35 or higher item.",
     "sources": [
       "pipeline"
@@ -7140,6 +7447,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Increases your Spirit by 130 for 20 sec.",
     "sources": [
       "pipeline"
@@ -7188,6 +7496,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Each spell cast within 20 seconds will grant a stacking bonus of 21 mana regen per 5 sec. Expires after 20 seconds. Abilities with no mana cost will not trigger this trinket.",
     "sources": [
       "pipeline"
@@ -7238,6 +7547,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Generates 20 rage over 10 sec, but reduces base armor by 27% in Bear Form and 16% in Dire Bear Form.",
     "sources": [
       "pipeline"
@@ -7289,6 +7599,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Roots the target in place and causes 20 Nature damage over 12 sec. Damage caused may interrupt the effect. Only useable outdoors.",
     "sources": [
       "pipeline"
@@ -7338,7 +7649,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -7388,6 +7700,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Escape the effects of any immobilization or movement speed reduction effect.",
     "sources": [
       "pipeline"
@@ -7437,6 +7750,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases healing done by spells by up to 297 and damage done by spells by up to 99 for 20 sec.",
     "sources": [
       "pipeline"
@@ -7485,7 +7799,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Increases the rogue's dodge chance by 50% and reduces the chance ranged attacks hit the rogue by 25%. Lasts 15 sec.",
     "sources": [
       "pipeline"
@@ -7529,6 +7844,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -7582,7 +7898,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Finishing move that causes damage per combo point: 1 point : (60 + 185 + Attack Power * 0.03)-(180 + 185 + Attack Power * 0.03) damage 2 points: [60 + (370) + Attack Power * 0.06]-[180 + (370) + Attack Power * 0.06] damage 3 points: [60 + (555) + Attack Power * 0.09]-[180 + (555) + Attack Power * 0.09] damage 4 points: [60 + (740) + Attack Power * 0.12]-[180 + (740) + Attack Power * 0.12] damage 5 points: [60 + (925) + Attack Power * 0.15]-[180 + (925) + Attack Power * 0.15] damage",
     "sources": [
       "pipeline"
@@ -7631,7 +7948,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "While channeling this spell, you gain 60% of your total mana over 8 sec.",
     "sources": [
       "pipeline"
@@ -7681,7 +7999,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -7741,6 +8060,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Cannot benefit from Heroism or other similar effects.",
     "sources": [
       "pipeline"
@@ -7788,7 +8108,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Causes 626 to 698 Holy damage to an Undead or Demon target.",
     "sources": [
       "pipeline"
@@ -7843,6 +8164,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Finishing move that exposes the target for 30 sec, reducing armor per combo point: 1 point : 410 armor 2 points: 820 armor 3 points: 1230 armor 4 points: 1640 armor 5 points: 2050 armor",
     "sources": [
       "pipeline"
@@ -7892,6 +8214,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -7935,6 +8258,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -7984,7 +8308,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Fade out, discouraging enemies from attacking you for 10 sec.",
     "sources": [
       "pipeline"
@@ -8037,6 +8362,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Decrease the armor of the target by 175 for 40 sec. While affected, the target cannot stealth or turn invisible.",
     "sources": [
       "pipeline"
@@ -8088,6 +8414,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Decrease the armor of the target by 610 for 40 sec. While affected, the target cannot stealth or turn invisible.",
     "sources": [
       "pipeline"
@@ -8138,6 +8465,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Strikes fear in the enemy, causing it to run in fear for up to 20 sec. Damage caused may interrupt the effect. Only 1 target can be feared at a time.",
     "sources": [
       "pipeline"
@@ -8188,6 +8516,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Wards the friendly target against Fear. The next Fear effect used against the target will fail, using up the ward. Lasts 3 min.",
     "sources": [
       "pipeline"
@@ -8239,6 +8568,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Feed your pet the selected item. Feeding your pet increases happiness. Using food close to the pet's level will have a better result.",
     "sources": [
       "pipeline"
@@ -8287,6 +8617,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -8339,6 +8670,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "The priest becomes surrounded with anti-magic energy. Any successful spell cast against the priest will burn 165 of the attacker's Mana, causing 1 Shadow damage for each point of Mana burned. Lasts 15 sec.",
     "sources": [
       "pipeline"
@@ -8388,6 +8720,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": true,
+    "curated": true,
     "description": "Surrounds the caster with fel energy, increasing the amount of health generated through spells and effects by 20% and increasing spell damage by up to 100. Only one type of Armor spell can be active on the Warlock at any time. Lasts 30 min.",
     "sources": [
       "pipeline"
@@ -8437,6 +8770,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Your next Imp, Voidwalker, Succubus, Incubus, Felhunter or Felguard Summon spell has its casting time reduced by 5.5 sec and its Mana cost reduced by 50%.",
     "sources": [
       "pipeline"
@@ -8480,6 +8814,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -8533,6 +8868,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Causes you to charge an enemy, immobilizing and interrupting any spell being cast for 4 sec.",
     "sources": [
       "pipeline"
@@ -8583,6 +8919,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -8633,6 +8970,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Finishing move that causes damage per combo point and converts each extra point of energy into 4.0999999 additional damage. Damage is increased by your attack power. 1 point : 259-292 damage 2 points: 428-461 damage 3 points: 597-630 damage 4 points: 766-799 damage 5 points: 935-968 damage",
     "sources": [
       "pipeline"
@@ -8679,6 +9017,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases attack power by 200 for 15 sec.",
     "sources": [
       "pipeline"
@@ -8735,6 +9074,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Nearby fishing nodes appear on the minimap. Only one form of tracking can be active at a time.",
     "sources": [
       "pipeline"
@@ -8790,6 +9130,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Nearby herb bushes appear on the minimap. Only one form of tracking can be active at a time.",
     "sources": [
       "pipeline"
@@ -8845,6 +9186,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Allows the dwarf to sense nearby treasure, making it appear on the minimap. Lasts until cancelled.",
     "sources": [
       "pipeline"
@@ -8891,7 +9233,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Blasts the enemy for 664 to 786 Fire damage.",
     "sources": [
       "pipeline"
@@ -8935,6 +9278,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -8984,6 +9328,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Surrounds the target in a shield of fire, increasing Fire resistance by 30 and making every strike against the target cause 19 Fire damage to the attacker. Lasts 3 min. The caster cannot cast Fire Shield on himself.",
     "sources": [
       "pipeline"
@@ -9032,6 +9377,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Absorbs 1125 Fire damage. Lasts 30 sec.",
     "sources": [
       "pipeline"
@@ -9079,6 +9425,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases hit rating by 20 for 1 hour.",
     "sources": [
       "pipeline"
@@ -9129,6 +9476,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Heals 3400 damage over 8 sec.",
     "sources": [
       "pipeline"
@@ -9177,7 +9525,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Instantly sears the target with fire, causing 377 Fire damage immediately and 420 Fire damage over 12 sec.",
     "sources": [
       "pipeline"
@@ -9231,6 +9580,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Exposes all hidden and invisible enemies within 10 yards of the targeted area for 20 sec.",
     "sources": [
       "pipeline"
@@ -9279,7 +9629,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Heals a friendly target for 1116 to 1295.",
     "sources": [
       "pipeline"
@@ -9327,7 +9678,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Heals a friendly target for 458 to 513.",
     "sources": [
       "pipeline"
@@ -9379,6 +9731,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases spell damage caused by Shadow, Fire and Frost spells by up to 80 for 2 hrs. Counts as both a Battle and Guardian elixir. This effect persists through death.",
     "sources": [
       "pipeline"
@@ -9431,6 +9784,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases attack power by 120 for 2 hrs. Counts as both a Battle and Guardian elixir. This effect persists through death.",
     "sources": [
       "pipeline"
@@ -9474,6 +9828,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -9522,6 +9877,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Transform into an assassin.",
     "sources": [
       "pipeline"
@@ -9569,6 +9925,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -9614,6 +9971,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases Spell Haste Rating by 320.",
     "sources": [
       "pipeline"
@@ -9662,6 +10020,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -9705,6 +10064,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "When cast, you no longer lose casting time due to taking damage. Lasts 6 sec.",
     "sources": [
       "pipeline"
@@ -9756,6 +10116,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -9809,6 +10170,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -9863,6 +10225,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Blasts enemies in a 8 yard radius for 74 to 86 Frost damage and freezes them in place for up to 8 sec. Damage caused may interrupt the effect.",
     "sources": [
       "pipeline"
@@ -9909,7 +10272,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Place a frost trap that freezes the first enemy that approaches, preventing all action for up to 20 sec. Any damage caused will break the ice. Trap will exist for 1 min. Only one trap can be active at a time.",
     "sources": [
       "pipeline"
@@ -9958,8 +10322,59 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": null,
     "sources": [
+      "pipeline"
+    ]
+  },
+  {
+    "spellID": 26999,
+    "name": "Frenzied Regeneration",
+    "class": "DRUID",
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": 180.0,
+    "castTime": 0.0,
+    "gcd": 1.5,
+    "gcdCategory": "Normal",
+    "duration": null,
+    "school": "Physical",
+    "dispelType": null,
+    "mechanic": null,
+    "cost": null,
+    "range": null,
+    "maxTargets": null,
+    "auraProcChance": null,
+    "effects": [
+      "Apply Aura: Periodically trigger spell | Value: 25 every 1 second | PVP Multiplier: 1"
+    ],
+    "flags": [
+      "Is Ability",
+      "Do Not Sheath"
+    ],
+    "icon": "ability_bullrush",
+    "important": false,
+    "interrupt": false,
+    "cc": false,
+    "ccKind": null,
+    "ccSchool": null,
+    "drCategory": null,
+    "cooldownCategory": "defensive",
+    "offensive": false,
+    "defensive": true,
+    "burst": false,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": true,
+    "curated": true,
+    "description": "Converts up to 10 rage per second into health for 10 sec. Each point of rage is converted into 25 health.",
+    "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -10006,7 +10421,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Increases Armor by 30. If an enemy strikes the caster, they may have their movement slowed by 30% and the time between their attacks increased by 25% for 5 sec. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min.",
     "sources": [
       "pipeline"
@@ -10057,7 +10473,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Blasts enemies near the caster for 21 to 24 Frost damage and freezes them in place for up to 8 sec. Damage caused may interrupt the effect.",
     "sources": [
       "pipeline"
@@ -10107,6 +10524,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Instantly shocks the target with frost, causing 647 to 683 Frost damage and slowing movement speed to 50% of normal. Lasts 8 sec. Causes a high amount of threat.",
     "sources": [
       "pipeline"
@@ -10153,7 +10571,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Place a frost trap that creates an ice slick around itself for 30 sec when the first enemy approaches it. All enemies within 10 yards will be slowed by 60% while in the area of effect. Trap will exist for 1 min. Only one trap can be active at a time.",
     "sources": [
       "pipeline"
@@ -10205,6 +10624,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -10253,6 +10673,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Absorbs 1125 Frost damage. Lasts 30 sec.",
     "sources": [
       "pipeline"
@@ -10303,6 +10724,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -10351,6 +10773,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Launches a bolt of frost at the enemy, causing 20 to 22 Frost damage and slowing movement speed by 40% for 5 sec.",
     "sources": [
       "pipeline"
@@ -10401,6 +10824,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -10451,6 +10875,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -10494,6 +10919,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases attack power by 340 for 10 sec.",
     "sources": [
       "pipeline"
@@ -10549,7 +10975,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Garrote the enemy, silencing them for 3 sec causing 810 damage over 18 sec, increased by attack power. Must be stealthed and behind the target. Awards 1 combo point.",
     "sources": [
       "pipeline"
@@ -10598,6 +11025,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -10649,7 +11077,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Turns the Shaman into a Ghost Wolf, increasing speed by 40%. Only useable outdoors.",
     "sources": [
       "pipeline"
@@ -10704,6 +11133,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "A strike that deals 125% weapon damage and increases your chance to dodge by 15% for 7 sec. Awards 1 combo point.",
     "sources": [
       "pipeline"
@@ -10754,6 +11184,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Heals the target of 50 damage over 15 sec.",
     "sources": [
       "pipeline"
@@ -10804,6 +11235,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gives the Gift of the Wild to the target's party, increasing armor by 340, all attributes by 14 and all resistances by 25 for 1 hour.",
     "sources": [
       "pipeline"
@@ -10847,6 +11279,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -10896,6 +11329,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -10943,6 +11377,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -10993,6 +11428,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gores the enemy, causing 37 to 61 damage. This attack has a 50% chance to inflict double damage.",
     "sources": [
       "pipeline"
@@ -11049,7 +11485,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Causes 105 damage, incapacitating the opponent for 4 sec, and turns off your attack. Target must be facing you. Any damage caused will revive the target. Awards 1 combo point.",
     "sources": [
       "pipeline"
@@ -11097,6 +11534,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summons a Grace of Air Totem with 5 health at the feet of the caster. The totem increases the agility of party members within 20 yards by 77. Lasts 2 min.",
     "sources": [
       "pipeline"
@@ -11146,6 +11584,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gives all members of the raid or group that share the same class with the target the Greater Blessing of Kings, increasing total stats by 10% for 30 min. Players may only have one Blessing on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -11195,6 +11634,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gives all members of the raid or group that share the same class with the target the Greater Blessing of Light, increasing the effects of Holy Light spells used on the target by up to 580 and the effects of Flash of Light spells used on the target by up to 185. Lasts 30 min. Players may only have one Blessing on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -11244,6 +11684,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gives all members of the raid or group that share the same class with the target the Greater Blessing of Might, increasing attack power by 185 for 30 min. Players may only have one Blessing on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -11293,6 +11734,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gives all members of the raid or group that share the same class with the target the Greater Blessing of Sanctuary, reducing damage dealt from all sources by up to 80 for 30 min. In addition, when the target blocks a melee attack the attacker will take 46 Holy damage. Players may only have one Blessing on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -11341,7 +11783,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "A slow casting spell that heals a single target for 2414 to 2803.",
     "sources": [
       "pipeline"
@@ -11391,6 +11834,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases Intellect by 25 for 1 hour. Guardian Elixir.",
     "sources": [
       "pipeline"
@@ -11438,7 +11882,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Summons a Grounding Totem with 5 health at the feet of the caster that will redirect one harmful spell cast on a nearby party member to itself, destroying the totem. Will not redirect area of effect spells. Lasts 45 sec.",
     "sources": [
       "pipeline"
@@ -11488,6 +11933,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Stuns the target for 6 sec.",
     "sources": [
       "pipeline"
@@ -11535,7 +11981,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Hurls a hammer that strikes an enemy for 672 to 742 Holy damage. Only usable on enemies that have 20% or less health.",
     "sources": [
       "pipeline"
@@ -11589,7 +12036,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Maims the enemy, causing 63 damage and slowing the enemy's movement to 50% of normal speed for 15 sec.",
     "sources": [
       "pipeline"
@@ -11633,6 +12081,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -11676,6 +12125,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases haste rating by 325.",
     "sources": [
       "pipeline"
@@ -11725,6 +12175,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -11772,6 +12223,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summons a Healing Stream Totem with 5 health at the feet of the caster for 2 min that heals group members within 20 yards for 18 every 2 seconds.",
     "sources": [
       "pipeline"
@@ -11820,6 +12272,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Heals a friendly target for 2715 to 3206.",
     "sources": [
       "pipeline"
@@ -11867,7 +12320,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Heals a friendly target for 2134 to 2436.",
     "sources": [
       "pipeline"
@@ -11921,6 +12375,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gives 188 health to the caster's pet every second for 10 sec as long as the caster channels.",
     "sources": [
       "pipeline"
@@ -11971,6 +12426,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Returns you to Hearthstone Location. Speak to an Innkeeper in a different place to change your home location.",
     "sources": [
       "pipeline"
@@ -12027,6 +12483,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "An instant strike that deals 110 / Sinister Calling : 111 / Sinister Calling : 112 / Sinister Calling : 113 / Sinister Calling : 114 % weapon damage and causes the target to hemorrhage, increasing any Physical damage dealt to the target by up to 42. Lasts 10 charges or 15 sec. Awards 1 combo point.",
     "sources": [
       "pipeline"
@@ -12078,7 +12535,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "A strong attack that increases melee damage by 176 and causes a high amount of threat. Causes 62 additional damage against Dazed targets.",
     "sources": [
       "pipeline"
@@ -12129,7 +12587,8 @@
     "trinket": false,
     "cooldownBuff": true,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Increases melee, ranged, and spell haste by 30% for all party and raid members. Lasts 40 sec. Allies receiving this effect will become Exhausted and be unable to benefit from Heroism again for 10 min.",
     "sources": [
       "pipeline"
@@ -12179,6 +12638,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Weakens the target enemy, reducing damage caused by 2 and reducing the effectiveness of any healing by 20%. Lasts 2 min.",
     "sources": [
       "pipeline"
@@ -12231,6 +12691,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Forces the enemy target to sleep for up to 40 sec. Any damage will awaken the target. Only one target can be forced to hibernate at a time. Only works on Beasts and Dragonkin.",
     "sources": [
       "pipeline"
@@ -12278,7 +12739,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Heals a friendly target for 2196 to 2446.",
     "sources": [
       "pipeline"
@@ -12326,7 +12788,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Causes an explosion of holy light around the caster, causing 244 to 283 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for 386 to 448. These effects cause no threat.",
     "sources": [
       "pipeline"
@@ -12374,7 +12837,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Blasts the target with Holy energy, causing 721 to 779 Holy damage to an enemy, or 913 to 987 healing to an ally.",
     "sources": [
       "pipeline"
@@ -12426,6 +12890,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Howl, causing 5 enemies within 10 yds to flee in terror for 8 sec. Damage caused may interrupt the effect.",
     "sources": [
       "pipeline"
@@ -12481,7 +12946,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Places the Hunter's Mark on the target, increasing the ranged attack power of all attackers against that target by 110 and by an additional 11 each time they are struck by a ranged attack, up to a maximum of 440. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
     "sources": [
       "pipeline"
@@ -12530,6 +12996,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases your stealth detection for 15 sec.",
     "sources": [
       "pipeline"
@@ -12583,6 +13050,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -12632,7 +13100,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Increases Armor by 645 and frost resistance by 18. If an enemy strikes the caster, they may have their movement slowed by 30% and the time between their attacks increased by 25% for 5 sec. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min.",
     "sources": [
       "pipeline"
@@ -12680,7 +13149,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Instantly shields you, absorbing 1075 damage. Lasts 1 min. While the shield holds, spells will not be interrupted.",
     "sources": [
       "pipeline"
@@ -12733,6 +13203,7 @@
     "cooldownBuff": true,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "You become encased in a block of ice, protecting you from all physical attacks and spells for 10 sec, but during that time you cannot attack, move or cast spells. Also causes Hypothermia, preventing you from recasting Ice Block for 30 sec.",
     "sources": [
       "pipeline"
@@ -12780,7 +13251,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Deals 173 to 200 Frost damage to an enemy target. Causes triple damage against Frozen targets.",
     "sources": [
       "pipeline"
@@ -12829,7 +13301,8 @@
     "trinket": false,
     "cooldownBuff": true,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Hastens your spellcasting, increasing spell casting speed by 20% and gives you 100% chance to avoid interruption caused by damage while casting. Lasts 20 sec.",
     "sources": [
       "pipeline"
@@ -12879,6 +13352,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "After getting a critical effect from your Flash of Light, Holy Light, or Holy Shock heal spell, gives you a chance to gain mana equal to a percentage of the base cost of the spell.",
     "sources": [
       "pipeline"
@@ -12927,6 +13401,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Burns the enemy for 332 Fire damage and then an additional 615 Fire damage over 15 sec.",
     "sources": [
       "pipeline"
@@ -12976,6 +13451,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -13019,6 +13495,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -13062,6 +13539,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -13109,7 +13587,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "A burst of Holy energy fills the caster, increasing armor by 1580. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used.",
     "sources": [
       "pipeline"
@@ -13161,7 +13640,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "When activated, reduces the mana cost of your next spell by 100% and increases its critical effect chance by 25% if it is capable of a critical effect.",
     "sources": [
       "pipeline"
@@ -13211,6 +13691,7 @@
     "cooldownBuff": true,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Increases the target's Spirit based mana regeneration by 400% and allows full mana regeneration while casting. Lasts 20 sec.",
     "sources": [
       "pipeline"
@@ -13260,6 +13741,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "The enemy target is swarmed by insects, decreasing their chance to hit by 2% and causing 792 Nature damage over 12 sec.",
     "sources": [
       "pipeline"
@@ -13303,6 +13785,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -13346,6 +13829,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -13398,6 +13882,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Charge an enemy, causing 105 damage and stunning it for 3 sec.",
     "sources": [
       "pipeline"
@@ -13453,6 +13938,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -13503,6 +13989,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Run at high speed towards a party member, intercepting the next melee or ranged attack made against them.",
     "sources": [
       "pipeline"
@@ -13556,8 +14043,62 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "The warrior shouts, causing enemies within 8 yards to cower in fear. Up to 5 total nearby enemies will flee in fear. Lasts 8 sec.",
     "sources": [
+      "pipeline"
+    ]
+  },
+  {
+    "spellID": 19577,
+    "name": "Intimidation",
+    "class": "HUNTER",
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": 60.0,
+    "castTime": 0.0,
+    "gcd": 1.5,
+    "gcdCategory": "Normal",
+    "duration": null,
+    "school": "Nature",
+    "dispelType": null,
+    "mechanic": null,
+    "cost": "6% of base mana",
+    "range": 100.0,
+    "maxTargets": null,
+    "auraProcChance": "100%",
+    "effects": [
+      "Apply Aura: Proc Trigger Spell | PVP Multiplier: 1 Intimidation"
+    ],
+    "flags": [
+      "Is Ability",
+      "Wearer Casts Proc Trigger",
+      "Cannot be used while shapeshifted",
+      "Do Not Sheath",
+      "Ignore Line of Sight"
+    ],
+    "icon": "ability_devour",
+    "important": false,
+    "interrupt": false,
+    "cc": true,
+    "ccKind": "stun",
+    "ccSchool": "physical",
+    "drCategory": "stun",
+    "cooldownCategory": "cc",
+    "offensive": false,
+    "defensive": false,
+    "burst": false,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": true,
+    "curated": true,
+    "description": "Command your pet to intimidate the target on the next successful melee attack, causing a high amount of threat and stunning the target for 3 sec.",
+    "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -13606,6 +14147,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases spell damage done by nearby party members by up to 15 for 30 min.",
     "sources": [
       "pipeline"
@@ -13656,7 +14198,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Unleashes the energy of a Seal spell upon an enemy. Refer to individual Seals for Judgement effect.",
     "sources": [
       "pipeline"
@@ -13706,6 +14249,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Unleashing this Seal's energy will judge an enemy, instantly causing 295 to 325 Holy damage at the cost of health equal to 33% of the damage caused.",
     "sources": [
       "pipeline"
@@ -13755,6 +14299,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -13806,6 +14351,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -13855,6 +14401,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Unleashing this Seal's energy will judge an enemy, instantly causing 295 to 325 Holy damage at the cost of health equal to 33% of the damage caused.",
     "sources": [
       "pipeline"
@@ -13898,6 +14445,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases critical strike rating and spell critical strike rating by 53.",
     "sources": [
       "pipeline"
@@ -13950,7 +14498,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "A quick kick that injures a single foe for 110 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 5 sec.",
     "sources": [
       "pipeline"
@@ -14008,6 +14557,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Finishing move that stuns the target. Lasts longer per combo point: 1 point : 2 seconds 2 points: 3 seconds 3 points: 4 seconds 4 points: 5 seconds 5 points: 6 seconds",
     "sources": [
       "pipeline"
@@ -14060,7 +14610,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Give the command to kill, causing your pet to instantly attack for an additional 127 damage. Can only be used after the Hunter lands a critical strike on the target.",
     "sources": [
       "pipeline"
@@ -14112,6 +14663,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Lacerates the enemy target, dealing 31 bleed damage and making them bleed for 155 damage over 15 sec and causing a high amount of threat. Damage increased by attack power. This effect stacks up to 5 times on the same target.",
     "sources": [
       "pipeline"
@@ -14163,6 +14715,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -14210,7 +14763,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Heals a friendly target for 1051 to 1198.",
     "sources": [
       "pipeline"
@@ -14259,6 +14813,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases Intellect by 6 for 1 hour. Guardian Elixir.",
     "sources": [
       "pipeline"
@@ -14308,6 +14863,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gives your summoned demon Lesser Invisibility for up to 5 min. This spell can only be used out of combat.",
     "sources": [
       "pipeline"
@@ -14358,6 +14914,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Allows the caster to levitate, floating a few feet above the ground. While levitating, you will fall at a reduced speed and travel over water-like surfaces.",
     "sources": [
       "pipeline"
@@ -14407,6 +14964,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Converts 582 health into 582 mana.",
     "sources": [
       "pipeline"
@@ -14458,6 +15016,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Heals the target for 273 over 7 sec. When Lifebloom completes its duration or is dispelled, the target instantly heals themself for 600. This effect can stack up to 3 times on the same target.",
     "sources": [
       "pipeline"
@@ -14501,6 +15060,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gives your Holy Light spell a chance to reduce the cast time of your next Holy Light spell by 0.5 sec. This effect lasts 15 sec.",
     "sources": [
       "pipeline"
@@ -14548,6 +15108,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Breathes lightning, instantly dealing 101 to 116 Nature damage to a single target.",
     "sources": [
       "pipeline"
@@ -14597,7 +15158,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "The caster is surrounded by 3 balls of lightning. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 80 Nature damage. This expends one lightning ball. Only one ball will fire every few seconds. Lasts 10 min. Only one Elemental Shield can be active on the Shaman at any one time.",
     "sources": [
       "pipeline"
@@ -14641,6 +15203,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases Agility by 120 and slightly increases attack speed for 15 sec.",
     "sources": [
       "pipeline"
@@ -14689,6 +15252,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases Strength by 100 for 10 sec.",
     "sources": [
       "pipeline"
@@ -14735,6 +15299,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases attack power by 278 for 20 sec.",
     "sources": [
       "pipeline"
@@ -14785,6 +15350,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Stuns the target for 3 sec.",
     "sources": [
       "pipeline"
@@ -14833,7 +15399,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Increases your resistance to all magic by 18 and allows 30% of your mana regeneration to continue while casting. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min.",
     "sources": [
       "pipeline"
@@ -14882,6 +15449,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -14929,6 +15497,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summons a Magma Totem with 5 health at the feet of the caster for 20 sec that causes 97 Fire damage to creatures within 8 yards every 2 seconds.",
     "sources": [
       "pipeline"
@@ -14983,6 +15552,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Finishing move that causes damage and incapacitates the target. Any directly damaging attack will revive the target. Causes more damage and lasts longer per combo point: 1 point : (84 + 45 + Mainhand weapon min damage)-(84 + 45 + Mainhand weapon max damage) damage, 2 sec 2 points: (84 * 2 + 45 + Mainhand weapon min damage)-(84 * 2 + 45 + Mainhand weapon max damage) damage, 3 sec 3 points: (84 * 3 + 45 + Mainhand weapon min damage)-(84 * 3 + 45 + Mainhand weapon max damage) damage, 4 sec 4 points: (84 * 4 + 45 + Mainhand weapon min damage)-(84 * 4 + 45 + Mainhand weapon max damage) damage, 5 sec 5 points: (84 * 5 + 45 + Mainhand weapon min damage)-(84 * 5 + 45 + Mainhand weapon max damage) damage, 6 sec",
     "sources": [
       "pipeline"
@@ -15033,8 +15603,56 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases your Agility by 35 and your critical strike rating by 20 for 1 hour. Battle Elixir.",
     "sources": [
+      "pipeline"
+    ]
+  },
+  {
+    "spellID": 23477,
+    "name": "Major Healthstone",
+    "class": "WARLOCK",
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": null,
+    "castTime": 0.0,
+    "gcd": 0.0,
+    "gcdCategory": null,
+    "duration": null,
+    "school": "Physical",
+    "dispelType": null,
+    "mechanic": null,
+    "cost": "Major Healthstone",
+    "range": null,
+    "maxTargets": null,
+    "auraProcChance": null,
+    "effects": [
+      "Heal | Value: 1440 | PVP Multiplier: 1"
+    ],
+    "flags": null,
+    "icon": "inv_stone_04",
+    "important": false,
+    "interrupt": false,
+    "cc": false,
+    "ccKind": null,
+    "ccSchool": null,
+    "drCategory": null,
+    "cooldownCategory": null,
+    "offensive": false,
+    "defensive": false,
+    "burst": false,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": false,
+    "curated": true,
+    "description": "Instantly restores 1440 life.",
+    "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -15080,7 +15698,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Destroy 1021 to 1079 mana from a target. For each mana destroyed in this way, the target takes 0.5 Shadow damage.",
     "sources": [
       "pipeline"
@@ -15128,6 +15747,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -15171,6 +15791,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -15217,7 +15838,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Absorbs 715 damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
     "sources": [
       "pipeline"
@@ -15265,6 +15887,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -15312,6 +15935,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summons a Mana Spring Totem with 5 health at the feet of the caster for 2 min that restores 20 mana every 2 seconds to group members within 20 yards.",
     "sources": [
       "pipeline"
@@ -15362,6 +15986,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Reduces target's mana by 50 and charges you with Arcane energy for 10 min. This effect stacks up to 3 times.",
     "sources": [
       "pipeline"
@@ -15408,9 +16033,64 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Summons a Mana Tide Totem with 5 health at the feet of the caster for 12 sec that restores 6% of total mana every 3 seconds to group members within 20 yards.",
     "sources": [
+      "pipeline"
+    ]
+  },
+  {
+    "spellID": 33987,
+    "name": "Mangle (Bear)",
+    "class": "DRUID",
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": 6.0,
+    "castTime": 0.0,
+    "gcd": 1.5,
+    "gcdCategory": "Normal",
+    "duration": null,
+    "school": "Physical",
+    "dispelType": null,
+    "mechanic": null,
+    "cost": "20 Rage",
+    "range": 5.0,
+    "maxTargets": null,
+    "auraProcChance": null,
+    "effects": [
+      "Deal Weapon Damage | Value: 135 | PVP Multiplier: 1",
+      "Apply Aura: Dummy | Value: 30 | PVP Multiplier: 1 | Server-side script",
+      "Weapon Damage - % | Value: 115 | PVP Multiplier: 1"
+    ],
+    "flags": [
+      "Is Ability",
+      "Do Not Sheath",
+      "Initiates Combat (Enabled Auto-Attack)",
+      "Discount Power On Miss"
+    ],
+    "icon": "ability_druid_mangle2",
+    "important": false,
+    "interrupt": false,
+    "cc": false,
+    "ccKind": null,
+    "ccSchool": null,
+    "drCategory": null,
+    "cooldownCategory": null,
+    "offensive": false,
+    "defensive": false,
+    "burst": false,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": false,
+    "curated": true,
+    "description": "Mangle the target for 115% normal damage plus 155 and causes the target to take 30% additional damage from Shred and bleed effects for 12 sec.",
+    "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -15461,6 +16141,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Mangle the target for 160% normal damage plus 264 and causes the target to take 30% additional damage from Shred and bleed effects for 12 sec. Awards 1 combo point.",
     "sources": [
       "pipeline"
@@ -15511,6 +16192,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": true,
+    "curated": true,
     "description": "Increases the friendly target's armor by 340, all attributes by 14 and all resistances by 25 for 30 min.",
     "sources": [
       "pipeline"
@@ -15561,6 +16243,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Dispels magic in a 15 yard radius, removing 1 harmful spell from each friendly target and 1 beneficial spell from each enemy target. Affects a maximum of 10 friendly targets and 10 enemy targets. This dispel is potent enough to remove Magic effects that are normally undispellable.",
     "sources": [
       "pipeline"
@@ -15609,6 +16292,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -15654,6 +16338,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Instantly restores 2496 life.",
     "sources": [
       "pipeline"
@@ -15702,6 +16387,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Dispels all harmful magic effects from the caster.",
     "sources": [
       "pipeline"
@@ -15745,6 +16431,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -15788,6 +16475,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -15831,6 +16519,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -15879,6 +16568,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Heals your pet for 1825 health over 15 sec.",
     "sources": [
       "pipeline"
@@ -15922,6 +16612,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -15969,6 +16660,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases damage done from spells by up to 23 for 1 hour.",
     "sources": [
       "pipeline"
@@ -16016,9 +16708,73 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Blasts the target for 711 to 752 Shadow damage.",
     "sources": [
+      "pipeline"
+    ]
+  },
+  {
+    "spellID": 10912,
+    "name": "Mind Control",
+    "class": "PRIEST",
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": null,
+    "castTime": 3.0,
+    "gcd": 1.5,
+    "gcdCategory": "Normal",
+    "duration": null,
+    "school": "Shadow",
+    "dispelType": "Magic",
+    "mechanic": "Charmed",
+    "cost": "750 Mana",
+    "range": 20.0,
+    "maxTargets": null,
+    "auraProcChance": null,
+    "effects": [
+      "Apply Aura: Possess | Value: 62 | Radius: 100 yards | PVP Multiplier: 1",
+      "Apply Aura: Dummy | Value: 1 | PVP Multiplier: 1 | Server-side script",
+      "Apply Aura: Mod Melee Attack Speed - % | Value: -25% | PVP Multiplier: 1"
+    ],
+    "flags": [
+      "Cannot be used while shapeshifted",
+      "Do Not Sheath",
+      "Stops auto-attack",
+      "Heartbeat Resist",
+      "Dismiss Pet First",
+      "Channeled",
+      "Toggle Far Sight",
+      "No AutoCast (AI)",
+      "Require All Targets",
+      "Requires untapped target",
+      "Does not require shapeshift",
+      "No Partial Immunity",
+      "Aura Bounce Fails Spell"
+    ],
+    "icon": "spell_shadow_shadowworddominate",
+    "important": false,
+    "interrupt": false,
+    "cc": false,
+    "ccKind": null,
+    "ccSchool": null,
+    "drCategory": null,
+    "cooldownCategory": null,
+    "offensive": false,
+    "defensive": false,
+    "burst": false,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": true,
+    "curated": true,
+    "description": "Controls a humanoid mind up to level 74, but increases the time between attacks by 25%. Lasts up to 1 min.",
+    "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -16060,6 +16816,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -16103,6 +16860,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -16152,6 +16910,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -16201,7 +16960,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Causes 75 Fire damage when hit, increases your chance to critically hit with spells by 3%, and reduces the chance you are critically hit by 5%. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min.",
     "sources": [
       "pipeline"
@@ -16251,6 +17011,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Burns the enemy for 305 to 357 Arcane damage and then an additional 600 Arcane damage over 12 sec.",
     "sources": [
       "pipeline"
@@ -16302,6 +17063,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -16356,6 +17118,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Shapeshift into Moonkin Form. While in this form the armor contribution from items is increased by 400%, attack power is increased by 150% of your level and all party members within 30 yards have their spell critical chance increased by 5%. Melee attacks in this form have a chance on hit to regenerate mana based on attack power. The Moonkin can only cast Balance and Remove Curse spells while shapeshifted. The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
     "sources": [
       "pipeline"
@@ -16409,6 +17172,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "A vicious strike that deals weapon damage plus 210 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
     "sources": [
       "pipeline"
@@ -16458,7 +17222,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Fires several missiles, hitting 3 targets for an additional 150 damage.",
     "sources": [
       "pipeline"
@@ -16509,6 +17274,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Returns you to Hearthstone Location. Speak to an Innkeeper in a different place to change your home location.",
     "sources": [
       "pipeline"
@@ -16559,6 +17325,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -16602,6 +17369,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -16653,6 +17421,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "While active, any time an enemy strikes the caster they have a 35% chance to become afflicted by Entangling Roots (Rank 7). Only useable outdoors. 1 charge. Lasts 45 sec.",
     "sources": [
       "pipeline"
@@ -16705,6 +17474,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -16756,6 +17526,7 @@
     "cooldownBuff": true,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "When activated, your next Nature spell becomes an instant cast spell.",
     "sources": [
       "pipeline"
@@ -16805,6 +17576,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases attack power by 320 for 12 sec.",
     "sources": [
       "pipeline"
@@ -16854,6 +17626,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": true,
+    "curated": true,
     "description": "Imbues the Druid with natural energy. Each of the Druid's melee attacks has a chance of causing the caster to enter a Clearcasting state. The Clearcasting state reduces the Mana, Rage or Energy cost of your next damage or healing spell or offensive ability by 100%. Lasts 30 min.",
     "sources": [
       "pipeline"
@@ -16908,7 +17681,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Instantly overpower the enemy, causing weapon damage plus 35. Only useable after the target dodges. The Overpower cannot be blocked, dodged or parried.",
     "sources": [
       "pipeline"
@@ -16958,6 +17732,7 @@
     "cooldownBuff": true,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Instantly reduces a friendly target's threat by 5%, reduces all damage taken by 40% and increases resistance to Dispel mechanics by 65% for 8 sec.",
     "sources": [
       "pipeline"
@@ -17005,6 +17780,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Greatly increases the stealth detection of all party members within 30 yds of the Felhunter.",
     "sources": [
       "pipeline"
@@ -17055,6 +17831,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Dramatically increases stealth detection for 20 sec.",
     "sources": [
       "pipeline"
@@ -17103,6 +17880,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Shifts the imp out of phase with the world, making it unattackable unless it attacks.",
     "sources": [
       "pipeline"
@@ -17151,7 +17929,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Causes all enemies within 10 yards to be Dazed, reducing movement speed by 50% for 6 sec.",
     "sources": [
       "pipeline"
@@ -17199,6 +17978,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summons a Poison Cleansing Totem with 5 health at the feet of the caster that attempts to remove 1 poison effect from party members within 20 yards every 5 seconds. Lasts 2 min.",
     "sources": [
       "pipeline"
@@ -17253,6 +18033,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Transforms the enemy into a sheep, forcing it to wander around for up to 20 sec. While wandering, the sheep cannot attack or cast spells but will regenerate very quickly. Any damage will transform the target back into its normal form. Only one target can be polymorphed at a time. Only works on Beasts, Humanoids and Critters.",
     "sources": [
       "pipeline"
@@ -17308,6 +18089,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Pounce, stunning the target for 3 sec and causing 600 damage over 18 sec. Must be prowling. Awards 1 combo point.",
     "sources": [
       "pipeline"
@@ -17355,6 +18137,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -17404,6 +18187,7 @@
     "cooldownBuff": true,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Infuses the target with power, increasing spell casting speed by 20% and reducing the mana cost of all spells by 20%. Lasts 15 sec.",
     "sources": [
       "pipeline"
@@ -17450,6 +18234,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Chance on melee attack to gain 10 Energy or 5 Rage.",
     "sources": [
       "pipeline"
@@ -17499,7 +18284,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Power infuses the target, increasing their Stamina by 3 for 30 min.",
     "sources": [
       "pipeline"
@@ -17549,7 +18335,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Draws on the soul of the party member to shield them, absorbing 1265 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
     "sources": [
       "pipeline"
@@ -17600,6 +18387,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Power infuses the target's party, increasing their Stamina by 79 for 1 hour.",
     "sources": [
       "pipeline"
@@ -17653,7 +18441,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Places a spell on the target that heals them for 800 the next time they take damage. When the heal occurs, Prayer of Mending jumps to a raid member within 20 yards. Jumps up to 5 times and lasts 30 sec after each jump. This spell can only be placed on one target at a time.",
     "sources": [
       "pipeline"
@@ -17704,6 +18493,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Power infuses the target's party, increasing their Shadow resistance by 70 for 20 min.",
     "sources": [
       "pipeline"
@@ -17756,6 +18546,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Power infuses the target's party, increasing their Spirit by 50 for 1 hour.",
     "sources": [
       "pipeline"
@@ -17810,7 +18601,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "When used, adds 2 combo points to your target. You must add to or use those combo points within 10 sec or the combo points are lost.",
     "sources": [
       "pipeline"
@@ -17859,7 +18651,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "When activated, this ability immediately finishes the cooldown on your Evasion, Sprint, Vanish, Cold Blood, Shadowstep and Premeditation abilities.",
     "sources": [
       "pipeline"
@@ -17916,6 +18709,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Allows the Druid to prowl around, but reduces your movement speed by 30%. Lasts until cancelled.",
     "sources": [
       "pipeline"
@@ -17968,6 +18762,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "The caster lets out a psychic scream, causing 5 enemies within 8 yards to flee for 8 sec. Damage caused may interrupt the effect.",
     "sources": [
       "pipeline"
@@ -18020,7 +18815,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Pummel the target for 50 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 4 sec.",
     "sources": [
       "pipeline"
@@ -18067,7 +18863,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Purges the enemy target, removing 2 beneficial magic effects.",
     "sources": [
       "pipeline"
@@ -18111,6 +18908,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -18165,6 +18963,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Calls down a fiery rain to burn enemies in the area of effect for ( 44 * 4) Fire damage over 8 sec.",
     "sources": [
       "pipeline"
@@ -18219,6 +19018,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Rake the target for (Attack Power / 100 + 78) bleed damage and an additional (36 * 3 + Attack Power * 0.06) damage over 9 sec. Awards 1 combo point.",
     "sources": [
       "pipeline"
@@ -18265,9 +19065,63 @@
     "trinket": false,
     "cooldownBuff": true,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Increases ranged attack speed by 40% for 15 sec.",
     "sources": [
+      "pipeline"
+    ]
+  },
+  {
+    "spellID": 27014,
+    "name": "Raptor Strike",
+    "class": "HUNTER",
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": 6.0,
+    "castTime": null,
+    "gcd": 0.0,
+    "gcdCategory": null,
+    "duration": null,
+    "school": "Physical",
+    "dispelType": null,
+    "mechanic": null,
+    "cost": "120 Mana",
+    "range": 5.0,
+    "maxTargets": null,
+    "auraProcChance": null,
+    "effects": [
+      "Deal Weapon Damage | Value: 170 | PVP Multiplier: 1"
+    ],
+    "flags": [
+      "On next swing (players)",
+      "On next swing (npcs)",
+      "Cannot be used while shapeshifted",
+      "Do Not Sheath",
+      "Requires main hand weapon"
+    ],
+    "icon": "ability_meleedamage",
+    "important": false,
+    "interrupt": false,
+    "cc": false,
+    "ccKind": null,
+    "ccSchool": null,
+    "drCategory": null,
+    "cooldownCategory": null,
+    "offensive": false,
+    "defensive": false,
+    "burst": false,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": true,
+    "curated": true,
+    "description": "A strong attack that increases melee damage by 170.",
+    "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -18321,6 +19175,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Ravage the target, causing 385% damage plus 514 to the target. Must be prowling and behind the target. Awards 1 combo point.",
     "sources": [
       "pipeline"
@@ -18364,6 +19219,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -18415,6 +19271,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -18469,6 +19326,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -18512,6 +19370,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -18561,6 +19420,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -18613,6 +19473,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Smite an enemy for 1 Holy damage.",
     "sources": [
       "pipeline"
@@ -18661,6 +19522,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Heals 1300 damage over 12 sec.",
     "sources": [
       "pipeline"
@@ -18712,6 +19574,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Heals a friendly target for 1253 to 1394 and another 1274 over 21 sec.",
     "sources": [
       "pipeline"
@@ -18763,6 +19626,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Heals the target for 1060 over 12 sec.",
     "sources": [
       "pipeline"
@@ -18806,6 +19670,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -18853,6 +19718,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Dispels 1 Curse from a friendly target.",
     "sources": [
       "pipeline"
@@ -18901,8 +19767,63 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Removes 1 Curse from a friendly target.",
     "sources": [
+      "pipeline"
+    ]
+  },
+  {
+    "spellID": 25208,
+    "name": "Rend",
+    "class": "WARRIOR",
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": null,
+    "castTime": 0.0,
+    "gcd": 1.5,
+    "gcdCategory": "Normal",
+    "duration": 21.0,
+    "school": "Physical",
+    "dispelType": null,
+    "mechanic": "Bleeding",
+    "cost": "10 Rage",
+    "range": 5.0,
+    "maxTargets": null,
+    "auraProcChance": null,
+    "effects": [
+      "Apply Aura: Periodic Damage | Value: 26 every 3 seconds | PVP Multiplier: 1"
+    ],
+    "flags": [
+      "Is Ability",
+      "Cannot be used while shapeshifted",
+      "Do Not Sheath",
+      "Initiates Combat (Enabled Auto-Attack)",
+      "Discount Power On Miss",
+      "Requires main hand weapon"
+    ],
+    "icon": "ability_gouge",
+    "important": false,
+    "interrupt": false,
+    "cc": false,
+    "ccKind": null,
+    "ccSchool": null,
+    "drCategory": null,
+    "cooldownCategory": null,
+    "offensive": false,
+    "defensive": false,
+    "burst": false,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": true,
+    "curated": true,
+    "description": "Wounds the target causing them to bleed for 182 damage plus an additional [0.00743 * 7 * ((Mainhand weapon max base damage + Mainhand weapon min base damage) / 2 + Attack Power / 14 * Mainhand weapon max base speed)] (based on weapon damage) over 21 sec.",
+    "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -18951,7 +19872,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Heals the target for 1110 over 15 sec.",
     "sources": [
       "pipeline"
@@ -19000,7 +19922,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Puts the enemy target in a state of meditation, incapacitating them for up to 6 sec. Any damage caused will awaken the target. Only works against Humanoids.",
     "sources": [
       "pipeline"
@@ -19046,6 +19969,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Restores 2340 to 2460 mana.",
     "sources": [
       "pipeline"
@@ -19089,6 +20013,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -19138,6 +20063,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Causes 3 Holy damage to any creature that strikes a nearby party member. Players may only have one aura on them per paladin at any one time. The aura lasts until cancelled.",
     "sources": [
       "pipeline"
@@ -19185,6 +20111,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -19234,7 +20161,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Increases the threat generated by your Holy spells by 60%. Lasts 30 min.",
     "sources": [
       "pipeline"
@@ -19285,6 +20213,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Finishing move that causes damage over time. Damage increases per combo point and by your attack power: 1 point : 300 damage over 12 sec. 2 points: 498 damage over 12 sec. 3 points: 696 damage over 12 sec. 4 points: 894 damage over 12 sec. 5 points: 1092 damage over 12 sec.",
     "sources": [
       "pipeline"
@@ -19338,7 +20267,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Finishing move that causes damage over time, increased by your attack power. Lasts longer per combo point: 1 point : 324 damage over 8 secs 2 points: 460 damage over 10 secs 3 points: 618 damage over 12 secs 4 points: 798 damage over 14 secs 5 points: 1000 damage over 16 secs",
     "sources": [
       "pipeline"
@@ -19390,6 +20320,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Sacrifices the Voidwalker, giving its owner a shield that will absorb 2900 damage for 30 sec. While the shield holds, spellcasting will not be interrupted by damage.",
     "sources": [
       "pipeline"
@@ -19439,6 +20370,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -19494,6 +20426,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases Holy damage done by party members within 30 yards by 10%. Players may only have one Aura on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -19555,6 +20488,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Incapacitates the target for up to 45 sec. Must be stealthed. Only works on Humanoids that are not in combat. Any damage caused will revive the target. Only 1 target may be sapped at a time.",
     "sources": [
       "pipeline"
@@ -19604,7 +20538,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Scares a beast, causing it to run in fear for up to 20 sec. Damage caused may interrupt the effect. Only one beast can be feared at a time.",
     "sources": [
       "pipeline"
@@ -19658,6 +20593,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "A short-range shot that deals 50% weapon damage and disorients the target for 4 sec. Any damage caused will remove the effect. Turns off your attack when used.",
     "sources": [
       "pipeline"
@@ -19704,7 +20640,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Scorch the enemy for 305 to 361 Fire damage.",
     "sources": [
       "pipeline"
@@ -19753,7 +20690,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Stings the target, reducing chance to hit with melee and ranged attacks by 5% for 20 sec. Only one Sting per Hunter can be active on any one target.",
     "sources": [
       "pipeline"
@@ -19805,6 +20743,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "All melee attacks deal additional Holy damage equal to 35% of normal weapon damage, but the Paladin loses health equal to 10% of the total damage inflicted. Unleashing this Seal's energy will judge an enemy, instantly causing 295 to 325 Holy damage at the cost of health equal to 33% of the damage caused.",
     "sources": [
       "pipeline"
@@ -19854,7 +20793,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Gives the Paladin a chance to deal additional Holy damage equal to 70% of normal weapon damage. Only one Seal can be active on the Paladin at any one time. Lasts 30 sec. Unleashing this Seal's energy will judge an enemy, instantly causing 68 to 73 Holy damage, 137 to 146 if the target is stunned or incapacitated.",
     "sources": [
       "pipeline"
@@ -19903,7 +20843,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Fills the Paladin with the spirit of justice for 30 sec, giving each melee attack a chance to stun for 2 sec. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 20 sec, preventing them from fleeing and limiting their movement speed. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time.",
     "sources": [
       "pipeline"
@@ -19953,7 +20894,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Fills the Paladin with the spirit of a crusader for 30 sec, granting 495 melee attack power. The Paladin also attacks 40% faster, but deals less damage with each attack. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 20 sec, increasing Holy damage taken by up to 219. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time.",
     "sources": [
       "pipeline"
@@ -20005,6 +20947,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "All melee attacks deal additional Holy damage equal to 35% of normal weapon damage, but the Paladin loses health equal to 10% of the total damage inflicted. Unleashing this Seal's energy will judge an enemy, instantly causing 295 to 325 Holy damage at the cost of health equal to 33% of the damage caused.",
     "sources": [
       "pipeline"
@@ -20052,6 +20995,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Inflict searing pain on the enemy target, causing 270 to 320 Fire damage. Causes a high amount of threat.",
     "sources": [
       "pipeline"
@@ -20099,6 +21043,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summons a Searing Totem with 5 health at your feet for 1 min that repeatedly attacks an enemy within 20 yards for 50 to 66 Fire damage.",
     "sources": [
       "pipeline"
@@ -20147,6 +21092,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -20197,6 +21143,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Seduces the target, preventing all actions for up to 15 sec. Any damage caused will remove the effect. Only works against Humanoids.",
     "sources": [
       "pipeline"
@@ -20251,6 +21198,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Shows the location of all nearby demons on the minimap until cancelled. Only one form of tracking can be active at a time.",
     "sources": [
       "pipeline"
@@ -20298,6 +21246,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Sends a shadowy bolt at the enemy, causing 544 to 607 Shadow damage.",
     "sources": [
       "pipeline"
@@ -20345,6 +21294,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -20394,6 +21344,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases the target's resistance to Shadow spells by 30 for 10 min.",
     "sources": [
       "pipeline"
@@ -20447,6 +21398,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Gives 70 additional Shadow resistance to all party members within 30 yards. Players may only have one Aura on them per Paladin at any one time.",
     "sources": [
       "pipeline"
@@ -20496,6 +21448,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -20545,6 +21498,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -20592,6 +21546,7 @@
     "cooldownBuff": true,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Absorbs 875 shadow damage. Lasts 30 sec.",
     "sources": [
       "pipeline"
@@ -20640,7 +21595,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "A word of dark binding that inflicts 572 to 664 Shadow damage to the target. If the target is not killed by Shadow Word: Death, the caster takes damage equal to the damage inflicted upon the target.",
     "sources": [
       "pipeline"
@@ -20689,7 +21645,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "A word of darkness that causes 1236 Shadow damage over 18 sec.",
     "sources": [
       "pipeline"
@@ -20739,7 +21696,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Creates a shadowy fiend to attack the target. Caster receives mana when the Shadowfiend deals damage. Lasts 15 sec.",
     "sources": [
       "pipeline"
@@ -20793,7 +21751,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Assume a Shadowform, increasing your Shadow damage by 15% and reducing Physical damage done to you by 15%. However, you may not cast Holy spells while in this form.",
     "sources": [
       "pipeline"
@@ -20844,6 +21803,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Shadowfury is unleashed, causing 612 to 728 Shadow damage and stunning all enemies within 8 yds for 2 sec.",
     "sources": [
       "pipeline"
@@ -20895,6 +21855,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "The caster is surrounded by shadows. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 130 Shadow damage. Attackers can only be damaged once every few seconds. This damage causes no threat. 3 charges. Lasts 10 min.",
     "sources": [
       "pipeline"
@@ -20951,6 +21912,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Activate to slip into the shadows, reducing the chance for enemies to detect your presence. Lasts until cancelled or upon moving. Night Elf Rogues and Druids with Shadowmeld are more difficult to detect while stealthed or prowling.",
     "sources": [
       "pipeline"
@@ -21005,7 +21967,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Attempts to step through the shadows and reappear behind your enemy and increases movement speed by 70% for 3 sec. The damage of your next ability is increased by 20% and the threat caused is reduced by 50%. Lasts 10 sec.",
     "sources": [
       "pipeline"
@@ -21055,7 +22018,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Reduces all damage taken by 30% and gives your successful melee attacks a chance to regenerate mana equal to 30% of your attack power. Lasts 15 sec.",
     "sources": [
       "pipeline"
@@ -21099,6 +22063,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -21148,7 +22113,8 @@
     "trinket": false,
     "cooldownBuff": true,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Reduces the damage taken from melee attacks, ranged attacks and spells by 75% for 10 sec.",
     "sources": [
       "pipeline"
@@ -21202,6 +22168,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -21252,6 +22219,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Attack with an equipped wand.",
     "sources": [
       "pipeline"
@@ -21295,6 +22263,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -21344,7 +22313,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "A shot that deals 50% weapon damage and Silences the target for 3 sec.",
     "sources": [
       "pipeline"
@@ -21392,6 +22362,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Transfers 63 health from the target to the caster every 3 sec. Lasts 30 sec.",
     "sources": [
       "pipeline"
@@ -21435,6 +22406,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -21492,7 +22464,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Finishing move that increases melee attack speed by 30%. Lasts longer per combo point: 1 point : 9 seconds 2 points: 12 seconds 3 points: 15 seconds 4 points: 18 seconds 5 points: 21 seconds",
     "sources": [
       "pipeline"
@@ -21539,7 +22512,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Smite an enemy for 549 to 616 Holy damage.",
     "sources": [
       "pipeline"
@@ -21588,6 +22562,7 @@
     "cooldownBuff": true,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "When active, 20% of all damage taken by the caster is taken by your Imp, Voidwalker, Succubus, Incubus, Felhunter, Felguard, or subjugated demon instead. That damage cannot be prevented. In addition, both the demon and master will inflict 5% more damage. Lasts as long as the demon is active and controlled.",
     "sources": [
       "pipeline"
@@ -21662,6 +22637,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -21713,6 +22689,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Reduces threat by 50% for all enemies within 50 yards.",
     "sources": [
       "pipeline"
@@ -21762,6 +22739,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -21805,6 +22783,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases spell haste rating by 320 for 6 sec.",
     "sources": [
       "pipeline"
@@ -21853,6 +22832,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Silences the enemy for 3 sec. If used on a casting target, it will counter the enemy's spellcast, preventing any spell from that school of magic from being cast for 6 sec.",
     "sources": [
       "pipeline"
@@ -21904,7 +22884,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Raise your shield, reflecting the next spell cast on you. Lasts 5 sec.",
     "sources": [
       "pipeline"
@@ -21952,6 +22933,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Steals a beneficial magic effect from the target. This effect lasts a maximum of 2 min.",
     "sources": [
       "pipeline"
@@ -21999,6 +22981,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases the target's Spirit by 7 for 30 min.",
     "sources": [
       "pipeline"
@@ -22050,6 +23033,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -22104,6 +23088,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases all stats for 2 hours.",
     "sources": [
       "pipeline"
@@ -22154,6 +23139,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -22202,7 +23188,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Increases the rogue's movement speed by 70% for 15 sec. Does not break stealth.",
     "sources": [
       "pipeline"
@@ -22250,6 +23237,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases the target's Stamina by 12 for 30 min.",
     "sources": [
       "pipeline"
@@ -22298,6 +23286,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Causes 550 to 647 Arcane damage to the target.",
     "sources": [
       "pipeline"
@@ -22350,7 +23339,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "A steady shot that causes base weapon damage plus (Ranged Attack Power * 0.2 + 150). Causes an additional 175 against Dazed targets.",
     "sources": [
       "pipeline"
@@ -22408,7 +23398,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Allows the rogue to sneak around, but reduces your speed by 30%. Lasts until cancelled.",
     "sources": [
       "pipeline"
@@ -22460,6 +23451,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "While active, grants immunity to Bleed, Poison, and Disease effects. In addition, Armor increased by 10%. Lasts 8 sec.",
     "sources": [
       "pipeline"
@@ -22512,7 +23504,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Instantly attack with both weapons. In addition, the next 2 sources of Nature damage dealt to the target are increased by 20%. Lasts 12 sec.",
     "sources": [
       "pipeline"
@@ -22556,6 +23549,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -22603,6 +23597,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases the target's Strength by 13 for 30 min.",
     "sources": [
       "pipeline"
@@ -22652,6 +23647,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Stuns target for 4 sec.",
     "sources": [
       "pipeline"
@@ -22706,6 +23702,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summons a Charger, which serves as a mount. Speed is increased by 100%.",
     "sources": [
       "pipeline"
@@ -22760,6 +23757,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summons a Dreadsteed, which serves as a mount for the caster. Speed is increased by 100%.",
     "sources": [
       "pipeline"
@@ -22810,6 +23808,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Summons a Felhunter under the command of the Warlock.",
     "sources": [
       "pipeline"
@@ -22859,6 +23858,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Summons an Imp under the command of the Warlock.",
     "sources": [
       "pipeline"
@@ -22902,6 +23902,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -22952,6 +23953,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Summons a Voidwalker under the command of the Warlock.",
     "sources": [
       "pipeline"
@@ -23006,6 +24008,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summons a warhorse, which serves as a mount. Speed is increased by 60%.",
     "sources": [
       "pipeline"
@@ -23054,6 +24057,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summon a Water Elemental to fight for the caster for 45 sec.",
     "sources": [
       "pipeline"
@@ -23102,6 +24106,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -23153,7 +24158,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Sunders the target's armor, reducing it by 520 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec.",
     "sources": [
       "pipeline"
@@ -23213,6 +24219,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -23261,6 +24268,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Consumes a Rejuvenation or Regrowth effect on a friendly target to instantly heal them an amount equal to 12 sec. of Rejuvenation or 18 sec. of Regrowth.",
     "sources": [
       "pipeline"
@@ -23306,6 +24314,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Taints the Felhunter's blood for 1 min. When the Felhunter is hit with a melee attack, the attacker will lose 95 attack power for 10 sec. Stacks up to 5 times on a single target.",
     "sources": [
       "pipeline"
@@ -23353,8 +24362,59 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
+      "pipeline"
+    ]
+  },
+  {
+    "spellID": 33828,
+    "name": "Talisman of the Alliance",
+    "class": null,
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": 1.0,
+    "castTime": 0.0,
+    "gcd": 0.0,
+    "gcdCategory": null,
+    "duration": null,
+    "school": "Holy",
+    "dispelType": null,
+    "mechanic": null,
+    "cost": null,
+    "range": null,
+    "maxTargets": null,
+    "auraProcChance": null,
+    "effects": [
+      "Heal | Value: 877 | PVP Multiplier: 1"
+    ],
+    "flags": [
+      "Can be used while sitting",
+      "Unaffected by invulnerability"
+    ],
+    "icon": "spell_holy_devotionaura",
+    "important": false,
+    "interrupt": false,
+    "cc": false,
+    "ccKind": null,
+    "ccSchool": null,
+    "drCategory": null,
+    "cooldownCategory": null,
+    "offensive": false,
+    "defensive": false,
+    "burst": false,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": false,
+    "curated": true,
+    "description": "Heal self for 877 to 969 damage.",
+    "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -23403,6 +24463,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Teleports the caster to Exodar.",
     "sources": [
       "pipeline"
@@ -23453,6 +24514,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Teleports the caster to the Moonglade.",
     "sources": [
       "pipeline"
@@ -23503,6 +24565,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Teleports the caster to Shattrath.",
     "sources": [
       "pipeline"
@@ -23546,6 +24609,7 @@
     "cooldownBuff": true,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -23594,6 +24658,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": true,
+    "curated": true,
     "description": "Thorns sprout from the friendly target causing 25 Nature damage to attackers when hit. Lasts 10 min.",
     "sources": [
       "pipeline"
@@ -23643,6 +24708,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -23694,6 +24760,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Hurl a thrown weapon at the target.",
     "sources": [
       "pipeline"
@@ -23741,6 +24808,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Returns your totems to the earth, giving you 25% of the mana required to cast each totem destroyed by Totemic Call.",
     "sources": [
       "pipeline"
@@ -23796,6 +24864,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -23839,6 +24908,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -23895,6 +24965,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Greatly increases stealth detection and shows hidden units within detection range on the minimap. Only one form of tracking can be active at a time.",
     "sources": [
       "pipeline"
@@ -23949,6 +25020,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Shows the location of all nearby humanoids on the minimap. Only one type of thing can be tracked at a time.",
     "sources": [
       "pipeline"
@@ -24004,6 +25076,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Shows the location of all nearby undead on the minimap. Only one form of tracking can be active at a time.",
     "sources": [
       "pipeline"
@@ -24057,6 +25130,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Heals all nearby group members for 1518 every 2 seconds for 8 sec. Druid must channel to maintain the spell.",
     "sources": [
       "pipeline"
@@ -24111,6 +25185,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": true,
+    "curated": true,
     "description": "Shapeshift into travel form, increasing movement speed by 40%. Also protects the caster from Polymorph effects. Only useable outdoors. The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
     "sources": [
       "pipeline"
@@ -24164,6 +25239,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Shapeshift into the Tree of Life. While in this form you increase healing received by 25% of your total Spirit for all party members within 45 yards, your movement speed is reduced by 20%, and you can only cast Swiftmend, Innervate, Nature's Swiftness, Rebirth, Barkskin, poison removing and healing over time spells, but the mana cost of these spells is reduced by 20%. The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
     "sources": [
       "pipeline"
@@ -24210,7 +25286,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Summons a Tremor Totem with 5 health at the feet of the caster that shakes the ground around it, removing Fear, Charm and Sleep effects from party members within 30 yards. Lasts 2 min.",
     "sources": [
       "pipeline"
@@ -24259,6 +25336,7 @@
     "cooldownBuff": false,
     "noise": true,
     "classSignature": false,
+    "curated": true,
     "description": "Allows the target to breathe underwater for 10 min.",
     "sources": [
       "pipeline"
@@ -24307,6 +25385,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -24350,6 +25429,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -24396,7 +25476,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Afflicts your target with Shadow energy that causes all party members to be healed for 15% of any Shadow spell damage you deal for 1 min.",
     "sources": [
       "pipeline"
@@ -24452,7 +25533,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Allows the rogue to vanish from sight, entering an improved stealth mode for 10 sec. Also breaks movement impairing effects. More effective than Vanish (Rank 2).",
     "sources": [
       "pipeline"
@@ -24496,6 +25578,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -24547,7 +25630,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Instantly attack the target causing (Attack Power * 45 / 100) damage. Can only be used within 20 sec after you kill an enemy that yields experience or honor. Damage is based on your attack power.",
     "sources": [
       "pipeline"
@@ -24596,6 +25680,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -24644,7 +25729,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Stings the target, draining 1368 mana over 8 sec. Only one Sting per Hunter can be active on any one target.",
     "sources": [
       "pipeline"
@@ -24693,6 +25779,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Allows the target to breathe underwater for 10 min.",
     "sources": [
       "pipeline"
@@ -24746,7 +25833,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "The caster is surrounded by 3 globes of water, granting 50 mana per 5 sec. When a spell, melee or ranged attack hits the caster, 204 mana is restored to the caster. This expends one water globe. Only one globe will activate every few seconds. Lasts 10 min. Only one Elemental Shield can be active on the Shaman at any one time.",
     "sources": [
       "pipeline"
@@ -24794,6 +25882,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Deals 256 to 328 Frost damage to the target.",
     "sources": [
       "pipeline"
@@ -24847,6 +25936,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -24897,6 +25987,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -24949,7 +26040,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "In a whirlwind of steel you attack up to 4 enemies within 8 yards, causing weapon damage from both melee weapons to each enemy.",
     "sources": [
       "pipeline"
@@ -25002,6 +26094,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Provides immunity to Charm, Fear and Sleep while active. May also be used while already afflicted by Charm, Fear or Sleep. Lasts 5 sec.",
     "sources": [
       "pipeline"
@@ -25045,6 +26138,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -25095,6 +26189,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -25141,7 +26236,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Summons a Windfury Totem with 5 health at the feet of the caster. The totem enchants all party members main-hand weapons with wind, if they are within 20 yards. Each hit has a 20% chance of granting the attacker 1 extra attack with 445 extra attack power. Lasts 2 min.",
     "sources": [
       "pipeline"
@@ -25192,7 +26288,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Imbue the Shaman's weapon with wind. Each hit has a 20% chance of dealing additional damage equal to two extra attacks with 104 extra attack power. Lasts 30 minutes.",
     "sources": [
       "pipeline"
@@ -25244,7 +26341,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "Inflicts 50 damage and reduces the enemy target's movement speed by 60% for 10 sec.",
     "sources": [
       "pipeline"
@@ -25292,6 +26390,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -25339,6 +26438,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Increases the critical strike rating of your next attack made within 4 seconds by 900.",
     "sources": [
       "pipeline"
@@ -25389,6 +26489,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": null,
     "sources": [
       "pipeline"
@@ -25437,6 +26538,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": true,
+    "curated": true,
     "description": "Causes 383 to 432 Nature damage to the target.",
     "sources": [
       "pipeline"
@@ -25484,6 +26586,7 @@
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
+    "curated": true,
     "description": "Summons a Wrath of Air Totem with 5 health at the feet of the caster. Party members within 20 yards of the totem have their spell damage and healing increased by up to 101. Lasts 2 min.",
     "sources": [
       "pipeline"
@@ -25534,7 +26637,8 @@
     "trinket": false,
     "cooldownBuff": false,
     "noise": false,
-    "classSignature": false,
+    "classSignature": true,
+    "curated": true,
     "description": "A stinging shot that puts the target to sleep for 12 sec. Any damage will cancel the effect. When the target wakes up, the Sting causes 942 Nature damage over 12 sec. Only one Sting per Hunter can be active on the target at a time.",
     "sources": [
       "pipeline"

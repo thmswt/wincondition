@@ -10,7 +10,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel
 
-from .. import brain, classguides, principles
+from .. import brain, classguides, mistake_taxonomy, principles
 
 router = APIRouter(prefix="/brain", tags=["brain"])
 
@@ -95,3 +95,13 @@ def get_class_guide(cls: str, spec: str) -> dict:
 def get_principles() -> dict:
     """Core TBC arena concepts — a single curated knowledge document."""
     return principles.get_principles()
+
+
+# --- Common Mistakes --------------------------------------------------------
+
+@router.get("/mistakes")
+def get_mistake_taxonomy() -> dict:
+    """Canonical TBC arena mistake taxonomy — a single curated knowledge
+    document (distinct from a match's own detected mistakes, GET
+    /matches/{id}/mistakes)."""
+    return mistake_taxonomy.get_mistakes()

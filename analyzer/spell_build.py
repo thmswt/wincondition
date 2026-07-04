@@ -16,11 +16,13 @@ from typing import Callable, Optional
 from . import wowhead
 
 # Curated classification fields - carried forward verbatim from a prior record.
+# "curated" itself is one of these: it travels with the record like any other
+# classification field, so a human/LLM review, once marked, survives rebuilds.
 CLASSIFICATION_FIELDS = (
     "category", "important", "interrupt", "cc", "ccKind", "ccSchool",
     "drCategory", "cooldownCategory", "offensive", "defensive", "burst",
     "immunity", "immunityScope", "dispel", "trinket", "cooldownBuff", "noise",
-    "classSignature",
+    "classSignature", "curated",
 )
 
 # Factual fields - refreshed from Wowhead when an id is available.
@@ -31,13 +33,15 @@ FACT_FIELDS = (
 )
 
 # A brand-new spell with no prior classification gets these neutral defaults.
+# curated=False is the whole point: it's the one field that flags "nobody has
+# reviewed this yet" - see backend/app/spells_repo.py's uncurated_records().
 STUB_CLASSIFICATION = {
     "category": "Utility", "important": False, "interrupt": False, "cc": False,
     "ccKind": None, "ccSchool": None, "drCategory": None,
     "cooldownCategory": None, "offensive": False, "defensive": False,
     "burst": False, "immunity": False, "immunityScope": None, "dispel": False,
     "trinket": False, "cooldownBuff": False, "noise": False,
-    "classSignature": False,
+    "classSignature": False, "curated": False,
 }
 
 FIELD_ORDER = (
@@ -47,7 +51,7 @@ FIELD_ORDER = (
     "important", "interrupt", "cc", "ccKind", "ccSchool", "drCategory",
     "cooldownCategory", "offensive", "defensive", "burst", "immunity",
     "immunityScope", "dispel", "trinket", "cooldownBuff", "noise",
-    "classSignature", "description", "sources",
+    "classSignature", "curated", "description", "sources",
 )
 
 

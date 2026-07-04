@@ -9,17 +9,31 @@ repository layer for Postgres/Timescale/pgvector.
 
 from __future__ import annotations
 
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import __version__, config, spell_import
+from . import __version__, config, spell_import, spells_repo
 from .routers import brain, classes, comps, matches, spells, watcher
+
+log = logging.getLogger(__name__)
 
 app = FastAPI(
     title="ArenaCoach API",
     version=__version__,
     summary="Phase 1 backend serving ARF replay documents to the web app.",
 )
+
+try:
+    # Make analyzer/spells.py read from Postgres instead of spells.json when
+    # that's the configured storage backend (no-op in file mode). Isolated so
+    # a transient DB outage at boot degrades to the JSON snapshot rather than
+    # crashing the app; spell_import.py re-syncs after every DB write anyway.
+    spells_repo.sync_analyzer_cache()
+except Exception:
+    log.exception("spells_repo.sync_analyzer_cache() failed at startup - "
+                   "falling back to reference/spells.json for this process")
 
 app.add_middleware(
     CORSMiddleware,

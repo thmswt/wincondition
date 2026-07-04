@@ -16,6 +16,13 @@ def list_spells() -> list[dict]:
     return spells_repo.all_tooltip_records()
 
 
+@router.get("/uncurated")
+def uncurated_spells() -> list[dict]:
+    """Spells auto-imported from a live match but never reviewed for
+    classification (curated=False) - the Settings page's monitoring list."""
+    return spells_repo.uncurated_records()
+
+
 @router.get("/by-id/{spell_id}")
 def spell_by_id(spell_id: int) -> dict:
     rec = spells_repo.by_id(spell_id)

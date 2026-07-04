@@ -32,10 +32,11 @@ class Player:
     cls: Optional[str] = None
     pets: set = field(default_factory=set)
     died_at: Optional[float] = None
+    left_at: Optional[float] = None   # voluntarily left (ARF >= 1.5); see _detect_departures
 
     def to_dict(self) -> dict:
         return {"guid": self.guid, "name": self.name, "class": self.cls,
-                "team": self.team, "diedAt": self.died_at}
+                "team": self.team, "diedAt": self.died_at, "leftAt": self.left_at}
 
 
 @dataclass
@@ -130,6 +131,36 @@ def _find_gate_open(events: list[Event]):
     return events[0].ts if events else None
 
 
+# TBC arenas can be left voluntarily (the minimap "Leave Battleground" button,
+# or /afk) exactly like leaving a battleground - the leaving player is
+# teleported out instantly. There is no UNIT_DIED and no explicit "left the
+# zone" event visible to another player's client: they simply stop appearing
+# in any further event, as either source or target, for the rest of the
+# match. A combatant who is still genuinely present essentially never goes
+# this quiet while their team's fight is undecided - every heal tick, aura
+# refresh, or incoming attack references them - so sustained silence with no
+# recorded death is a reliable proxy for "left." Calibrated from an observed
+# real departure (~3.9s of total silence before the match's last event).
+DEPARTURE_SILENCE_SECONDS = 3.0
+
+
+def _detect_departures(players: dict[str, Player], events: list[Event],
+                       last_event_t: float) -> None:
+    """Fill in ``Player.left_at`` for anyone who went silent before the
+    match's last recorded moment without ever dying."""
+    last_seen: dict[str, float] = {}
+    for e in events:
+        for g in (e.src_guid, e.dst_guid):
+            if g in players:
+                last_seen[g] = e.t
+    for guid, p in players.items():
+        if p.died_at is not None:
+            continue
+        seen = last_seen.get(guid)
+        if seen is not None and last_event_t - seen >= DEPARTURE_SILENCE_SECONDS:
+            p.left_at = seen
+
+
 def build_replay(path: str) -> Replay:
     events = list(parser.parse_file(path))
 
@@ -205,14 +236,19 @@ def build_replay(path: str) -> Replay:
     for e in events:
         e.t = (e.ts - gate_ts).total_seconds() if gate_ts else 0.0
 
-    # --- deaths, winner, duration ----------------------------------------
+    # --- deaths, departures, winner, duration ------------------------------
     last_event_t = events[-1].t if events else 0.0
     for e in events:
         if e.subevent == "UNIT_DIED" and e.dst_guid in players:
             players[e.dst_guid].died_at = e.t
+    _detect_departures(players, events, last_event_t)
 
     friendly = [p for p in players.values() if p.team == "friendly"]
     enemy = [p for p in players.values() if p.team == "enemy"]
+
+    def _out(p: Player) -> bool:
+        return p.died_at is not None or p.left_at is not None
+
     friendly_dead = friendly and all(p.died_at is not None for p in friendly)
     enemy_dead = enemy and all(p.died_at is not None for p in enemy)
     if enemy_dead and not friendly_dead:
@@ -220,29 +256,40 @@ def build_replay(path: str) -> Replay:
     elif friendly_dead and not enemy_dead:
         winner = "Enemy"
     else:
-        # Not a full wipe on either side - normally ambiguous. But TBC arena
-        # instances only release players via an automatic teleport-out when
-        # the match concludes (win/loss/draw); there's no voluntary exit. So
-        # if exactly one side has taken a death and the log leaves the arena
-        # map afterward with no further hostile action between the teams,
-        # the match ended there - the side with zero deaths won even though
-        # its opponent didn't fully wipe (e.g. a healer who outlived their
-        # teammate but the recording stopped once the match actually ended).
+        # No full wipe on either side. A TBC arena only ever concludes via a
+        # full wipe or a voluntary concession (the minimap "Leave
+        # Battleground" button / `/afk`, same mechanic as leaving a
+        # battleground) - there is no third way for a match to end. A
+        # conceding player is teleported out instantly with no UNIT_DIED and
+        # no event visible to another client marking their exit; they just
+        # stop appearing, and because the match ends for *everyone* the
+        # instant the last opposing player is accounted for, the winning
+        # side goes quiet in the log at essentially the same moment too -
+        # that shared silence is a side effect of the match ending, not
+        # evidence the winning side also left. So per-player `left_at` is
+        # kept as diagnostic metadata (surfaced in the ARF) but is *not*
+        # used to independently decide this branch; only an asymmetry in
+        # deaths, confirmed by an actual zone-change out of the arena
+        # afterward (proof the match really concluded here rather than the
+        # recording being cut off early), is trusted to infer a concession.
         winner = "Unknown"
         friendly_deaths = sum(1 for p in friendly if p.died_at is not None)
         enemy_deaths = sum(1 for p in enemy if p.died_at is not None)
         if (friendly_deaths > 0) != (enemy_deaths > 0):
-            last_death_t = max(p.died_at for p in players.values()
-                               if p.died_at is not None)
-            left_arena = any(e.subevent == "ZONE_CHANGE" and e.t > last_death_t
-                             for e in events)
-            no_more_pvp = not any(
-                e.t > last_death_t and _team_side(e.src_guid) in ("friendly", "enemy")
-                and _team_side(e.dst_guid) in ("friendly", "enemy")
-                and _team_side(e.src_guid) != _team_side(e.dst_guid)
-                for e in events)
-            if left_arena and no_more_pvp:
+            last_death_t = max(p.died_at for p in players.values() if p.died_at is not None)
+            left_arena = any(e.subevent == "ZONE_CHANGE" and e.t > last_death_t for e in events)
+            if left_arena:
                 winner = "Enemy" if friendly_deaths > 0 else "Friendly"
+        elif friendly and enemy and all(_out(p) for p in friendly) and all(_out(p) for p in enemy):
+            # No deaths at all on either side, yet the match still ended -
+            # only possible if someone conceded. Fall back to departure
+            # timing here since there's no death asymmetry to lean on.
+            friendly_left_first = min(p.left_at for p in friendly if p.left_at is not None)
+            enemy_left_first = min(p.left_at for p in enemy if p.left_at is not None)
+            if friendly_left_first < enemy_left_first:
+                winner = "Enemy"
+            elif enemy_left_first < friendly_left_first:
+                winner = "Friendly"
 
     death_ts = [p.died_at for p in players.values() if p.died_at is not None]
     duration = max(death_ts) if death_ts else last_event_t

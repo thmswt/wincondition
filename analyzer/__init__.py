@@ -20,4 +20,7 @@ context built in Stage 5.
 # 1.2 — added castTimeline (full per-player SPELL_CAST_SUCCESS timeline).
 # 1.3 — added snapshot.powerType (mana/rage/energy, follows druid form).
 # 1.4 — added snapshot.stacks (aura stack counts) and castTimeline[].target.
-ARF_VERSION = "1.4"
+# 1.5 — added roster player.leftAt (voluntary arena departure: /afk or the
+#        minimap "Leave Battleground" button, detected as go-silent-without-
+#        dying); winner determination now also accounts for concessions.
+ARF_VERSION = "1.5"

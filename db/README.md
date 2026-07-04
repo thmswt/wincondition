@@ -66,7 +66,7 @@ WHERE ae.match_id = 'replay' ORDER BY ae.t LIMIT 20;
 
 ## Regenerating the seed scripts
 
-`db/init/03_comps.sql` through `09_spells.sql` are all generated - never
+`db/init/03_comps.sql` through `10_mistakes.sql` are all generated - never
 hand-edit them. After changing the hand-curated source, re-run the matching
 generator so a fresh volume stays in sync:
 
@@ -78,6 +78,7 @@ python db/generate_principles_sql.py      # db/files/principles -> 06_principles
 python db/generate_classguides_sql.py     # db/files/guides -> 07_classguides.sql
 python db/generate_wow_classes_sql.py     # reference/classes.json -> 08_wow_classes.sql
 python db/generate_spells_sql.py          # reference/spells.json -> 09_spells.sql
+python db/generate_mistakes_sql.py        # db/files/mistakes -> 10_mistakes.sql
 ```
 
 `db/files/tier_lists/TBC_PvP_{Class}_{Spec}_Tier_List.md` (the per-guide comp

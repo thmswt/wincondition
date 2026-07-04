@@ -7,6 +7,7 @@ import BrainHome from "./pages/BrainHome";
 import Brain from "./pages/Brain";
 import ClassGuides from "./pages/ClassGuides";
 import ArenaPrinciples from "./pages/ArenaPrinciples";
+import CommonMistakes from "./pages/CommonMistakes";
 import GuideEdit from "./pages/GuideEdit";
 import Comps from "./pages/Comps";
 import Drills from "./pages/Drills";
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/brain/classes/:cls" element={<ClassGuides />} />
           <Route path="/brain/classes/:cls/:spec" element={<ClassGuides />} />
           <Route path="/brain/principles" element={<ArenaPrinciples />} />
+          <Route path="/brain/mistakes" element={<CommonMistakes />} />
           <Route path="/comps" element={<Comps />} />
           <Route path="/drills" element={<Drills />} />
           <Route path="/settings" element={<Settings />} />

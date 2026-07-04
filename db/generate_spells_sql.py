@@ -83,6 +83,7 @@ CREATE TABLE IF NOT EXISTS spells (
     cooldown_buff      BOOLEAN NOT NULL DEFAULT FALSE,
     noise              BOOLEAN NOT NULL DEFAULT FALSE,
     class_signature    BOOLEAN NOT NULL DEFAULT FALSE,
+    curated            BOOLEAN NOT NULL DEFAULT FALSE,
     description        TEXT,
     sources            TEXT[]
 );
@@ -129,6 +130,7 @@ _COLUMNS = [
     ("cooldown_buff", "cooldownBuff", "bool"),
     ("noise", "noise", "bool"),
     ("class_signature", "classSignature", "bool"),
+    ("curated", "curated", "bool"),
     ("description", "description", "str"),
     ("sources", "sources", "arr"),
 ]

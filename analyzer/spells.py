@@ -24,29 +24,51 @@ _DB_BY_NAME: dict[str, dict] | None = None
 _DB_BY_ID: dict[int, dict] = {}
 
 
+def _index(records: list[dict]) -> tuple[dict[str, dict], dict[int, dict]]:
+    by_name: dict[str, dict] = {}
+    by_id: dict[int, dict] = {}
+    for r in records:
+        name = (r.get("name") or "").lower()
+        if name:
+            by_name[name] = r
+        if r.get("spellID") is not None:
+            by_id[r["spellID"]] = r
+    return by_name, by_id
+
+
 def _load_db() -> dict[str, dict]:
     global _DB_BY_NAME, _DB_BY_ID
     if _DB_BY_NAME is None:
-        _DB_BY_NAME, _DB_BY_ID = {}, {}
         try:
             records = json.loads(_DB_PATH.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             records = []
-        for r in records:
-            name = (r.get("name") or "").lower()
-            if name:
-                _DB_BY_NAME[name] = r
-            if r.get("spellID") is not None:
-                _DB_BY_ID[r["spellID"]] = r
+        _DB_BY_NAME, _DB_BY_ID = _index(records)
     return _DB_BY_NAME
+
+
+def use_records(records: list[dict]) -> None:
+    """Replace the cache with an explicit record set instead of spells.json.
+
+    Lets a caller make Postgres the source of truth for this process without
+    analyzer/ ever depending on a database: backend/app/spells_repo.py calls
+    this (with rows read from the `spells` table) when
+    ``ARENACOACH_STORAGE=postgres``, so the analysis pipeline sees the same
+    live data the web app's API serves. The standalone `analyze.py` CLI never
+    calls this, so reference/spells.json keeps working exactly as before.
+    """
+    global _DB_BY_NAME, _DB_BY_ID
+    _DB_BY_NAME, _DB_BY_ID = _index(records)
 
 
 def reload() -> None:
     """Force the next lookup to re-read spells.json from disk.
 
-    The cache above loads once and never expires on its own; a same-process
-    writer that just appended a new spell (backend/app/spell_import.py) calls
-    this so later lookups in this process see it immediately.
+    File-mode cache invalidation only: the cache loads once and never expires
+    on its own, so a same-process writer that just appended a new spell
+    (analyzer/spell_store.py) calls this so later lookups see it immediately.
+    Postgres-backed callers use `use_records()` instead - see
+    backend/app/spells_repo.py's `sync_analyzer_cache()`.
     """
     global _DB_BY_NAME, _DB_BY_ID
     _DB_BY_NAME, _DB_BY_ID = None, {}
@@ -169,6 +191,9 @@ def is_burst(spell_name: str | None) -> bool:
 # --- trinkets / racials that break CC --------------------------------------
 # A few well-known PvP-trinket ids that may not resolve to a named DB record.
 TRINKET_SPELL_IDS = {7744, 42292, 5784}  # WotF, generic PvP trinket, (varies)
+# Every TBC PvP trinket shares this cooldown; used by mistakes.py to work out
+# whether a trinket was actually available at a given moment.
+TRINKET_COOLDOWN_SECONDS = 120.0
 
 
 def is_trinket(spell_name: str | None, spell_id: int | None = None) -> bool:

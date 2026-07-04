@@ -18,6 +18,7 @@ import type {
   MatchupGuide,
   MatchupGuideInput,
   Mistake,
+  MistakeTaxonomyDoc,
   ReplayPayload,
   SpellIndex,
   SpellRecord,
@@ -150,6 +151,14 @@ export function useArenaPrinciples() {
   return useQuery({
     queryKey: ["principles"],
     queryFn: () => api.get<ArenaPrinciplesDoc>("/brain/principles"),
+    staleTime: Infinity, // static Markdown content, doesn't change within a session
+  });
+}
+
+export function useMistakeTaxonomy() {
+  return useQuery({
+    queryKey: ["mistake-taxonomy"],
+    queryFn: () => api.get<MistakeTaxonomyDoc>("/brain/mistakes"),
     staleTime: Infinity, // static Markdown content, doesn't change within a session
   });
 }

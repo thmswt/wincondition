@@ -21,6 +21,11 @@ from .state import StateEngine
 SEV = {"low": 1, "medium": 2, "high": 3}
 
 
+def _fmt(t: float) -> str:
+    m, s = divmod(int(t), 60)
+    return f"{m}:{s:02d}"
+
+
 @dataclass
 class Mistake:
     category: str        # Defensive | Offensive | Positioning | Resource | Mechanical
@@ -145,7 +150,16 @@ def rule_broke_own_cc(replay, engine, friendly):
     return out
 
 
-def rule_early_trinket(replay, engine, arena_events, friendly):
+def rule_wasted_trinket(replay, engine, arena_events, friendly):
+    """Trinket popped when there wasn't a real lethal-CC threat to escape:
+    either no CC was even active (nothing to answer), or the active CC was
+    already DR-reduced (so its remaining duration was short anyway) - the
+    taxonomy's "Wasted PvP Trinket" (db/files/mistakes/mistakes.md)."""
+    dr_by_target: dict[str, list[dict]] = {}
+    for e in arena_events:
+        if e["type"] == "CC_INTO_DR":
+            dr_by_target.setdefault(e["target"], []).append(e)
+
     out = []
     for e in arena_events:
         if e["type"] != "TRINKET_USED" or e.get("player") not in friendly:
@@ -155,17 +169,245 @@ def rule_early_trinket(replay, engine, arena_events, friendly):
         if not ps:
             continue
         hp = ps.get("hp", 100)
-        # Heuristic: high HP and no active CC implies no lethal threat to escape.
-        if hp >= 70 and not ps.get("cc"):
+        cc = ps.get("cc") or []
+
+        # Case 1: no active CC at all and healthy - nothing to escape.
+        if hp >= 70 and not cc:
             out.append(Mistake(
                 category="Defensive",
-                title="Trinket used with no lethal threat",
+                title="Wasted PvP Trinket",
                 t=e["t"], severity="medium", confidence=0.45,
                 player=e["player"],
                 reason=(f"{e['player']} used {e['spell']} at {hp:.0f}% HP with no "
                         "active stun/CC - a trinket spent without a kill threat "
                         "leaves the next hard CC unanswered."),
                 evidence=[e, {"hpAtUse": round(hp)}]))
+            continue
+
+        # Case 2: trinketed out of CC that was already DR-reduced (half/quarter
+        # duration) and about to fall off on its own anyway.
+        if cc:
+            recent = [d for d in dr_by_target.get(e["player"], []) if d["t"] <= e["t"]]
+            last = max(recent, key=lambda d: d["t"], default=None)
+            if last and last["drLevel"] in ("half", "quarter") and e["t"] - last["t"] < 6.0:
+                out.append(Mistake(
+                    category="Defensive",
+                    title="Wasted PvP Trinket",
+                    t=e["t"], severity="medium", confidence=0.4,
+                    player=e["player"],
+                    reason=(f"{e['player']} trinketed out of {last['spell']} at "
+                            f"{last['drLevel']} DR - it was already about to fall "
+                            "off on its own."),
+                    evidence=[e, last]))
+    return out
+
+
+def rule_late_trinket(replay, engine, arena_events, friendly):
+    """Trinket popped essentially too late to matter - used within a few
+    seconds of the same player's death."""
+    deaths = {d["player"]: d["t"] for d in arena_events if d["type"] == "DEATH"}
+    out = []
+    for e in arena_events:
+        if e["type"] != "TRINKET_USED" or e.get("player") not in friendly:
+            continue
+        player = e["player"]
+        death_t = deaths.get(player)
+        if death_t is None or death_t < e["t"]:
+            continue
+        gap = death_t - e["t"]
+        if gap > 3.0:
+            continue
+        out.append(Mistake(
+            category="Defensive",
+            title="Late PvP Trinket",
+            t=e["t"], severity="high", confidence=0.55,
+            player=player,
+            reason=(f"{player} used {e['spell']} only {gap:.1f}s before dying - "
+                    "the trinket didn't create enough of a window to survive. "
+                    "Trinket the setup, not the kill shot."),
+            evidence=[e, {"diedAt": round(death_t, 1)}]))
+    return out
+
+
+def rule_missed_trinket(replay, engine, arena_events, friendly):
+    """Died while under CC without ever popping an available trinket."""
+    from . import spells
+
+    trinket_uses: dict[str, list[float]] = {}
+    for e in arena_events:
+        if e["type"] == "TRINKET_USED" and e.get("player") in friendly:
+            trinket_uses.setdefault(e["player"], []).append(e["t"])
+
+    out = []
+    for e in arena_events:
+        if e["type"] != "DEATH" or e["team"] != "friendly":
+            continue
+        player = e["player"]
+        snap = _snapshot_at(engine, e["t"])
+        ps = snap["players"].get(player) if snap else None
+        if not ps or not ps.get("cc"):
+            continue
+        uses = trinket_uses.get(player, [])
+        last_use = max((u for u in uses if u <= e["t"]), default=None)
+        available = (last_use is None
+                     or (e["t"] - last_use) >= spells.TRINKET_COOLDOWN_SECONDS)
+        if not available:
+            continue
+        out.append(Mistake(
+            category="Defensive",
+            title="Missed Trinket",
+            t=e["t"], severity="high", confidence=0.6,
+            player=player,
+            reason=(f"{player} died while affected by {', '.join(ps['cc'])} with "
+                    "PvP Trinket available and unused."),
+            evidence=[e, {"ccAtDeath": ps["cc"]}]))
+    return out
+
+
+def _defensive_uses(arena_events, friendly):
+    """Every friendly defensive-category cooldown use, trinket included, as
+    (t, player, spell) triples sorted by time."""
+    out = []
+    for e in arena_events:
+        if e["type"] == "COOLDOWN_USED" and e.get("category") == "defensive" \
+                and e.get("player") in friendly:
+            out.append((e["t"], e["player"], e["spell"]))
+        elif e["type"] == "TRINKET_USED" and e.get("player") in friendly:
+            out.append((e["t"], e["player"], e["spell"]))
+    out.sort()
+    return out
+
+
+def rule_defensive_cooldown_overlap(replay, engine, arena_events, friendly):
+    """Multiple major defensives (or trinket) committed by the same player in
+    a tight window - only one was likely needed to survive the burst."""
+    uses = _defensive_uses(arena_events, friendly)
+    out = []
+    i = 0
+    while i < len(uses):
+        t0, player, spell0 = uses[i]
+        group = [(t0, spell0)]
+        j = i + 1
+        while j < len(uses) and uses[j][1] == player and uses[j][0] - t0 <= 4.0:
+            group.append((uses[j][0], uses[j][2]))
+            j += 1
+        if len(group) >= 2:
+            spells_used = " + ".join(s for _, s in group)
+            out.append(Mistake(
+                category="Defensive",
+                title="Defensive Cooldown Overlap",
+                t=t0, severity="high", confidence=0.55,
+                player=player,
+                reason=(f"{player} used {len(group)} defensives within "
+                        f"{group[-1][0] - t0:.1f}s ({spells_used}) - stacking "
+                        "them wastes cooldowns that could have covered a "
+                        "second burst window."),
+                evidence=[{"t": round(t, 1), "spell": s} for t, s in group]))
+            i = j
+        else:
+            i += 1
+    return out
+
+
+def rule_wasted_defensive_cooldown(replay, engine, arena_events, friendly):
+    """A defensive burned at high HP with no active CC - no real threat to
+    answer, so it won't be there for the next actual burst. Aggregated per
+    player: a defensive-heavy class (e.g. Warlock's Shadow Ward) can trip
+    this many times in one match, and each is the same shape of mistake."""
+    hits: dict[str, list[dict]] = {}
+    for e in arena_events:
+        if e["type"] != "COOLDOWN_USED" or e.get("category") != "defensive":
+            continue
+        if e.get("player") not in friendly:
+            continue
+        snap = _snapshot_at(engine, e["t"])
+        ps = snap["players"].get(e["player"]) if snap else None
+        if not ps:
+            continue
+        hp = ps.get("hp", 100)
+        if hp >= 80 and not ps.get("cc"):
+            hits.setdefault(e["player"], []).append(
+                {"t": e["t"], "clock": e["clock"], "spell": e["spell"],
+                 "hpAtUse": round(hp)})
+
+    out = []
+    for player, items in hits.items():
+        n = len(items)
+        sample = ", ".join(f"{i['clock']} {i['spell']} ({i['hpAtUse']}%)"
+                           for i in items[:4])
+        out.append(Mistake(
+            category="Defensive",
+            title=f"Wasted Defensive Cooldown ({n}x)" if n > 1
+                  else "Wasted Defensive Cooldown",
+            t=items[0]["t"], severity="medium", confidence=0.45,
+            player=player,
+            reason=(f"{player} used a defensive at high HP with no active CC "
+                    f"{n} time(s) - no real pressure to answer, so the "
+                    f"cooldown wasn't there for the next real burst. "
+                    f"e.g. {sample}."),
+            evidence=items))
+    return out
+
+
+def rule_late_defensive_cooldown(replay, engine, arena_events, friendly):
+    """Defensive activated essentially at the moment of death - too late to
+    change the outcome."""
+    deaths = {d["player"]: d["t"] for d in arena_events if d["type"] == "DEATH"}
+    out = []
+    for e in arena_events:
+        if e["type"] != "COOLDOWN_USED" or e.get("category") != "defensive":
+            continue
+        player = e.get("player")
+        if player not in friendly:
+            continue
+        death_t = deaths.get(player)
+        if death_t is None or death_t < e["t"]:
+            continue
+        gap = death_t - e["t"]
+        if gap > 2.0:
+            continue
+        out.append(Mistake(
+            category="Defensive",
+            title="Late Defensive Cooldown",
+            t=e["t"], severity="high", confidence=0.55,
+            player=player,
+            reason=(f"{player} activated {e['spell']} only {gap:.1f}s before "
+                    "dying - it was already too late to change the outcome."),
+            evidence=[e, {"diedAt": round(death_t, 1)}]))
+    return out
+
+
+def rule_unused_defensive_cooldown(replay, engine, arena_events, friendly):
+    """Died without ever using a single defensive cooldown from their kit,
+    despite having one (a known defensive spell for their class)."""
+    from . import classes as classes_mod, spells
+
+    used_defensive: set[str] = {
+        e["player"] for e in arena_events
+        if e["type"] == "COOLDOWN_USED" and e.get("category") == "defensive"
+        and e.get("player") in friendly
+    }
+    out = []
+    for e in arena_events:
+        if e["type"] != "DEATH" or e["team"] != "friendly":
+            continue
+        player = e["player"]
+        if player in used_defensive:
+            continue
+        p = replay.player_by_name(player)
+        cls = p.cls if p else None
+        kit = [s for s in classes_mod.cooldown_kit(cls)
+               if (info := spells.cooldown_info(s)) and info["category"] == "defensive"]
+        if not kit:
+            continue
+        out.append(Mistake(
+            category="Defensive",
+            title="Unused Defensive Cooldown",
+            t=e["t"], severity="high", confidence=0.5,
+            player=player,
+            reason=(f"{player} died without using a single defensive cooldown "
+                    f"this match ({', '.join(kit)} available)."),
+            evidence=[e, {"availableKit": kit}]))
     return out
 
 
@@ -190,6 +432,116 @@ def rule_missed_kill_window(replay, engine, arena_events, friendly):
             reason=(f"{e['target']} dropped to {e['lowestHp']}% with their healer "
                     f"CC'd (until ~{e['end']:.0f}s) but survived - the kill was "
                     "available and not closed out."),
+            evidence=[e]))
+    return out
+
+
+def rule_offensive_into_defensives(replay, engine, arena_events, friendly):
+    """Major offensive cooldown committed while the enemy team already had an
+    immunity or defensive cooldown buff active.
+
+    A proxy check: cooldown events don't carry an exact cast target, so this
+    looks at the whole enemy team rather than the precise victim - bursting
+    while the enemy side is defensively buffed wastes the cooldown either way.
+    Aggregated per player so repeats become one finding.
+    """
+    from . import spells
+
+    enemy = {p.name for p in replay.players.values() if p.team == "enemy"}
+    hits: dict[str, list[dict]] = {}
+    for e in arena_events:
+        if e["type"] != "COOLDOWN_USED" or e.get("category") != "offensive":
+            continue
+        if e.get("player") not in friendly or not e.get("major"):
+            continue
+        snap = _snapshot_at(engine, e["t"])
+        if not snap:
+            continue
+        defended = []
+        for name in enemy:
+            ps = snap["players"].get(name)
+            if not ps:
+                continue
+            for buff in ps.get("buffs", []):
+                if spells.immunity_scope(buff) or spells.is_cooldown_buff(buff):
+                    defended.append(f"{name} ({buff})")
+        if not defended:
+            continue
+        hits.setdefault(e["player"], []).append(
+            {"t": e["t"], "clock": e["clock"], "spell": e["spell"],
+             "enemyDefensives": defended})
+
+    out = []
+    for player, items in hits.items():
+        n = len(items)
+        sample = ", ".join(f"{i['clock']} {i['spell']}" for i in items[:4])
+        out.append(Mistake(
+            category="Offensive",
+            title=f"Offensive Cooldown Into Defensives ({n}x)" if n > 1
+                  else "Offensive Cooldown Into Defensives",
+            t=items[0]["t"], severity="medium", confidence=0.4,
+            player=player,
+            reason=(f"{player} committed a major cooldown while the enemy had "
+                    f"an active defensive up {n} time(s) - the burst window "
+                    f"was already defended. e.g. {sample}."),
+            evidence=items))
+    return out
+
+
+def rule_missed_offensive_cooldown(replay, engine, arena_events, friendly):
+    """A real kill window existed (enemy low HP, healer CC'd) but no friendly
+    offensive cooldown was committed to close it out."""
+    out = []
+    for e in arena_events:
+        if e["type"] != "KILL_WINDOW" or e["team"] != "enemy":
+            continue
+        if not e["healerCCdAtStart"] or e["lowestHp"] > 30:
+            continue
+        used = any(
+            c["type"] == "COOLDOWN_USED" and c.get("category") == "offensive"
+            and c.get("player") in friendly and e["t"] <= c["t"] <= e["end"]
+            for c in arena_events)
+        if used:
+            continue
+        out.append(Mistake(
+            category="Offensive",
+            title="Missed Offensive Cooldown",
+            t=e["t"], severity="medium", confidence=0.45,
+            player=None,
+            reason=(f"{e['target']} was at {e['lowestHp']}% with their healer "
+                    "CC'd, but no friendly offensive cooldown was used to "
+                    "close out the kill."),
+            evidence=[e]))
+    return out
+
+
+def rule_missed_cross_cc(replay, engine, arena_events, friendly):
+    """During a real kill window, the target's teammate(s) were left totally
+    uncontrolled - a coordinated cross-CC would have prevented a peel/heal."""
+    out = []
+    for e in arena_events:
+        if e["type"] != "KILL_WINDOW" or e["team"] != "enemy":
+            continue
+        if e["lowestHp"] > 30:
+            continue
+        snap = _snapshot_at(engine, e["t"])
+        if not snap:
+            continue
+        others = [p.name for p in replay.players.values()
+                  if p.team == "enemy" and p.name != e["target"]]
+        if not others:
+            continue
+        any_cc = any(snap["players"].get(name, {}).get("cc") for name in others)
+        if any_cc:
+            continue
+        out.append(Mistake(
+            category="Offensive",
+            title="Missed Cross CC",
+            t=e["t"], severity="medium", confidence=0.4,
+            player=None,
+            reason=(f"{e['target']} was pressured to {e['lowestHp']}% but their "
+                    f"support ({', '.join(others)}) was left completely free to "
+                    "peel or heal through it."),
             evidence=[e]))
     return out
 
@@ -240,6 +592,262 @@ def rule_mana_war(replay, engine, arena_events):
                    "window": [round(max(lo, 0)), round(hi)]}])]
 
 
+def rule_missed_interrupt(replay, engine, arena_events, friendly):
+    """An important enemy cast completed while a friendly interrupt was ready.
+
+    Excludes Warlock: Spell Lock is cast by the Felhunter pet, not the player,
+    so friendly-attributed INTERRUPT events never show it - tracking would
+    just produce false positives. Aggregated per (available) player so
+    repeats become one finding instead of one per cast.
+    """
+    from . import classes as classes_mod, spells
+
+    interrupters: dict[str, tuple[str, float]] = {}   # player -> (spell, cd)
+    for p in replay.friendly_players():
+        if (p.cls or "").upper() == "WARLOCK":
+            continue
+        spell = next((s for s in classes_mod.cooldown_kit(p.cls)
+                      if spells.is_interrupt(s)), None)
+        if spell:
+            info = spells.cooldown_info(spell)
+            interrupters[p.name] = (spell, info["cd"] if info and info["cd"] else 20.0)
+    if not interrupters:
+        return []
+
+    ready_at = {name: 0.0 for name in interrupters}
+    for e in arena_events:
+        if e["type"] == "INTERRUPT" and e.get("source") in interrupters:
+            _, cd = interrupters[e["source"]]
+            ready_at[e["source"]] = e["t"] + cd
+
+    enemy = {p.name for p in replay.players.values() if p.team == "enemy"}
+    misses: dict[str, list[dict]] = {}
+    for ev in replay.events:
+        if ev.subevent != "SPELL_CAST_SUCCESS":
+            continue
+        caster = ev.src_name.split("-")[0]
+        if caster not in enemy:
+            continue
+        rec = spells.spell(ev.spell_name)
+        if not rec or not rec.get("important") or not rec.get("castTime"):
+            continue
+        available = [n for n, ra in ready_at.items() if ra <= ev.t]
+        if not available:
+            continue
+        misses.setdefault(available[0], []).append(
+            {"t": round(ev.t, 1), "clock": _fmt(ev.t),
+             "enemySpell": ev.spell_name, "caster": caster})
+
+    out = []
+    for player, items in misses.items():
+        n = len(items)
+        sample = ", ".join(f"{i['clock']} {i['enemySpell']}" for i in items[:4])
+        out.append(Mistake(
+            category="Mechanical",
+            title=f"Missed Interrupt ({n}x)" if n > 1 else "Missed Interrupt",
+            t=items[0]["t"], severity="medium", confidence=0.4,
+            player=player,
+            reason=(f"{player} had an interrupt available {n} time(s) while an "
+                    f"important enemy cast finished. e.g. {sample}."),
+            evidence=items))
+    return out
+
+
+def rule_stacked_positioning(replay, engine, arena_events, friendly):
+    """An enemy AoE effect landed on 2+ friendly targets at (near) the same
+    instant - detected straight from the log (same debuff, same enemy source,
+    same second, hitting multiple friendlies) rather than a distance/geometry
+    heuristic, so it's exact rather than approximate.
+
+    Restricted to DEBUFFs from an enemy source: a shared party BUFF (e.g. a
+    Felhunter's Paranoia aura on its own team) also lands on 2+ friendlies at
+    once but is not a positioning mistake.
+    """
+    groups: dict[tuple, list[str]] = {}
+    for ev in replay.events:
+        if ev.subevent != "SPELL_AURA_APPLIED" or not ev.spell_name:
+            continue
+        if ev.aura_type != "DEBUFF":
+            continue
+        if ev.dst_guid not in replay.players:
+            continue
+        dst = replay.players[ev.dst_guid]
+        if dst.name not in friendly:
+            continue
+        if replay.team_of(ev.src_guid) != "enemy":
+            continue
+        src = ev.src_name.split("-")[0]
+        key = (src, ev.spell_name, round(ev.t, 0))
+        groups.setdefault(key, []).append(dst.name)
+
+    out = []
+    for (src, spell, t0), targets in groups.items():
+        uniq = sorted(set(targets))
+        if len(uniq) < 2:
+            continue
+        out.append(Mistake(
+            category="Positioning",
+            title="Stacked Positioning",
+            t=t0, severity="medium", confidence=0.55,
+            player=None,
+            reason=(f"{' and '.join(uniq)} were both hit by {src}'s {spell} at "
+                    "the same moment - standing together let one AoE effect "
+                    "land on the whole team."),
+            evidence=[{"t": round(t0, 1), "spell": spell, "source": src,
+                       "targets": uniq}]))
+    return out
+
+
+def rule_missed_debuff_awareness(replay, engine, arena_events, friendly):
+    """A dispellable, harmful debuff sat on a friendly for a long stretch
+    despite the team having dispel access - dispels are usually cheap/low
+    cooldown, so persistence alone is the signal (we don't track dispel
+    readiness precisely)."""
+    from . import spells
+
+    has_dispeller = any(
+        ev.subevent == "SPELL_CAST_SUCCESS" and spells.is_dispel(ev.spell_name)
+        and ev.src_name.split("-")[0] in friendly
+        for ev in replay.events)
+    if not has_dispeller:
+        return []
+
+    open_debuffs: dict[tuple, float] = {}
+    hits: dict[str, list[dict]] = {}
+    for ev in replay.events:
+        if ev.dst_guid not in replay.players or not ev.spell_name:
+            continue
+        dst = replay.players[ev.dst_guid]
+        if dst.name not in friendly:
+            continue
+        rec = spells.spell(ev.spell_name)
+        if not rec or rec.get("dispelType") != "Magic" or spells.is_noise_aura(ev.spell_name):
+            continue
+        key = (dst.name, ev.spell_name)
+        if ev.subevent == "SPELL_AURA_APPLIED":
+            open_debuffs.setdefault(key, ev.t)
+        elif ev.subevent == "SPELL_AURA_REMOVED":
+            start = open_debuffs.pop(key, None)
+            if start is not None and ev.t - start >= 8.0:
+                hits.setdefault(dst.name, []).append(
+                    {"t": round(start, 1), "clock": _fmt(start),
+                     "spell": ev.spell_name,
+                     "durationHeld": round(ev.t - start, 1)})
+
+    out = []
+    for player, items in hits.items():
+        n = len(items)
+        sample = ", ".join(f"{i['clock']} {i['spell']} ({i['durationHeld']:.0f}s)"
+                           for i in items[:4])
+        out.append(Mistake(
+            category="Defensive",
+            title=f"Missed Debuff Awareness ({n}x)" if n > 1
+                  else "Missed Debuff Awareness",
+            t=items[0]["t"], severity="medium", confidence=0.35,
+            player=player,
+            reason=(f"A dispellable debuff sat on {player} for a long stretch "
+                    f"{n} time(s) before being cleansed - the team had dispel "
+                    f"access and didn't use it in time. e.g. {sample}."),
+            evidence=items))
+    return out
+
+
+def rule_wrong_defensive_priority(replay, engine, arena_events, friendly):
+    """A school-specific defensive (e.g. Cloak of Shadows, magic-only) was
+    used while the damage taken right after was the OTHER school - the wrong
+    defensive was chosen for the incoming pressure. Aggregated per player."""
+    from . import spells
+
+    hits: dict[str, list[dict]] = {}
+    for e in arena_events:
+        if e["type"] != "COOLDOWN_USED" or e.get("category") != "defensive":
+            continue
+        player = e.get("player")
+        if player not in friendly:
+            continue
+        scope = spells.immunity_scope(e["spell"])
+        if scope not in ("magic", "physical"):
+            continue  # only school-specific defensives can be "wrong"
+        p = replay.player_by_name(player)
+        if not p:
+            continue
+        window_end = e["t"] + 3.0
+        schools = []
+        for ev in replay.events:
+            if ev.t < e["t"] or ev.t > window_end:
+                continue
+            if ev.dst_guid != p.guid or ev.subevent not in (
+                    "SPELL_DAMAGE", "SPELL_PERIODIC_DAMAGE", "RANGE_DAMAGE",
+                    "SWING_DAMAGE"):
+                continue
+            is_physical = ev.subevent == "SWING_DAMAGE" or ev.spell_school == 1
+            schools.append("physical" if is_physical else "magic")
+        if not schools:
+            continue
+        wrong = "physical" if scope == "magic" else "magic"
+        if all(s == wrong for s in schools):
+            hits.setdefault(player, []).append(
+                {"t": e["t"], "clock": e["clock"], "spell": e["spell"],
+                 "scope": scope, "wrong": wrong})
+
+    out = []
+    for player, items in hits.items():
+        n = len(items)
+        sample = ", ".join(f"{i['clock']} {i['spell']}" for i in items[:4])
+        out.append(Mistake(
+            category="Defensive",
+            title=f"Wrong Defensive Priority ({n}x)" if n > 1
+                  else "Wrong Defensive Priority",
+            t=items[0]["t"], severity="medium", confidence=0.4,
+            player=player,
+            reason=(f"{player} used a school-specific defensive against the "
+                    f"wrong damage type {n} time(s). e.g. {sample}."),
+            evidence=items))
+    return out
+
+
+def rule_energy_capping(replay, engine, arena_events, friendly):
+    """Rogue energy sitting at (near) full for a sustained stretch - wasted
+    regen instead of spent on pressure. Aggregated per player across the
+    whole match rather than one finding per stretch."""
+    out = []
+    for p in replay.friendly_players():
+        if (p.cls or "").upper() != "ROGUE":
+            continue
+        intervals: list[tuple[float, float]] = []
+        capped_start = None
+        last_t = None
+        for snap in engine.snapshots:
+            ps = snap["players"].get(p.name)
+            active = bool(ps and ps.get("alive") and ps.get("powerType") == "energy"
+                         and (ps.get("manaPct") or 0) >= 95)
+            if active:
+                if capped_start is None:
+                    capped_start = snap["t"]
+                last_t = snap["t"]
+            elif capped_start is not None:
+                if last_t - capped_start >= 4.0:
+                    intervals.append((capped_start, last_t))
+                capped_start = None
+        if capped_start is not None and last_t - capped_start >= 4.0:
+            intervals.append((capped_start, last_t))
+        if not intervals:
+            continue
+        total = sum(b - a for a, b in intervals)
+        out.append(Mistake(
+            category="Resource",
+            title=f"Energy Capping ({len(intervals)}x)" if len(intervals) > 1
+                  else "Energy Capping",
+            t=intervals[0][0], severity="low", confidence=0.4,
+            player=p.name,
+            reason=(f"{p.name} sat near full energy for {total:.0f}s total "
+                    f"across {len(intervals)} stretch(es) - regen was wasted "
+                    "instead of spent on pressure."),
+            evidence=[{"start": round(a, 1), "end": round(b, 1)}
+                      for a, b in intervals]))
+    return out
+
+
 def detect_mistakes(replay: Replay, engine: StateEngine,
                     arena_events: list[dict]) -> list[dict]:
     friendly = _friendly_names(replay)
@@ -247,8 +855,22 @@ def detect_mistakes(replay: Replay, engine: StateEngine,
     mistakes += rule_cc_into_immunity(replay, engine, arena_events, friendly)
     mistakes += rule_cc_into_dr(replay, engine, arena_events, friendly)
     mistakes += rule_broke_own_cc(replay, engine, friendly)
-    mistakes += rule_early_trinket(replay, engine, arena_events, friendly)
+    mistakes += rule_wasted_trinket(replay, engine, arena_events, friendly)
+    mistakes += rule_late_trinket(replay, engine, arena_events, friendly)
+    mistakes += rule_missed_trinket(replay, engine, arena_events, friendly)
+    mistakes += rule_defensive_cooldown_overlap(replay, engine, arena_events, friendly)
+    mistakes += rule_wasted_defensive_cooldown(replay, engine, arena_events, friendly)
+    mistakes += rule_late_defensive_cooldown(replay, engine, arena_events, friendly)
+    mistakes += rule_unused_defensive_cooldown(replay, engine, arena_events, friendly)
     mistakes += rule_missed_kill_window(replay, engine, arena_events, friendly)
+    mistakes += rule_offensive_into_defensives(replay, engine, arena_events, friendly)
+    mistakes += rule_missed_offensive_cooldown(replay, engine, arena_events, friendly)
+    mistakes += rule_missed_cross_cc(replay, engine, arena_events, friendly)
+    mistakes += rule_missed_interrupt(replay, engine, arena_events, friendly)
+    mistakes += rule_stacked_positioning(replay, engine, arena_events, friendly)
+    mistakes += rule_missed_debuff_awareness(replay, engine, arena_events, friendly)
+    mistakes += rule_wrong_defensive_priority(replay, engine, arena_events, friendly)
+    mistakes += rule_energy_capping(replay, engine, arena_events, friendly)
     mistakes += rule_mana_war(replay, engine, arena_events)
     mistakes.sort(key=lambda m: (-SEV[m.severity], -m.confidence, m.t))
     return [m.to_dict() for m in mistakes]
