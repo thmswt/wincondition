@@ -1,0 +1,3 @@
+# Uploaded raw combat logs are runtime artifacts, not source.
+*
+!.gitignore

@@ -1,0 +1,269 @@
+// TanStack Query hooks — the frontend's entire server-state layer. One hook per
+// backend endpoint; components never call fetch directly.
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { api } from "./client";
+import type {
+  ArenaPrinciplesDoc,
+  ArfDocument,
+  ClassGuide,
+  ClassGuideSummary,
+  CoachingPayload,
+  CoachingReport,
+  CompTierList,
+  MatchSummary,
+  MatchupGuide,
+  MatchupGuideInput,
+  Mistake,
+  ReplayPayload,
+  SpellIndex,
+  SpellRecord,
+  WatcherStatus,
+} from "./types";
+
+export function useMatches() {
+  return useQuery({
+    queryKey: ["matches"],
+    queryFn: () => api.get<MatchSummary[]>("/matches"),
+  });
+}
+
+export function useMatch(id: string | undefined) {
+  return useQuery({
+    queryKey: ["match", id],
+    queryFn: () => api.get<ArfDocument>(`/matches/${id}`),
+    enabled: !!id,
+  });
+}
+
+export function useReplay(id: string | undefined) {
+  return useQuery({
+    queryKey: ["match", id, "replay"],
+    queryFn: () => api.get<ReplayPayload>(`/matches/${id}/replay`),
+    enabled: !!id,
+  });
+}
+
+export function useMistakes(id: string | undefined) {
+  return useQuery({
+    queryKey: ["match", id, "mistakes"],
+    queryFn: () => api.get<Mistake[]>(`/matches/${id}/mistakes`),
+    enabled: !!id,
+  });
+}
+
+export function useCoaching(id: string | undefined) {
+  return useQuery({
+    queryKey: ["match", id, "coaching"],
+    queryFn: () => api.get<CoachingPayload>(`/matches/${id}/coaching`),
+    enabled: !!id,
+  });
+}
+
+interface GenerateCoachingResponse {
+  matchId: string;
+  report: CoachingReport;
+  generated: boolean;
+  cached: boolean;
+}
+
+export function useGenerateCoaching(id: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (force?: boolean) =>
+      api.post<GenerateCoachingResponse>(
+        `/matches/${id}/coaching${force ? "?force=true" : ""}`
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["match", id, "coaching"] }),
+  });
+}
+
+// --- Brain: matchup guides -----------------------------------------------
+
+export function useGuides() {
+  return useQuery({
+    queryKey: ["guides"],
+    queryFn: () => api.get<MatchupGuide[]>("/brain/guides"),
+  });
+}
+
+export function useGuide(id: string | undefined) {
+  return useQuery({
+    queryKey: ["guide", id],
+    queryFn: () => api.get<MatchupGuide>(`/brain/guides/${id}`),
+    enabled: !!id,
+  });
+}
+
+export function useCreateGuide() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: MatchupGuideInput) =>
+      api.post<MatchupGuide>("/brain/guides", data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["guides"] }),
+  });
+}
+
+export function useUpdateGuide(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: MatchupGuideInput) =>
+      api.put<MatchupGuide>(`/brain/guides/${id}`, data),
+    onSuccess: (g) => {
+      qc.invalidateQueries({ queryKey: ["guides"] });
+      qc.setQueryData(["guide", id], g);
+    },
+  });
+}
+
+export function useDeleteGuide() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.del(`/brain/guides/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["guides"] }),
+  });
+}
+
+// --- Brain: class & talent guides -----------------------------------------
+
+export function useClassGuides() {
+  return useQuery({
+    queryKey: ["classguides"],
+    queryFn: () => api.get<ClassGuideSummary[]>("/brain/classes"),
+    staleTime: Infinity, // static Markdown content, doesn't change within a session
+  });
+}
+
+export function useClassGuide(cls: string | undefined, spec: string | undefined) {
+  return useQuery({
+    queryKey: ["classguide", cls, spec],
+    queryFn: () => api.get<ClassGuide>(`/brain/classes/${cls}/${spec}`),
+    enabled: !!cls && !!spec,
+    staleTime: Infinity,
+  });
+}
+
+export function useArenaPrinciples() {
+  return useQuery({
+    queryKey: ["principles"],
+    queryFn: () => api.get<ArenaPrinciplesDoc>("/brain/principles"),
+    staleTime: Infinity, // static Markdown content, doesn't change within a session
+  });
+}
+
+// --- Comps: tier lists + per-player rollups ------------------------------
+
+export function useComps(bracket: string, player: string | null) {
+  return useQuery({
+    queryKey: ["comps", bracket, player],
+    queryFn: () => {
+      const qs = new URLSearchParams({ bracket });
+      if (player) qs.set("player", player);
+      return api.get<CompTierList>(`/comps?${qs.toString()}`);
+    },
+  });
+}
+
+export function useSpells() {
+  return useQuery({
+    queryKey: ["spells"],
+    queryFn: async (): Promise<SpellIndex> => {
+      const list = await api.get<SpellRecord[]>("/spells");
+      const byId = new Map<number, SpellRecord>();
+      const byName = new Map<string, SpellRecord>();
+      for (const r of list) {
+        if (r.spellID != null) byId.set(r.spellID, r);
+        if (r.name) byName.set(r.name.toLowerCase(), r);
+      }
+      return { byId, byName };
+    },
+    staleTime: Infinity, // the spell DB doesn't change within a session
+  });
+}
+
+interface UploadResponse {
+  jobId: string;
+  status: string;
+}
+
+export interface JobStatus {
+  jobId: string;
+  status: "pending" | "running" | "done" | "failed";
+  error: string | null;
+  matchIds: string[];
+  matchCount: number;
+}
+
+export function useUploadMatch() {
+  return useMutation({
+    mutationFn: (file: File) => api.upload<UploadResponse>("/matches", file),
+  });
+}
+
+/** Poll an ingestion job until it finishes; refreshes the match list on done. */
+export function useJob(jobId: string | null) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: ["job", jobId],
+    queryFn: () => api.get<JobStatus>(`/matches/jobs/${jobId}`),
+    enabled: !!jobId,
+    refetchInterval: (q) => {
+      const s = q.state.data?.status;
+      if (s === "done") {
+        qc.invalidateQueries({ queryKey: ["matches"] });
+        return false;
+      }
+      return s === "failed" ? false : 1500;
+    },
+  });
+}
+
+export function useDeleteMatch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.del(`/matches/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["matches"] }),
+  });
+}
+
+// --- live combat-log watcher ---------------------------------------------
+
+export function useWatcherStatus() {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: ["watcher"],
+    queryFn: () => api.get<WatcherStatus>("/watcher/status"),
+    // Poll so the badge tracks online/recording transitions; refresh the match
+    // list whenever the watcher reports a newly ingested match.
+    refetchInterval: 3000,
+    select: (s) => {
+      qc.setQueryData(["watcher", "ingested"], (prev?: number) => {
+        if (prev !== undefined && s.matchesIngested > prev) {
+          qc.invalidateQueries({ queryKey: ["matches"] });
+        }
+        return s.matchesIngested;
+      });
+      return s;
+    },
+  });
+}
+
+export function useStartWatcher() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (fromStart?: boolean) =>
+      api.post<WatcherStatus>("/watcher/start", { fromStart: !!fromStart }),
+    onSuccess: (s) => qc.setQueryData(["watcher"], s),
+  });
+}
+
+export function useStopWatcher() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<WatcherStatus>("/watcher/stop"),
+    onSuccess: (s) => qc.setQueryData(["watcher"], s),
+  });
+}

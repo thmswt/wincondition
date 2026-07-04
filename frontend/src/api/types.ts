@@ -1,0 +1,290 @@
+// Types mirroring the ARF document (analyzer/arf.py) and the backend's sectioned
+// views. ARF is a versioned, evolving contract, so deeply nested coaching/stats
+// blocks are kept loose (Record/unknown) on purpose — we pin the shapes the UI
+// actually binds to and let the rest pass through. Read `version` and degrade
+// gracefully rather than assuming every field exists.
+
+export type Team = "friendly" | "enemy";
+
+export interface Player {
+  guid: string;
+  name: string;
+  class: string | null;
+  team: Team;
+  diedAt: number | null;
+}
+
+export interface MatchMetadata {
+  map: string;
+  /** Match date as ISO "YYYY-MM-DD" (ARF >= 1.1; null if the log had no events). */
+  date: string | null;
+  /** Local start time as "HH:MM" (ARF >= 1.1). */
+  time: string | null;
+  duration: number;
+  friendlyComp: string;
+  enemyComp: string;
+  winner: string;
+  bracket: string;
+  players: Player[];
+}
+
+/** Lightweight summary from GET /matches (list views). */
+export interface MatchSummary {
+  id: string;
+  version: string;
+  map: string;
+  date: string | null;
+  time: string | null;
+  duration: number;
+  bracket: string;
+  friendlyComp: string;
+  enemyComp: string;
+  winner: string;
+  players: Player[];
+  mistakeCount: number;
+}
+
+export interface SnapshotPlayer {
+  hp: number;
+  alive: boolean;
+  buffs: string[];
+  debuffs: string[];
+  manaPct: number;
+  /** Resource type for the bar: "mana" | "rage" | "energy" (ARF >= 1.3). */
+  powerType?: string;
+  pos: [number, number];
+  /** Current stack count for auras above 1 stack, e.g. Lifebloom -> 3. */
+  stacks?: Record<string, number>;
+}
+
+export interface StateSnapshot {
+  t: number;
+  players: Record<string, SnapshotPlayer>;
+}
+
+export interface ArenaEvent {
+  type: string;
+  t: number;
+  clock: string;
+  player?: string;
+  team?: Team;
+  spell?: string;
+  spellId?: number;
+  [key: string]: unknown;
+}
+
+export interface Mistake {
+  category: string;
+  title: string;
+  t: number;
+  clock: string;
+  severity: "high" | "medium" | "low" | string;
+  confidence: number;
+  player: string;
+  reason: string;
+  evidence: Array<Record<string, unknown>>;
+}
+
+/** One player spell cast (ARF >= 1.2 castTimeline). */
+export interface CastEvent {
+  t: number;
+  clock: string;
+  player: string;
+  team: Team;
+  spell: string;
+  spellId: number | null;
+  /** Cast target's short name, when resolvable (ARF >= 1.4). */
+  target?: string;
+}
+
+/** GET /matches/{id}/replay */
+export interface ReplayPayload {
+  version: string;
+  metadata: MatchMetadata;
+  stateSnapshots: StateSnapshot[];
+  arenaEvents: ArenaEvent[];
+  castTimeline: CastEvent[];
+  cooldownTimeline: Array<Record<string, unknown>>;
+  purgeTimeline: Array<Record<string, unknown>>;
+}
+
+/** A generated coaching report (Markdown text + provenance). */
+export interface CoachingReport {
+  text: string;
+  model: string;
+  provider: string;
+  generatedAt: string;
+}
+
+/** GET /matches/{id}/coaching */
+export interface CoachingPayload {
+  matchId: string;
+  context: Record<string, unknown>;
+  prompt: string | null;
+  matchupKnowledge: unknown;
+  report: CoachingReport | null;
+  generated: boolean;
+  /** Whether the backend can reach an LLM (gates the Generate button). */
+  llmAvailable: boolean;
+  model: string;
+}
+
+export interface ArfDocument {
+  version: string;
+  metadata: MatchMetadata;
+  stateSnapshots: StateSnapshot[];
+  arenaEvents: ArenaEvent[];
+  mistakes: Mistake[];
+  statistics: Record<string, unknown>;
+  coachingContext: Record<string, unknown>;
+}
+
+/** GET /watcher/status — live combat-log watcher state for the UI badge. */
+export interface WatcherStatus {
+  state: "offline" | "online" | "recording";
+  running: boolean;
+  logDir: string;
+  logFile: string | null;
+  currentMatch: { map: string; startedAt: string | null } | null;
+  lastMatch: { id: string; map: string; ingestedAt: string } | null;
+  matchesIngested: number;
+  error: string | null;
+  message: string | null;
+}
+
+/** A matchup guide in the Brain (Phase 2 knowledge base). */
+export interface MatchupGuide {
+  id: string;
+  bracket: string;
+  friendlyComp: string;
+  enemyComp: string;
+  title: string;
+  difficulty: string;
+  winCondition: string;
+  killOrder: string[];
+  dangers: string[];
+  opener: string[];
+  notes: string[];
+  updatedAt: string | null;
+}
+
+/** Editable fields when creating/updating a guide. */
+export type MatchupGuideInput = Omit<MatchupGuide, "id" | "updatedAt">;
+
+/** One row of a tier list (GET /comps). */
+export interface CompTierEntry {
+  comp: string;
+  classes: string[];
+  specLabel: string;
+  tier: string;
+  rank: number;
+  /** Present only when the request included a `player` who was found in match history. */
+  wins?: number;
+  losses?: number;
+}
+
+/** GET /comps?bracket=&player= */
+export interface CompTierList {
+  bracket: string;
+  scope: string;
+  player: string | null;
+  playerFound: boolean;
+  playerClass: string | null;
+  entries: CompTierEntry[];
+}
+
+/** One entry of GET /brain/classes — a class with its available spec guides. */
+export interface ClassGuideSummary {
+  class: string;
+  specs: Array<{ spec: string; title: string }>;
+}
+
+export interface ClassGuideFact {
+  label: string;
+  value: string;
+}
+
+/** A bullet point split into an optional bold lead + the rest of the sentence. */
+export interface ClassGuideBullet {
+  lead: string | null;
+  detail: string;
+}
+
+export interface ClassGuideAbilityGroup {
+  category: string;
+  abilities: string[];
+}
+
+export interface ClassGuideTier {
+  tier: string;
+  comps: string[];
+}
+
+export interface ClassGuideBracket {
+  bracket: string;
+  tiers: ClassGuideTier[];
+}
+
+/** GET /brain/classes/{cls}/{spec} — a parsed db/files/guides/*.md guide. */
+export interface ClassGuide {
+  class: string;
+  spec: string;
+  title: string;
+  sourceUrl: string | null;
+  sourceNote: string;
+  metaPosition: { facts: ClassGuideFact[]; summary: string };
+  strengths: ClassGuideBullet[];
+  weaknesses: ClassGuideBullet[];
+  abilities: ClassGuideAbilityGroup[];
+  statPriority: { priority: string; notes: ClassGuideBullet[] };
+  raceChoice: ClassGuideBullet[];
+  tierList: ClassGuideBracket[];
+  furtherReading: { heading: string; text: string };
+}
+
+/** One block of a parsed Arena Principles section — a bullet list or a prose
+ * paragraph (may contain **bold** spans, rendered inline by the UI). */
+export type ArenaPrincipleBlock =
+  | { type: "bullets"; items: string[] }
+  | { type: "prose"; text: string };
+
+export interface ArenaPrincipleEntry {
+  number: number;
+  title: string;
+  heading: string;
+  blocks: ArenaPrincipleBlock[];
+}
+
+/** GET /brain/principles — db/files/principles/arena_principles.md, parsed. */
+export interface ArenaPrinciplesDoc {
+  title: string;
+  intro: ArenaPrincipleBlock[];
+  principles: ArenaPrincipleEntry[];
+}
+
+export interface SpellRecord {
+  spellID?: number | null;
+  name?: string;
+  icon?: string | null;
+  school?: string | null;
+  castTime?: number | null;
+  cooldown?: number | null;
+  range?: number | null;
+  duration?: number | null;
+  cost?: string | null;
+  description?: string | null;
+  class?: string | null;
+  spec?: string | null;
+  cc?: boolean;
+  ccKind?: string | null;
+  drCategory?: string | null;
+  dispelType?: string | null;
+  trinket?: boolean;
+  [key: string]: unknown;
+}
+
+/** Client-side indexes over the spell DB for icon/tooltip resolution. */
+export interface SpellIndex {
+  byId: Map<number, SpellRecord>;
+  byName: Map<string, SpellRecord>;
+}

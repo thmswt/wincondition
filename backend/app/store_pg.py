@@ -1,0 +1,270 @@
+"""Postgres-backed match repository (Phase 2).
+
+Implements the exact same surface as `store_file.py` (valid_id / list_ids /
+load_arf / load_prompt / save / summary + MatchNotFound), but reads from the
+Postgres + TimescaleDB instance instead of `out/*.arf.json`. `store.py` selects
+between the two backends, so nothing above it (routers, jobs) changes.
+
+`load_arf` reconstructs the ARF document from the normalized tables. The goal is
+that it equals the file-backed ARF (Python deep-equality): same sections, same
+values, same list ordering — so both phases serve the same payload to the
+frontend. Writes go through the shared `db/load_arf.py` ingest.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+
+from psycopg.rows import dict_row
+
+from .db import connection
+from .db import load_arf as _ingest
+
+_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+class MatchNotFound(Exception):
+    """Raised when no match row exists for the requested id."""
+
+
+def valid_id(match_id: str) -> bool:
+    """Same id guard as the file backend (ids are simple stems)."""
+    return bool(_ID_RE.match(match_id)) and ".." not in match_id
+
+
+def list_ids() -> list[str]:
+    """All known match ids, newest first by ingest time."""
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT id FROM matches ORDER BY ingested_at DESC, id")
+        return [row[0] for row in cur.fetchall()]
+
+
+def _snapshot_player(row: dict) -> dict:
+    """Rebuild one player's snapshot object with the ARF key-presence rules."""
+    snap: dict = {
+        "hp": row["hp"],
+        "alive": row["alive"],
+        "buffs": row["buffs"] or [],
+        "debuffs": row["debuffs"] or [],
+    }
+    if row["cc"]:                       # omitted in the ARF when no CC is active
+        snap["cc"] = row["cc"]
+    if row["drinking"]:                 # only present when true
+        snap["drinking"] = True
+    if row["mana_pct"] is not None:     # manaPct + powerType travel together
+        snap["manaPct"] = row["mana_pct"]
+        snap["powerType"] = row["power_type"]
+    if row["pos_x"] is not None:
+        snap["pos"] = [round(row["pos_x"], 1), round(row["pos_y"], 1)]
+    if row["stacks"]:                   # omitted in the ARF when no aura is stacked
+        snap["stacks"] = row["stacks"]
+    return snap
+
+
+def _state_snapshots(cur, match_id: str) -> list[dict]:
+    cur.execute(
+        """
+        SELECT t_ms, t, player, hp, alive, drinking, mana_pct, power_type,
+               pos_x, pos_y, buffs, debuffs, cc, stacks
+        FROM state_snapshots WHERE match_id = %s
+        ORDER BY t_ms, player
+        """,
+        (match_id,),
+    )
+    snapshots: list[dict] = []
+    cur_t_ms: int | None = None
+    current: dict | None = None
+    for row in cur.fetchall():
+        if row["t_ms"] != cur_t_ms:
+            cur_t_ms = row["t_ms"]
+            current = {"t": row["t"], "players": {}}
+            snapshots.append(current)
+        current["players"][row["player"]] = _snapshot_player(row)
+    return snapshots
+
+
+def _statistics(cur, match_id: str) -> dict:
+    cur.execute(
+        """
+        SELECT actor, damage_done, effective_healing, cc_applied, interrupts, dispels
+        FROM match_actor_stats WHERE match_id = %s
+        """,
+        (match_id,),
+    )
+    rows = cur.fetchall()
+
+    def actor_dict(col: str) -> dict:
+        # NULL == actor absent from this stat in the ARF; sort by value desc to
+        # mirror the analyzer's per_player ordering.
+        present = [(r["actor"], r[col]) for r in rows if r[col] is not None]
+        present.sort(key=lambda kv: -kv[1])
+        return {actor: val for actor, val in present}
+
+    cur.execute(
+        """
+        SELECT cooldown_usage, cooldowns_by_category, buff_uptime, debuff_uptime
+        FROM match_statistics WHERE match_id = %s
+        """,
+        (match_id,),
+    )
+    nested = cur.fetchone() or {}
+
+    return {
+        "damageDone": actor_dict("damage_done"),
+        "effectiveHealing": actor_dict("effective_healing"),
+        "ccApplied": actor_dict("cc_applied"),
+        "interrupts": actor_dict("interrupts"),
+        "dispels": actor_dict("dispels"),
+        "cooldownUsage": nested.get("cooldown_usage") or {},
+        "cooldownsByCategory": nested.get("cooldowns_by_category") or {},
+        "buffUptime": nested.get("buff_uptime") or {},
+        "debuffUptime": nested.get("debuff_uptime") or {},
+    }
+
+
+def _mistakes(cur, match_id: str) -> list[dict]:
+    cur.execute(
+        """
+        SELECT category, title, t, clock, severity, confidence, player, reason,
+               evidence
+        FROM match_mistakes WHERE match_id = %s ORDER BY idx
+        """,
+        (match_id,),
+    )
+    return [dict(r) for r in cur.fetchall()]
+
+
+def load_arf(match_id: str) -> dict:
+    """Full ARF document, reconstructed from the DB. MatchNotFound if absent."""
+    with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            "SELECT arf_version, metadata, coaching_context FROM matches "
+            "WHERE id = %s",
+            (match_id,),
+        )
+        head = cur.fetchone()
+        if head is None:
+            raise MatchNotFound(match_id)
+
+        cur.execute(
+            "SELECT data FROM arena_events WHERE match_id = %s ORDER BY ord",
+            (match_id,),
+        )
+        arena_events = [r["data"] for r in cur.fetchall()]
+
+        cur.execute(
+            """
+            SELECT t, clock, player, team, spell, spell_id, target
+            FROM cast_timeline WHERE match_id = %s ORDER BY ord
+            """,
+            (match_id,),
+        )
+        cast_timeline = []
+        for r in cur.fetchall():
+            c = {"t": r["t"], "clock": r["clock"], "player": r["player"],
+                 "team": r["team"], "spell": r["spell"], "spellId": r["spell_id"]}
+            if r["target"]:                 # omitted in the ARF when unresolved
+                c["target"] = r["target"]
+            cast_timeline.append(c)
+
+        return {
+            "version": head["arf_version"],
+            "metadata": head["metadata"],
+            "stateSnapshots": _state_snapshots(cur, match_id),
+            "arenaEvents": arena_events,
+            "castTimeline": cast_timeline,
+            "mistakes": _mistakes(cur, match_id),
+            "statistics": _statistics(cur, match_id),
+            "coachingContext": head["coaching_context"],
+        }
+
+
+def load_prompt(match_id: str) -> str | None:
+    """The Stage-6 LLM prompt stored with the match, if any."""
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT prompt FROM matches WHERE id = %s", (match_id,))
+        row = cur.fetchone()
+        return row[0] if row else None
+
+
+def save(match_id: str, doc: dict, prompt: str | None = None) -> None:
+    """Ingest an ARF document into the DB (idempotent, replaces the match)."""
+    with connection.connect() as conn:
+        _ingest.load(conn, match_id, doc, prompt)
+
+
+def delete(match_id: str) -> None:
+    """Remove a match from every table. Raises MatchNotFound if absent.
+
+    Relational children cascade off the matches row; the hypertables carry
+    match_id as a plain column (no FK), so clear those explicitly — same as the
+    loader's replace path.
+    """
+    with connection.connect() as conn, conn.cursor() as cur:
+        for table in ("state_snapshots", "arena_events", "cast_timeline"):
+            cur.execute(f"DELETE FROM {table} WHERE match_id = %s", (match_id,))
+        cur.execute("DELETE FROM matches WHERE id = %s", (match_id,))
+        if cur.rowcount == 0:
+            raise MatchNotFound(match_id)
+
+
+def save_report(match_id: str, report: dict) -> None:
+    """Cache a coaching report in match_summaries (embedding left NULL until RAG).
+
+    kind='coaching_report'; one per match (upsert). Cascades off the match row.
+    """
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO match_summaries (match_id, kind, content)
+            VALUES (%s, 'coaching_report', %s)
+            ON CONFLICT (match_id, kind)
+            DO UPDATE SET content = EXCLUDED.content, created_at = now()
+            """,
+            (match_id, json.dumps(report)),
+        )
+
+
+def load_report(match_id: str) -> dict | None:
+    """The cached coaching report for a match, or None if not generated yet."""
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT content FROM match_summaries "
+            "WHERE match_id = %s AND kind = 'coaching_report'",
+            (match_id,),
+        )
+        row = cur.fetchone()
+    return json.loads(row[0]) if row else None
+
+
+def summary(match_id: str) -> dict:
+    """Lightweight match summary for list views — from metadata, no snapshots."""
+    with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            """
+            SELECT m.arf_version, m.metadata,
+                   (SELECT count(*) FROM match_mistakes mm WHERE mm.match_id = m.id)
+                       AS mistake_count
+            FROM matches m WHERE m.id = %s
+            """,
+            (match_id,),
+        )
+        row = cur.fetchone()
+        if row is None:
+            raise MatchNotFound(match_id)
+    meta = row["metadata"] or {}
+    return {
+        "id": match_id,
+        "version": row["arf_version"],
+        "map": meta.get("map"),
+        "date": meta.get("date"),
+        "time": meta.get("time"),
+        "duration": meta.get("duration"),
+        "bracket": meta.get("bracket"),
+        "friendlyComp": meta.get("friendlyComp"),
+        "enemyComp": meta.get("enemyComp"),
+        "winner": meta.get("winner"),
+        "players": meta.get("players", []),
+        "mistakeCount": row["mistake_count"],
+    }

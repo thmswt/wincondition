@@ -1,0 +1,15 @@
+# Local secrets / DB credentials — keep .env.example tracked, never .env.
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+data/
+logs/
+out/
+.claude/
+frontend_mockup/
+docs/
+design/

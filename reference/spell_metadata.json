@@ -1,0 +1,1330 @@
+[
+  {
+    "spellID": 12042,
+    "name": "Arcane Power",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 9,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 2825,
+    "name": "Bloodlust",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 9,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 32182,
+    "name": "Heroism",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 9,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 12472,
+    "name": "Icy Veins",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 9,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 17116,
+    "name": "Nature's Swiftness",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 9,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 10060,
+    "name": "Power Infusion",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 9,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 3045,
+    "name": "Rapid Fire",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 9,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "The Beast Within",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 9,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 31224,
+    "name": "Cloak of Shadows",
+    "importance": 3,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 6,
+    "coachScore": 6,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 1020,
+    "name": "Divine Shield",
+    "importance": 3,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 6,
+    "coachScore": 6,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 45438,
+    "name": "Ice Block",
+    "importance": 3,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 6,
+    "coachScore": 6,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Adrenaline Rush",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 6,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Blade Flurry",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 6,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 28682,
+    "name": "Combustion",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 6,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 12292,
+    "name": "Death Wish",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 6,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 14751,
+    "name": "Inner Focus",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 6,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Metamorphosis",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 6,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Recklessness",
+    "importance": 3,
+    "category": "Offensive",
+    "burstScore": 8,
+    "threatScore": 5,
+    "coachScore": 6,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 29166,
+    "name": "Innervate",
+    "importance": 1,
+    "category": "Utility",
+    "burstScore": 5,
+    "threatScore": 0,
+    "coachScore": 5,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 18647,
+    "name": "Banish",
+    "importance": 3,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 9,
+    "coachScore": 4,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 33786,
+    "name": "Cyclone",
+    "importance": 3,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 9,
+    "coachScore": 4,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 19647,
+    "name": "Spell Lock",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 9,
+    "coachScore": 4,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 10278,
+    "name": "Blessing of Protection",
+    "importance": 3,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 6,
+    "coachScore": 3,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Blessing Of Spell Warding",
+    "importance": 3,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 6,
+    "coachScore": 3,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 498,
+    "name": "Divine Protection",
+    "importance": 3,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 6,
+    "coachScore": 3,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Hand Of Protection",
+    "importance": 3,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 6,
+    "coachScore": 3,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 22812,
+    "name": "Barkskin",
+    "importance": 2,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 3,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 33206,
+    "name": "Pain Suppression",
+    "importance": 2,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 3,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 28610,
+    "name": "Shadow Ward",
+    "importance": 2,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 3,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 871,
+    "name": "Shield Wall",
+    "importance": 2,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 3,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 19028,
+    "name": "Soul Link",
+    "importance": 2,
+    "category": "Defensive",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 3,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 8983,
+    "name": "Bash",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 1833,
+    "name": "Cheap Shot",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 18469,
+    "name": "Counterspell - Silenced",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 6215,
+    "name": "Fear",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 10308,
+    "name": "Hammer of Justice",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 17928,
+    "name": "Howl of Terror",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 25275,
+    "name": "Intercept",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 5246,
+    "name": "Intimidating Shout",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 8643,
+    "name": "Kidney Shot",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 22570,
+    "name": "Maim",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 27006,
+    "name": "Pounce",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 10890,
+    "name": "Psychic Scream",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 6358,
+    "name": "Seduction",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Silence",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 5,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 2139,
+    "name": "Counterspell",
+    "importance": 1,
+    "category": "Interrupt",
+    "burstScore": 0,
+    "threatScore": 4,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 8042,
+    "name": "Earth Shock",
+    "importance": 1,
+    "category": "Interrupt",
+    "burstScore": 0,
+    "threatScore": 4,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 38768,
+    "name": "Kick",
+    "importance": 1,
+    "category": "Interrupt",
+    "burstScore": 0,
+    "threatScore": 4,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Mind Freeze",
+    "importance": 1,
+    "category": "Interrupt",
+    "burstScore": 0,
+    "threatScore": 4,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 6554,
+    "name": "Pummel",
+    "importance": 1,
+    "category": "Interrupt",
+    "burstScore": 0,
+    "threatScore": 4,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Rebuke",
+    "importance": 1,
+    "category": "Interrupt",
+    "burstScore": 0,
+    "threatScore": 4,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Shield Bash",
+    "importance": 1,
+    "category": "Interrupt",
+    "burstScore": 0,
+    "threatScore": 4,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 34490,
+    "name": "Silencing Shot",
+    "importance": 1,
+    "category": "Interrupt",
+    "burstScore": 0,
+    "threatScore": 4,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Skull Bash",
+    "importance": 1,
+    "category": "Interrupt",
+    "burstScore": 0,
+    "threatScore": 4,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Strangulate",
+    "importance": 1,
+    "category": "Interrupt",
+    "burstScore": 0,
+    "threatScore": 4,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Wind Shear",
+    "importance": 1,
+    "category": "Interrupt",
+    "burstScore": 0,
+    "threatScore": 4,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 2893,
+    "name": "Abolish Poison",
+    "importance": 1,
+    "category": "Dispel",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 4987,
+    "name": "Cleanse",
+    "importance": 1,
+    "category": "Dispel",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Cure Disease",
+    "importance": 1,
+    "category": "Dispel",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 27277,
+    "name": "Devour Magic",
+    "importance": 1,
+    "category": "Dispel",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 988,
+    "name": "Dispel Magic",
+    "importance": 1,
+    "category": "Dispel",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Every Man For Himself",
+    "importance": 2,
+    "category": "Trinket",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Insignia Of The Alliance",
+    "importance": 2,
+    "category": "Trinket",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Insignia Of The Horde",
+    "importance": 2,
+    "category": "Trinket",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Medallion Of The Alliance",
+    "importance": 2,
+    "category": "Trinket",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Medallion Of The Horde",
+    "importance": 2,
+    "category": "Trinket",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 8012,
+    "name": "Purge",
+    "importance": 1,
+    "category": "Dispel",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": null,
+    "name": "Pvp Trinket",
+    "importance": 2,
+    "category": "Trinket",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 2782,
+    "name": "Remove Curse",
+    "importance": 1,
+    "category": "Dispel",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 475,
+    "name": "Remove Lesser Curse",
+    "importance": 1,
+    "category": "Dispel",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 7744,
+    "name": "Will of the Forsaken",
+    "importance": 2,
+    "category": "Trinket",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 2,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 2094,
+    "name": "Blind",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 3,
+    "coachScore": 1,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 27223,
+    "name": "Death Coil",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 3,
+    "coachScore": 1,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 339,
+    "name": "Entangling Roots",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 3,
+    "coachScore": 1,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 14309,
+    "name": "Freezing Trap Effect",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 3,
+    "coachScore": 1,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 122,
+    "name": "Frost Nova",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 3,
+    "coachScore": 1,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 38764,
+    "name": "Gouge",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 3,
+    "coachScore": 1,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 18658,
+    "name": "Hibernate",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 3,
+    "coachScore": 1,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 27009,
+    "name": "Nature's Grasp",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 3,
+    "coachScore": 1,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 118,
+    "name": "Polymorph",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 3,
+    "coachScore": 1,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 11297,
+    "name": "Sap",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 3,
+    "coachScore": 1,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 19503,
+    "name": "Scatter Shot",
+    "importance": 2,
+    "category": "CC",
+    "burstScore": 0,
+    "threatScore": 3,
+    "coachScore": 1,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  },
+  {
+    "spellID": 29858,
+    "name": "Soulshatter",
+    "importance": 1,
+    "category": "Utility",
+    "burstScore": 0,
+    "threatScore": 0,
+    "coachScore": 0,
+    "priority": 0,
+    "aiMetadata": {
+      "killWindowWeight": null,
+      "oftenCausesDeaths": null,
+      "usuallyTradedWithTrinket": null,
+      "winrateImpact": null
+    }
+  }
+]

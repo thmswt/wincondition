@@ -1,0 +1,121 @@
+// Small shared presentational primitives shared across pages. Tailwind-only,
+// using the `arena` palette from tailwind.config.js.
+import { useState, type ReactNode } from "react";
+import { iconUrl, type IconSize } from "../lib/icons";
+import { classColor, classIcon, classLetter } from "../lib/wow";
+
+export function Panel({
+  children,
+  className = "",
+  id,
+}: {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
+  return (
+    <div
+      id={id}
+      className={`rounded-xl border border-arena-border bg-arena-panel ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function PageHeader({
+  title,
+  subtitle,
+  right,
+}: {
+  title: string;
+  subtitle?: string;
+  right?: ReactNode;
+}) {
+  return (
+    <div className="mb-5 flex items-start justify-between">
+      <div>
+        <div className="text-[22px] font-bold">{title}</div>
+        {subtitle && (
+          <div className="text-[13px] text-arena-muted">{subtitle}</div>
+        )}
+      </div>
+      {right}
+    </div>
+  );
+}
+
+export function Label({ children }: { children: ReactNode }) {
+  return (
+    <div className="font-display text-[10px] uppercase tracking-[1.5px] text-arena-faint">
+      {children}
+    </div>
+  );
+}
+
+/** Class glyph chip — the real Wowhead class icon, e.g. Warlock's
+ * classicon_warlock, ringed in the class color. Falls back to a plain
+ * letter-in-a-box (e.g. an "L" in Warlock purple) if the icon is unknown or
+ * fails to load. */
+export function ClassGlyph({
+  cls,
+  size = 15,
+  iconSize = "small",
+  title,
+}: {
+  cls: string | null;
+  size?: number;
+  iconSize?: IconSize;
+  title?: string;
+}) {
+  const icon = classIcon(cls);
+  const color = classColor(cls);
+  const [failed, setFailed] = useState(false);
+
+  if (icon && !failed) {
+    return (
+      <img
+        src={iconUrl(icon, iconSize)}
+        alt={cls ?? ""}
+        title={title ?? cls ?? undefined}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="flex-shrink-0 rounded object-cover"
+        style={{ width: size, height: size, border: `1.5px solid ${color}` }}
+      />
+    );
+  }
+
+  return (
+    <span
+      title={title ?? cls ?? undefined}
+      className="flex flex-shrink-0 items-center justify-center rounded font-display font-extrabold text-[#1c1206]"
+      style={{
+        width: size,
+        height: size,
+        background: color,
+        fontSize: size * 0.6,
+      }}
+    >
+      {classLetter(cls)}
+    </span>
+  );
+}
+
+export function Spinner({ label = "Loading…" }: { label?: string }) {
+  return (
+    <div className="p-8 font-display text-[12px] tracking-wide text-arena-faint">
+      {label}
+    </div>
+  );
+}
+
+export function ErrorNote({ error }: { error: unknown }) {
+  const msg = error instanceof Error ? error.message : String(error);
+  return (
+    <div className="m-6 rounded-lg border border-arena-bad/40 bg-arena-bad/10 p-4 text-[13px] text-arena-dim">
+      <span className="font-display text-arena-bad">Error · </span>
+      {msg}
+    </div>
+  );
+}

@@ -1,0 +1,169 @@
+"""Match endpoints — the core of the Phase 1 API.
+
+Serves the ARF document (and sectioned views of it) that the React app renders.
+ARF is passed through largely untyped on purpose: it's a versioned, evolving
+contract (the frontend reads `version` and degrades gracefully), so pinning
+every nested field in Pydantic would be brittle churn. We type the *summary*
+(list view) and the upload/job responses, where stability matters.
+"""
+
+from __future__ import annotations
+
+import uuid
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, UploadFile
+
+from .. import analysis, coach, config, jobs, store
+
+router = APIRouter(prefix="/matches", tags=["matches"])
+
+
+def _require_match(match_id: str) -> dict:
+    if not store.valid_id(match_id):
+        raise HTTPException(status_code=400, detail="invalid match id")
+    try:
+        return store.load_arf(match_id)
+    except store.MatchNotFound:
+        raise HTTPException(status_code=404, detail=f"no match '{match_id}'")
+
+
+@router.get("")
+def list_matches() -> list[dict]:
+    """Match summaries (metadata only) for Dashboard / History views."""
+    return [store.summary(mid) for mid in store.list_ids()]
+
+
+@router.post("", status_code=202)
+async def upload_match(
+    file: UploadFile, background: BackgroundTasks
+) -> dict:
+    """Upload a raw WoWCombatLog.txt; analysis runs in the background.
+
+    The log may contain multiple arena matches — each is segmented and ingested
+    separately. Returns 202 + a job id; poll GET /matches/jobs/{jobId} until done
+    to get `matchIds`, then fetch each GET /matches/{id}.
+    """
+    job_id = uuid.uuid4().hex[:12]
+    log_path = config.UPLOAD_DIR / f"upload-{job_id}.txt"
+    data = await file.read()
+    log_path.write_bytes(data)
+
+    jobs.create(job_id)
+    background.add_task(jobs.run, job_id, str(log_path))
+    return {"jobId": job_id, "status": "pending"}
+
+
+@router.get("/jobs/{job_id}")
+def job_status(job_id: str) -> dict:
+    """Poll an ingestion job. 404 once the process restarts (in-memory store)."""
+    job = jobs.get(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="unknown job")
+    return job.as_dict()
+
+
+@router.get("/{match_id}")
+def get_match(match_id: str) -> dict:
+    """Full ARF document."""
+    return _require_match(match_id)
+
+
+@router.delete("/{match_id}", status_code=204)
+def delete_match(match_id: str) -> Response:
+    """Remove a match from every backing table/file. 404 if it doesn't exist.
+
+    Returns a bodyless 204 — a Response return type tells FastAPI not to declare
+    a response body (which a 204 must not have).
+    """
+    if not store.valid_id(match_id):
+        raise HTTPException(status_code=400, detail="invalid match id")
+    try:
+        store.delete(match_id)
+    except store.MatchNotFound:
+        raise HTTPException(status_code=404, detail=f"no match '{match_id}'")
+    return Response(status_code=204)
+
+
+@router.get("/{match_id}/replay")
+def get_replay(match_id: str) -> dict:
+    """Everything the Replay scrubber needs: snapshots, events, timelines."""
+    doc = _require_match(match_id)
+    ctx = doc.get("coachingContext", {})
+    return {
+        "version": doc.get("version"),
+        "metadata": doc.get("metadata", {}),
+        "stateSnapshots": doc.get("stateSnapshots", []),
+        "arenaEvents": doc.get("arenaEvents", []),
+        "castTimeline": doc.get("castTimeline", []),
+        "cooldownTimeline": ctx.get("cooldownTimeline", []),
+        "purgeTimeline": ctx.get("purgeTimeline", []),
+    }
+
+
+@router.get("/{match_id}/mistakes")
+def get_mistakes(match_id: str) -> list[dict]:
+    """Detected mistakes (severity/confidence/evidence)."""
+    return _require_match(match_id).get("mistakes", [])
+
+
+@router.get("/{match_id}/statistics")
+def get_statistics(match_id: str) -> dict:
+    """Stage-5 tallies for the Overview tab."""
+    return _require_match(match_id).get("statistics", {})
+
+
+@router.get("/{match_id}/coaching")
+def get_coaching(match_id: str) -> dict:
+    """AI Coaching payload: structured context, the Stage-6 prompt, and the
+    cached report if one has been generated. Generation is on-demand via POST.
+
+    `matchupKnowledge` (RAG) stays empty for now — the model reasons from the
+    supplied match data and its own TBC arena knowledge.
+    """
+    doc = _require_match(match_id)
+    ctx = doc.get("coachingContext", {})
+    report = store.load_report(match_id)
+    # Build the prompt from the stored context so prompt edits apply to existing
+    # matches; fall back to the saved prompt text for legacy docs without context.
+    prompt = analysis.build_prompt(ctx) if ctx else store.load_prompt(match_id)
+    return {
+        "matchId": match_id,
+        "context": ctx,
+        "prompt": prompt,
+        "matchupKnowledge": ctx.get("matchupKnowledge"),
+        "report": report,
+        "generated": report is not None,
+        "llmAvailable": coach.available(),
+        "model": coach.DEFAULT_MODEL,
+    }
+
+
+@router.post("/{match_id}/coaching")
+def generate_coaching(match_id: str, force: bool = False) -> dict:
+    """Generate (and cache) the coaching report via Claude. Cached unless force.
+
+    The model never sees the raw log — only the Stage-6 prompt the analyzer
+    built. Synchronous: FastAPI runs this in a threadpool so a slow model call
+    doesn't block the event loop. (A task queue is a separate Phase 2 item.)
+    """
+    doc = _require_match(match_id)  # 404 if the match doesn't exist
+
+    if not force:
+        cached = store.load_report(match_id)
+        if cached is not None:
+            return {"matchId": match_id, "report": cached,
+                    "generated": True, "cached": True}
+
+    ctx = doc.get("coachingContext") or {}
+    prompt = analysis.build_prompt(ctx) if ctx else store.load_prompt(match_id)
+    if not prompt:
+        raise HTTPException(status_code=409,
+                            detail="no coaching context for this match")
+    try:
+        report = coach.generate(prompt)
+    except coach.CoachError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+    store.save_report(match_id, report)
+    return {"matchId": match_id, "report": report,
+            "generated": True, "cached": False}

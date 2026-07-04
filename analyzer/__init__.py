@@ -1,0 +1,23 @@
+"""ArenaCoach analyzer — the deterministic offline pipeline.
+
+Converts a raw WoW (TBC Classic, advanced logging) combat log into the
+versioned Arena Replay Format (ARF). The pipeline mirrors IMPLEMENTATION.md:
+
+    Combat Log
+      -> Stage 1  parser.py    raw replay events (nothing inferred)
+      -> Stage 2  state.py     Arena State Engine + 1s snapshots
+      -> Stage 3  events.py    meaningful arena events (CC chains, bursts, ...)
+      -> Stage 4  mistakes.py  rule-based mistake detection
+      -> Stage 5  context.py   coaching context + LLM prompt
+      -> Stage 6  (LLM)        prompt is built here; the call is left to a caller
+
+The raw combat log is the immutable source of truth. Every later stage only
+*derives* from it. The LLM never sees the raw log — only the structured
+context built in Stage 5.
+"""
+
+# 1.1 — added metadata.date / metadata.time (backwards compatible additions).
+# 1.2 — added castTimeline (full per-player SPELL_CAST_SUCCESS timeline).
+# 1.3 — added snapshot.powerType (mana/rage/energy, follows druid form).
+# 1.4 — added snapshot.stacks (aura stack counts) and castTimeline[].target.
+ARF_VERSION = "1.4"

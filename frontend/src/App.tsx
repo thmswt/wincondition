@@ -1,0 +1,49 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Sidebar } from "./components/Sidebar";
+import Dashboard from "./pages/Dashboard";
+import Matches from "./pages/Matches";
+import MatchDetail from "./pages/MatchDetail";
+import BrainHome from "./pages/BrainHome";
+import Brain from "./pages/Brain";
+import ClassGuides from "./pages/ClassGuides";
+import ArenaPrinciples from "./pages/ArenaPrinciples";
+import GuideEdit from "./pages/GuideEdit";
+import Comps from "./pages/Comps";
+import Drills from "./pages/Drills";
+import Settings from "./pages/Settings";
+
+export default function App() {
+  return (
+    <div
+      className="flex h-screen w-full overflow-hidden text-arena-text"
+      style={{
+        background:
+          "radial-gradient(125% 120% at 50% -10%,#211810 0%,#140e09 52%,#0a0705 100%)",
+      }}
+    >
+      <Sidebar />
+      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/matches" element={<Matches />} />
+          <Route path="/matches/:id" element={<MatchDetail />}>
+            {/* tabs handled inside MatchDetail via :tab param */}
+          </Route>
+          <Route path="/matches/:id/:tab" element={<MatchDetail />} />
+          <Route path="/brain" element={<BrainHome />} />
+          <Route path="/brain/matchups" element={<Brain />} />
+          <Route path="/brain/matchups/new" element={<GuideEdit />} />
+          <Route path="/brain/matchups/:id" element={<GuideEdit />} />
+          <Route path="/brain/classes" element={<ClassGuides />} />
+          <Route path="/brain/classes/:cls" element={<ClassGuides />} />
+          <Route path="/brain/classes/:cls/:spec" element={<ClassGuides />} />
+          <Route path="/brain/principles" element={<ArenaPrinciples />} />
+          <Route path="/comps" element={<Comps />} />
+          <Route path="/drills" element={<Drills />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}

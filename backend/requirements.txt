@@ -1,0 +1,9 @@
+# ArenaCoach Phase 1 backend.
+# The analyzer pipeline itself is pure stdlib; these deps are the web layer only.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20   # required by FastAPI for file uploads (UploadFile)
+
+# Phase 2 storage (Postgres + TimescaleDB + pgvector). Used by the ARF loader
+# (backend/app/db/); the API repository layer stays file-backed until the swap.
+psycopg[binary]==3.3.4

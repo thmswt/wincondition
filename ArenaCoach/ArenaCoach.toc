@@ -1,0 +1,40 @@
+## Interface: 20505
+## Title: ArenaCoach
+## Notes: Matchup detection, rule-based coaching, and arena replay recording.
+## Author: ArenaCoach
+## Version: 0.1.0
+## SavedVariables: ArenaCoachDB
+## X-Compatible-Clients: TBC Classic / Anniversary
+## IconTexture: Interface\Icons\Achievement_Arena_2v2_7
+
+# --- Core (must load first) ---
+Core\Init.lua
+Core\Events.lua
+Core\Debug.lua
+Core\Timers.lua
+
+# --- Storage ---
+Storage\SavedVars.lua
+
+# --- Data (load order: utilities -> engine -> specs -> comps -> matchups) ---
+Matchups\Matchup.lua
+Matchups\StrategyDB.lua
+Matchups\Data\Specs.lua
+Matchups\Data\Comps2v2.lua
+Matchups\Data\Comps3v3.lua
+Matchups\Data\Matchups2v2.lua
+Matchups\Data\Matchups3v3.lua
+
+# --- Detection ---
+ArenaDetection\Detection.lua
+
+# --- UI ---
+UI\Briefing.lua
+UI\Reminders.lua
+UI\Settings.lua
+
+# --- Dev / Test ---
+Core\Mock.lua
+
+# --- Slash commands (load last so everything it calls exists) ---
+Core\Commands.lua

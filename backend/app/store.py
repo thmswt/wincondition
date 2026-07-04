@@ -1,0 +1,41 @@
+"""Match repository — backend dispatcher (Phase 1 files / Phase 2 Postgres).
+
+The rest of the app imports `store` and calls `store.load_arf(...)` etc. without
+caring where the data lives. This module picks the concrete backend once, by env:
+
+    ARENACOACH_STORAGE = file       -> store_file (out/*.arf.json)   [default]
+                       = postgres   -> store_pg   (Postgres + Timescale)
+
+Both backends expose the identical surface — valid_id, list_ids, load_arf,
+load_prompt, save, summary, MatchNotFound — and serve the same ARF payload, so
+swapping is a single env var with no route/handler changes (ARCHITECTURE.md:
+"only the repository layer behind it swaps").
+"""
+
+from __future__ import annotations
+
+import os
+
+_BACKEND = os.environ.get("ARENACOACH_STORAGE", "file").strip().lower()
+
+if _BACKEND in ("pg", "postgres", "postgresql"):
+    from . import store_pg as _impl
+elif _BACKEND in ("file", "", "files"):
+    from . import store_file as _impl
+else:
+    raise RuntimeError(
+        f"unknown ARENACOACH_STORAGE={_BACKEND!r} (use 'file' or 'postgres')"
+    )
+
+backend = _BACKEND
+
+MatchNotFound = _impl.MatchNotFound
+valid_id = _impl.valid_id
+list_ids = _impl.list_ids
+load_arf = _impl.load_arf
+load_prompt = _impl.load_prompt
+save = _impl.save
+delete = _impl.delete
+save_report = _impl.save_report
+load_report = _impl.load_report
+summary = _impl.summary

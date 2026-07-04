@@ -1,0 +1,82 @@
+"""In-process ingestion job tracking (Phase 1).
+
+Parsing is slow, so uploads return immediately with a job id and the work runs in
+a FastAPI BackgroundTask. An uploaded log may contain **multiple** arena matches,
+so a job ingests all of them (via the shared segmenter) and reports the resulting
+match ids. State lives in a process-local dict — fine for a single-worker
+dev/demo deployment; Phase 2 swaps this for a real task queue, same route
+contract (`202` + job id, poll for status).
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+
+from . import ingest, segmenter
+
+
+class JobStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+
+
+@dataclass
+class Job:
+    id: str
+    status: JobStatus = JobStatus.PENDING
+    error: str | None = None
+    match_ids: list[str] = field(default_factory=list)
+    created_at: float = field(default_factory=time.time)
+
+    def as_dict(self) -> dict:
+        return {
+            "jobId": self.id,
+            "status": self.status.value,
+            "error": self.error,
+            "matchIds": self.match_ids,
+            "matchCount": len(self.match_ids),
+        }
+
+
+_JOBS: dict[str, Job] = {}
+_LOCK = threading.Lock()
+
+
+def create(job_id: str) -> Job:
+    job = Job(id=job_id)
+    with _LOCK:
+        _JOBS[job_id] = job
+    return job
+
+
+def get(job_id: str) -> Job | None:
+    with _LOCK:
+        return _JOBS.get(job_id)
+
+
+def run(job_id: str, log_path: str) -> None:
+    """Background entrypoint: split the log into matches and ingest each."""
+    job = get(job_id)
+    if job is None:
+        return
+    with _LOCK:
+        job.status = JobStatus.RUNNING
+    try:
+        ids: list[str] = []
+        for seg in segmenter.segment_file(log_path):
+            if not segmenter.plausible(seg):
+                continue
+            match_id, _ = ingest.ingest_segment(seg["lines"], seg["start_dt"])
+            ids.append(match_id)
+        with _LOCK:
+            job.match_ids = ids
+            job.status = JobStatus.DONE
+    except Exception as exc:  # surfaced to the client via the status endpoint
+        with _LOCK:
+            job.status = JobStatus.FAILED
+            job.error = f"{type(exc).__name__}: {exc}"

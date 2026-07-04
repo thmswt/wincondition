@@ -1,0 +1,140 @@
+// WoW class presentation helpers — canonical class colors, single-letter comp
+// glyphs (matching the addon's matchup-DB letters, e.g. WARLOCK -> L), and small
+// formatters. Kept in one place so every view renders classes identically.
+//
+// CLASS_COLORS/CLASS_LETTER/CLASS_ICONS live in reference/classes.json -
+// the single source of truth also read by analyzer/classes.py and the
+// Postgres classes/specs tables - and are regenerated into
+// wow_data.generated.ts by tools/build_wow_data_ts.py. Re-exported here so
+// every existing call site (classColor, classLetter, ...) needs no changes.
+export { CLASS_COLORS, CLASS_LETTER, CLASS_ICONS } from "./wow_data.generated";
+import { CLASS_COLORS, CLASS_LETTER, CLASS_ICONS } from "./wow_data.generated";
+
+export function classColor(cls: string | null | undefined): string {
+  if (!cls) return "#ad9670";
+  return CLASS_COLORS[cls.toUpperCase()] ?? "#ad9670";
+}
+
+export function classLetter(cls: string | null | undefined): string {
+  if (!cls) return "?";
+  return CLASS_LETTER[cls.toUpperCase()] ?? cls[0]?.toUpperCase() ?? "?";
+}
+
+/** Wowhead class icon name (e.g. "classicon_warrior"), or null if unknown. */
+export function classIcon(cls: string | null | undefined): string | null {
+  if (!cls) return null;
+  return CLASS_ICONS[cls.toUpperCase()] ?? null;
+}
+
+const LETTER_TO_CLASS: Record<string, string> = Object.fromEntries(
+  Object.entries(CLASS_LETTER).map(([cls, letter]) => [letter, cls])
+);
+
+const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
+
+/**
+ * A comp letter code (e.g. "RMP") -> ordered Title-Case class names
+ * (["Rogue","Mage","Priest"]), matching the addon's kill_order convention.
+ * Letters that don't resolve to a known class are skipped.
+ */
+export function classesFromComp(comp: string | null | undefined): string[] {
+  if (!comp) return [];
+  return [...comp.toUpperCase()]
+    .map((ch) => LETTER_TO_CLASS[ch])
+    .filter((cls): cls is string => !!cls)
+    .map(titleCase);
+}
+
+const MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+/**
+ * Short match date label from ISO "YYYY-MM-DD" (+ optional "HH:MM"), e.g.
+ * "Jun 23 · 19:19". Parses the parts directly to avoid timezone shifting.
+ */
+export function matchDate(
+  date: string | null | undefined,
+  time?: string | null
+): string {
+  if (!date) return "—";
+  const [, m, d] = date.split("-").map(Number);
+  const label = m && d ? `${MONTHS[m - 1]} ${d}` : date;
+  return time ? `${label} · ${time}` : label;
+}
+
+/** Seconds -> "M:SS" arena clock. */
+export function clock(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  const m = Math.floor(s / 60);
+  return `${m}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** Resource-bar color by power type: mana=blue, rage=red, energy=yellow. */
+export function powerColor(type: string | undefined): string {
+  switch (type) {
+    case "rage":
+      return "#c0392b";
+    case "energy":
+      return "#f1c40f";
+    case "focus":
+      return "#e08c3b";
+    case "runic":
+      return "#3fc7c7";
+    default:
+      return "#3b6cc4"; // mana
+  }
+}
+
+export function severityColor(sev: string): string {
+  switch (sev) {
+    case "high":
+      return "#c0392b";
+    case "medium":
+      return "#d8b24a";
+    default:
+      return "#ad9670";
+  }
+}
+
+export type MatchOutcome = "win" | "loss" | "unknown";
+
+/**
+ * Outcome for the friendly team. winner is "Friendly"/"Enemy"/"Unknown" in
+ * the ARF — "Unknown" means the analyzer couldn't confirm either team wiped
+ * (e.g. an ambiguous/truncated log), and must not be treated as a loss.
+ */
+export function matchOutcome(winner: string): MatchOutcome {
+  switch (winner?.toLowerCase()) {
+    case "friendly":
+      return "win";
+    case "enemy":
+      return "loss";
+    default:
+      return "unknown";
+  }
+}
+
+/** Did the friendly team win? */
+export function isWin(winner: string): boolean {
+  return matchOutcome(winner) === "win";
+}
+
+const OUTCOME_STYLE: Record<
+  MatchOutcome,
+  { label: string; color: string; background: string }
+> = {
+  win: { label: "WIN", color: "#6fae4f", background: "rgba(111,174,79,0.14)" },
+  loss: { label: "LOSS", color: "#c0392b", background: "rgba(192,57,43,0.14)" },
+  unknown: {
+    label: "UNKNOWN",
+    color: "#ad9670",
+    background: "rgba(173,150,112,0.14)",
+  },
+};
+
+/** Badge styling for a match outcome — shared across the match list/detail/dashboard. */
+export function outcomeBadge(winner: string) {
+  return OUTCOME_STYLE[matchOutcome(winner)];
+}
