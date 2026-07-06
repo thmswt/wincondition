@@ -35,9 +35,17 @@ class Player:
     died_at: Optional[float] = None
     left_at: Optional[float] = None   # voluntarily left (ARF >= 1.5); see _detect_departures
 
+    @property
+    def server(self) -> Optional[str]:
+        # Only cross-realm arenas (or "Realm-Region" clients) log a suffix on
+        # the name; same-realm logs have none, so this is None rather than a
+        # guess (ARF >= 1.7).
+        return _server(self.full_name)
+
     def to_dict(self) -> dict:
         return {"guid": self.guid, "name": self.name, "class": self.cls,
-                "team": self.team, "diedAt": self.died_at, "leftAt": self.left_at}
+                "team": self.team, "diedAt": self.died_at, "leftAt": self.left_at,
+                "server": self.server}
 
 
 @dataclass
@@ -118,6 +126,13 @@ class Replay:
 
 def _short(name: str) -> str:
     return name.split("-", 1)[0]
+
+
+def _server(name: str) -> Optional[str]:
+    """"Name-RealmName-Region" (e.g. "Bravo-Thunderstrike-EU") -> "Thunderstrike-EU";
+    None when the log has no realm suffix (same-realm arena)."""
+    _, sep, rest = name.partition("-")
+    return rest if sep else None
 
 
 def comp_key(classes: list[str]) -> str:

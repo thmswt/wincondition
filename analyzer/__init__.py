@@ -26,4 +26,7 @@ context built in Stage 5.
 # 1.6 — added metadata.matchKey (stable identity key from gate-open timestamp
 #        + roster GUIDs), used to detect an already-imported match on
 #        re-upload or live-watcher restart.
-ARF_VERSION = "1.6"
+# 1.7 — added roster player.server (realm, parsed off the "Name-Realm[-Region]"
+#        the log carries for cross-realm arenas; null when the log has no
+#        realm suffix).
+ARF_VERSION = "1.7"

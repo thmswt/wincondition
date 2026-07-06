@@ -26,6 +26,11 @@ function ScoreRow({
           style={{ color: classColor(p.class) }}
         >
           {p.name}
+          {p.server && (
+            <span className="ml-1 text-[11px] font-normal text-arena-faint">
+              -{p.server}
+            </span>
+          )}
         </div>
         <div className="font-display text-[10px] text-arena-faint">
           {p.class ?? "?"}

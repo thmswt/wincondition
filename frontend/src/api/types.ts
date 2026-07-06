@@ -14,6 +14,9 @@ export interface Player {
   diedAt: number | null;
   /** Voluntary arena departure - /afk or the minimap leave button (ARF >= 1.5). */
   leftAt: number | null;
+  /** Realm, parsed off the log's "Name-Realm[-Region]" (ARF >= 1.7). Null for
+   * same-realm arenas, where the log carries no realm suffix at all. */
+  server: string | null;
 }
 
 export interface MatchMetadata {
