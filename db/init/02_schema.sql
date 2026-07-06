@@ -51,7 +51,11 @@ CREATE TABLE IF NOT EXISTS matches (
     metadata         JSONB NOT NULL,              -- full metadata block (fidelity)
     coaching_context JSONB,                       -- Stage-5 context (LLM input)
     prompt           TEXT,                        -- Stage-6 prompt, if written
-    ingested_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+    ingested_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    -- User annotations (not ARF-derived - the analyzer never sets these).
+    -- load_arf.py preserves them across a re-ingest of the same match id.
+    flagged          BOOLEAN NOT NULL DEFAULT FALSE, -- marked for later review
+    notes            TEXT NOT NULL DEFAULT ''        -- free-text coaching notes
 );
 
 CREATE INDEX IF NOT EXISTS matches_comps_idx

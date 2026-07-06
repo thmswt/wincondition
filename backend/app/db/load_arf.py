@@ -107,6 +107,12 @@ def load(conn: psycopg.Connection, match_id: str, doc: dict,
     counts: dict[str, int] = {}
 
     with conn.cursor() as cur:
+        # A re-ingest (re-upload of the same log) must not wipe the user's
+        # review flag/notes - they aren't ARF-derived, so carry them over.
+        cur.execute("SELECT flagged, notes FROM matches WHERE id = %s", (match_id,))
+        existing = cur.fetchone()
+        flagged, notes = existing if existing else (False, "")
+
         # Replace any prior load of this match. Relational children cascade via
         # FK on the matches delete; the hypertables carry match_id as a plain
         # column (no FK), so clear those explicitly first.
@@ -119,8 +125,8 @@ def load(conn: psycopg.Connection, match_id: str, doc: dict,
             """
             INSERT INTO matches (id, arf_version, map, played_on, played_at_time,
                 duration, bracket, friendly_comp, enemy_comp, winner, match_key,
-                metadata, coaching_context, prompt)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                metadata, coaching_context, prompt, flagged, notes)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 match_id, doc.get("version"), meta.get("map"), meta.get("date"),
@@ -128,6 +134,7 @@ def load(conn: psycopg.Connection, match_id: str, doc: dict,
                 meta.get("friendlyComp"), meta.get("enemyComp"), meta.get("winner"),
                 meta.get("matchKey"),
                 Jsonb(meta), Jsonb(doc.get("coachingContext")), prompt,
+                flagged, notes,
             ),
         )
 

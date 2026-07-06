@@ -12,6 +12,7 @@ export interface MatchFilters {
   outcome: string;
   season: string;
   map: string;
+  review: string;
 }
 
 export const EMPTY_FILTERS: MatchFilters = {
@@ -19,7 +20,10 @@ export const EMPTY_FILTERS: MatchFilters = {
   outcome: ALL,
   season: ALL,
   map: ALL,
+  review: ALL,
 };
+
+const FLAGGED = "Flagged";
 
 /** Compact map label, e.g. "Ruins of Lordaeron" -> "Ruins" (matches the mockup). */
 export function mapKey(map: string): string {
@@ -42,6 +46,7 @@ export function deriveOptions(matches: MatchSummary[]) {
     outcome: [ALL, "Wins", "Losses"],
     season: [ALL, ...distinct(matches.map(seasonOf))],
     map: [ALL, ...distinct(matches.map((m) => mapKey(m.map)))],
+    review: [ALL, FLAGGED],
   };
 }
 
@@ -57,6 +62,7 @@ export function applyFilters(
           ? matchOutcome(m.winner) === "win"
           : matchOutcome(m.winner) === "loss")) &&
       (f.season === ALL || seasonOf(m) === f.season) &&
-      (f.map === ALL || mapKey(m.map) === f.map)
+      (f.map === ALL || mapKey(m.map) === f.map) &&
+      (f.review === ALL || m.flagged)
   );
 }

@@ -14,6 +14,7 @@ import type {
   CoachingPayload,
   CoachingReport,
   CompTierList,
+  MatchAnnotation,
   MatchSummary,
   MatchupGuide,
   MatchupGuideInput,
@@ -238,6 +239,19 @@ export function useDeleteMatch() {
   return useMutation({
     mutationFn: (id: string) => api.del(`/matches/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["matches"] }),
+  });
+}
+
+/** Mark-for-review flag + notes — a partial update (omitted fields unchanged). */
+export function useUpdateAnnotation(id: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: Partial<MatchAnnotation>) =>
+      api.patch<MatchAnnotation>(`/matches/${id}`, patch),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["matches"] });
+      qc.invalidateQueries({ queryKey: ["match", id] });
+    },
   });
 }
 

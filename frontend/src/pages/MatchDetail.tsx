@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useMatch } from "../api/hooks";
+import { useMatch, useUpdateAnnotation } from "../api/hooks";
 import { ErrorNote, Spinner } from "../components/ui";
 import { clock, matchDate, outcomeBadge } from "../lib/wow";
 import Overview from "./tabs/Overview";
@@ -19,6 +20,8 @@ export default function MatchDetail() {
   const { id, tab = "overview" } = useParams();
   const navigate = useNavigate();
   const { data: doc, isLoading, error } = useMatch(id);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const annotate = useUpdateAnnotation(id);
 
   if (isLoading) return <Spinner label="Loading match…" />;
   if (error) return <ErrorNote error={error} />;
@@ -26,6 +29,7 @@ export default function MatchDetail() {
 
   const m = doc.metadata;
   const badge = outcomeBadge(m.winner);
+  const ann = doc.annotation;
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
@@ -55,7 +59,46 @@ export default function MatchDetail() {
             {clock(m.duration)}
           </div>
         </div>
+        <div className="ml-auto flex items-center gap-2">
+          <button
+            onClick={() => annotate.mutate({ flagged: !ann.flagged })}
+            disabled={annotate.isPending}
+            title={ann.flagged ? "Unflag for review" : "Flag for review"}
+            className="flex items-center gap-[6px] rounded-md border px-[11px] py-[7px] text-[12px] font-semibold transition disabled:opacity-60"
+            style={{
+              background: ann.flagged ? "rgba(217,177,90,0.12)" : "#241c14",
+              borderColor: ann.flagged ? "rgba(217,177,90,0.35)" : "#3a2e1c",
+              color: ann.flagged ? "#d9b15a" : "#ad9670",
+            }}
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill={ann.flagged ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            {ann.flagged ? "Flagged" : "Flag for review"}
+          </button>
+          <button
+            onClick={() => setNotesOpen((v) => !v)}
+            className="flex items-center gap-[6px] rounded-md border px-[11px] py-[7px] text-[12px] font-semibold text-arena-dim transition"
+            style={{
+              background: notesOpen ? "rgba(217,177,90,0.12)" : "#241c14",
+              borderColor: notesOpen ? "rgba(217,177,90,0.35)" : "#3a2e1c",
+            }}
+          >
+            Notes{ann.notes && !notesOpen ? " •" : ""}
+          </button>
+        </div>
       </div>
+
+      {notesOpen && <NotesPanel id={id!} notes={ann.notes} />}
 
       {/* tabs */}
       <div className="flex flex-shrink-0 gap-1 border-b border-arena-border bg-arena-panel2 px-7">
@@ -83,6 +126,27 @@ export default function MatchDetail() {
       </div>
 
       <TabBody tab={tab} id={id!} doc={doc} />
+    </div>
+  );
+}
+
+/** Free-text coaching notes for a match — saves on blur, only when changed. */
+function NotesPanel({ id, notes }: { id: string; notes: string }) {
+  const annotate = useUpdateAnnotation(id);
+  const [draft, setDraft] = useState(notes);
+
+  return (
+    <div className="flex-shrink-0 border-b border-arena-border bg-arena-panel2 px-7 py-3">
+      <textarea
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => {
+          if (draft !== notes) annotate.mutate({ notes: draft });
+        }}
+        placeholder="What went wrong or well in this match…"
+        rows={3}
+        className="w-full resize-y rounded-lg border border-arena-border bg-arena-raised px-3 py-2 text-[13px] text-arena-text placeholder:text-arena-faint focus:outline-none focus:ring-1 focus:ring-arena-gold/40"
+      />
     </div>
   );
 }

@@ -246,12 +246,41 @@ def load_report(match_id: str) -> dict | None:
     return json.loads(row[0]) if row else None
 
 
+def load_annotation(match_id: str) -> dict:
+    """The user's review flag/notes for a match (`matches.flagged`/`notes` —
+    not ARF-derived, preserved across re-ingest by `db/load_arf.py`)."""
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT flagged, notes FROM matches WHERE id = %s", (match_id,))
+        row = cur.fetchone()
+        if row is None:
+            raise MatchNotFound(match_id)
+        return {"flagged": row[0], "notes": row[1]}
+
+
+def save_annotation(
+    match_id: str, flagged: bool | None, notes: str | None
+) -> dict:
+    """Merge-update the review flag/notes for a match. Unset fields keep their
+    current value."""
+    current = load_annotation(match_id)  # also validates the match exists
+    if flagged is not None:
+        current["flagged"] = flagged
+    if notes is not None:
+        current["notes"] = notes
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "UPDATE matches SET flagged = %s, notes = %s WHERE id = %s",
+            (current["flagged"], current["notes"], match_id),
+        )
+    return current
+
+
 def summary(match_id: str) -> dict:
     """Lightweight match summary for list views — from metadata, no snapshots."""
     with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             """
-            SELECT m.arf_version, m.metadata,
+            SELECT m.arf_version, m.metadata, m.flagged, m.notes,
                    (SELECT count(*) FROM match_mistakes mm WHERE mm.match_id = m.id)
                        AS mistake_count
             FROM matches m WHERE m.id = %s
@@ -275,4 +304,6 @@ def summary(match_id: str) -> dict:
         "winner": meta.get("winner"),
         "players": meta.get("players", []),
         "mistakeCount": row["mistake_count"],
+        "flagged": row["flagged"],
+        "notes": row["notes"],
     }

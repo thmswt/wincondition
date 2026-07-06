@@ -39,6 +39,13 @@ def _report_path(match_id: str) -> Path:
     return config.OUT_DIR / f"{match_id}.coaching.json"
 
 
+def _annotation_path(match_id: str) -> Path:
+    return config.OUT_DIR / f"{match_id}.notes.json"
+
+
+_DEFAULT_ANNOTATION = {"flagged": False, "notes": ""}
+
+
 def valid_id(match_id: str) -> bool:
     """Guard against path traversal — ids are filename stems, nothing else."""
     return bool(_ID_RE.match(match_id)) and ".." not in match_id
@@ -114,14 +121,48 @@ def delete(match_id: str) -> None:
     path.unlink()
     _prompt_path(match_id).unlink(missing_ok=True)
     _report_path(match_id).unlink(missing_ok=True)
+    _annotation_path(match_id).unlink(missing_ok=True)
     _load_cached.cache_clear()  # drop any cached (path, mtime) entry for this id
     match_index.remove(match_id)
+
+
+def load_annotation(match_id: str) -> dict:
+    """The user's review flag/notes for a match — not ARF-derived, so kept in
+    a sidecar file (`<id>.notes.json`) untouched by re-analysis/re-ingest.
+    MatchNotFound if the match itself doesn't exist (mirrors store_pg.py)."""
+    if not _arf_path(match_id).is_file():
+        raise MatchNotFound(match_id)
+    path = _annotation_path(match_id)
+    if not path.is_file():
+        return dict(_DEFAULT_ANNOTATION)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return dict(_DEFAULT_ANNOTATION)
+    return {**_DEFAULT_ANNOTATION, **data}
+
+
+def save_annotation(
+    match_id: str, flagged: bool | None, notes: str | None
+) -> dict:
+    """Merge-update the review flag/notes for a match. Unset fields keep their
+    current value."""
+    current = load_annotation(match_id)  # also validates the match exists
+    if flagged is not None:
+        current["flagged"] = flagged
+    if notes is not None:
+        current["notes"] = notes
+    _annotation_path(match_id).write_text(
+        json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return current
 
 
 def summary(match_id: str) -> dict:
     """Lightweight match summary for list views — metadata only, no snapshots."""
     doc = load_arf(match_id)
     meta = doc.get("metadata", {})
+    ann = load_annotation(match_id)
     return {
         "id": match_id,
         "version": doc.get("version"),
@@ -135,4 +176,6 @@ def summary(match_id: str) -> dict:
         "winner": meta.get("winner"),
         "players": meta.get("players", []),
         "mistakeCount": len(doc.get("mistakes", [])),
+        "flagged": ann["flagged"],
+        "notes": ann["notes"],
     }

@@ -12,6 +12,7 @@ from __future__ import annotations
 import uuid
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, UploadFile
+from pydantic import BaseModel
 
 from .. import analysis, coach, config, jobs, store
 
@@ -64,8 +65,28 @@ def job_status(job_id: str) -> dict:
 
 @router.get("/{match_id}")
 def get_match(match_id: str) -> dict:
-    """Full ARF document."""
-    return _require_match(match_id)
+    """Full ARF document, plus the user's review flag/notes annotation."""
+    doc = _require_match(match_id)
+    return {**doc, "annotation": store.load_annotation(match_id)}
+
+
+class AnnotationUpdate(BaseModel):
+    """Partial update — an omitted field keeps its current value."""
+
+    flagged: bool | None = None
+    notes: str | None = None
+
+
+@router.patch("/{match_id}")
+def update_annotation(match_id: str, body: AnnotationUpdate) -> dict:
+    """Set the review flag and/or coaching notes for a match (not ARF data —
+    preserved across re-ingest of the same match)."""
+    if not store.valid_id(match_id):
+        raise HTTPException(status_code=400, detail="invalid match id")
+    try:
+        return store.save_annotation(match_id, body.flagged, body.notes)
+    except store.MatchNotFound:
+        raise HTTPException(status_code=404, detail=f"no match '{match_id}'")
 
 
 @router.delete("/{match_id}", status_code=204)

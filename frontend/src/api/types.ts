@@ -44,6 +44,17 @@ export interface MatchSummary {
   winner: string;
   players: Player[];
   mistakeCount: number;
+  /** Marked for later review (user annotation, not ARF data). */
+  flagged: boolean;
+  /** Free-text coaching notes (user annotation, not ARF data). */
+  notes: string;
+}
+
+/** A match's user annotation — mark-for-review flag + free-text notes.
+ * Not part of the ARF document; edited via PATCH /matches/{id}. */
+export interface MatchAnnotation {
+  flagged: boolean;
+  notes: string;
 }
 
 export interface SnapshotPlayer {
@@ -139,6 +150,8 @@ export interface ArfDocument {
   mistakes: Mistake[];
   statistics: Record<string, unknown>;
   coachingContext: Record<string, unknown>;
+  /** User annotation merged in at the API boundary — not raw ARF data. */
+  annotation: MatchAnnotation;
 }
 
 /** GET /watcher/status — live combat-log watcher state for the UI badge. */

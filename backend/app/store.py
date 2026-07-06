@@ -39,4 +39,6 @@ delete = _impl.delete
 find_by_key = _impl.find_by_key
 save_report = _impl.save_report
 load_report = _impl.load_report
+load_annotation = _impl.load_annotation
+save_annotation = _impl.save_annotation
 summary = _impl.summary
