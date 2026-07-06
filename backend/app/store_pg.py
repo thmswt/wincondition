@@ -70,15 +70,37 @@ def _snapshot_player(row: dict) -> dict:
     return snap
 
 
-def _state_snapshots(cur, match_id: str) -> list[dict]:
+def _ms(t: float) -> int:
+    return int(round(t * 1000))
+
+
+def _range_clause(params: list, t_from_ms: int | None, t_to_ms: int | None) -> str:
+    """`AND t_ms >= /<= ...` fragments for whichever bounds are set, appending
+    their values to `params` in place. Empty string (no-op) when both are
+    None, so callers get the exact same query as before this feature existed."""
+    clause = ""
+    if t_from_ms is not None:
+        clause += " AND t_ms >= %s"
+        params.append(t_from_ms)
+    if t_to_ms is not None:
+        clause += " AND t_ms <= %s"
+        params.append(t_to_ms)
+    return clause
+
+
+def _state_snapshots(
+    cur, match_id: str, t_from_ms: int | None = None, t_to_ms: int | None = None
+) -> list[dict]:
+    params: list = [match_id]
+    clause = _range_clause(params, t_from_ms, t_to_ms)
     cur.execute(
-        """
+        f"""
         SELECT t_ms, t, player, hp, alive, drinking, mana_pct, power_type,
                pos_x, pos_y, buffs, debuffs, cc, stacks
-        FROM state_snapshots WHERE match_id = %s
+        FROM state_snapshots WHERE match_id = %s{clause}
         ORDER BY t_ms, player
         """,
-        (match_id,),
+        params,
     )
     snapshots: list[dict] = []
     cur_t_ms: int | None = None
@@ -90,6 +112,40 @@ def _state_snapshots(cur, match_id: str) -> list[dict]:
             snapshots.append(current)
         current["players"][row["player"]] = _snapshot_player(row)
     return snapshots
+
+
+def _arena_events(
+    cur, match_id: str, t_from_ms: int | None = None, t_to_ms: int | None = None
+) -> list[dict]:
+    params: list = [match_id]
+    clause = _range_clause(params, t_from_ms, t_to_ms)
+    cur.execute(
+        f"SELECT data FROM arena_events WHERE match_id = %s{clause} ORDER BY ord",
+        params,
+    )
+    return [r["data"] for r in cur.fetchall()]
+
+
+def _cast_timeline(
+    cur, match_id: str, t_from_ms: int | None = None, t_to_ms: int | None = None
+) -> list[dict]:
+    params: list = [match_id]
+    clause = _range_clause(params, t_from_ms, t_to_ms)
+    cur.execute(
+        f"""
+        SELECT t, clock, player, team, spell, spell_id, target
+        FROM cast_timeline WHERE match_id = %s{clause} ORDER BY ord
+        """,
+        params,
+    )
+    out = []
+    for r in cur.fetchall():
+        c = {"t": r["t"], "clock": r["clock"], "player": r["player"],
+             "team": r["team"], "spell": r["spell"], "spellId": r["spell_id"]}
+        if r["target"]:                 # omitted in the ARF when unresolved
+            c["target"] = r["target"]
+        out.append(c)
+    return out
 
 
 def _statistics(cur, match_id: str) -> dict:
@@ -155,36 +211,58 @@ def load_arf(match_id: str) -> dict:
         if head is None:
             raise MatchNotFound(match_id)
 
-        cur.execute(
-            "SELECT data FROM arena_events WHERE match_id = %s ORDER BY ord",
-            (match_id,),
-        )
-        arena_events = [r["data"] for r in cur.fetchall()]
-
-        cur.execute(
-            """
-            SELECT t, clock, player, team, spell, spell_id, target
-            FROM cast_timeline WHERE match_id = %s ORDER BY ord
-            """,
-            (match_id,),
-        )
-        cast_timeline = []
-        for r in cur.fetchall():
-            c = {"t": r["t"], "clock": r["clock"], "player": r["player"],
-                 "team": r["team"], "spell": r["spell"], "spellId": r["spell_id"]}
-            if r["target"]:                 # omitted in the ARF when unresolved
-                c["target"] = r["target"]
-            cast_timeline.append(c)
-
         return {
             "version": head["arf_version"],
             "metadata": head["metadata"],
             "stateSnapshots": _state_snapshots(cur, match_id),
-            "arenaEvents": arena_events,
-            "castTimeline": cast_timeline,
+            "arenaEvents": _arena_events(cur, match_id),
+            "castTimeline": _cast_timeline(cur, match_id),
             "mistakes": _mistakes(cur, match_id),
             "statistics": _statistics(cur, match_id),
             "coachingContext": head["coaching_context"],
+        }
+
+
+def load_replay(
+    match_id: str, t_from: float | None = None, t_to: float | None = None
+) -> dict:
+    """Replay-scrubber payload (state snapshots/arena events/cast timeline plus
+    the small cooldown/purge timelines), optionally windowed to [t_from, t_to]
+    ARF seconds (ARCHITECTURE.md's Phase 2 "range queries backed by Timescale").
+
+    Unlike load_arf(), the window is pushed down as a SQL `t_ms BETWEEN` clause
+    on the hypertables (their partition key) instead of loading everything and
+    filtering in Python - Timescale can chunk-exclude outside the range. Also
+    skips mistakes/statistics entirely, since the replay view never uses them.
+    """
+    t_from_ms = _ms(t_from) if t_from is not None else None
+    t_to_ms = _ms(t_to) if t_to is not None else None
+
+    def in_range(entry: dict) -> bool:
+        t = entry.get("t", 0)
+        return (t_from is None or t >= t_from) and (t_to is None or t <= t_to)
+
+    with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            "SELECT arf_version, metadata, coaching_context FROM matches "
+            "WHERE id = %s",
+            (match_id,),
+        )
+        head = cur.fetchone()
+        if head is None:
+            raise MatchNotFound(match_id)
+
+        ctx = head["coaching_context"] or {}
+        return {
+            "version": head["arf_version"],
+            "metadata": head["metadata"],
+            "stateSnapshots": _state_snapshots(cur, match_id, t_from_ms, t_to_ms),
+            "arenaEvents": _arena_events(cur, match_id, t_from_ms, t_to_ms),
+            "castTimeline": _cast_timeline(cur, match_id, t_from_ms, t_to_ms),
+            # cooldown/purge timelines live in the small coaching_context JSONB
+            # (tens of rows, not a hypertable) - a Python filter is plenty.
+            "cooldownTimeline": [c for c in ctx.get("cooldownTimeline", []) if in_range(c)],
+            "purgeTimeline": [p for p in ctx.get("purgeTimeline", []) if in_range(p)],
         }
 
 

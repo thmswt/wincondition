@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, UploadFile
+from fastapi import (APIRouter, BackgroundTasks, HTTPException, Query,
+                      Response, UploadFile)
 from pydantic import BaseModel
 
 from .. import analysis, coach, config, jobs, store
@@ -106,19 +107,28 @@ def delete_match(match_id: str) -> Response:
 
 
 @router.get("/{match_id}/replay")
-def get_replay(match_id: str) -> dict:
-    """Everything the Replay scrubber needs: snapshots, events, timelines."""
-    doc = _require_match(match_id)
-    ctx = doc.get("coachingContext", {})
-    return {
-        "version": doc.get("version"),
-        "metadata": doc.get("metadata", {}),
-        "stateSnapshots": doc.get("stateSnapshots", []),
-        "arenaEvents": doc.get("arenaEvents", []),
-        "castTimeline": doc.get("castTimeline", []),
-        "cooldownTimeline": ctx.get("cooldownTimeline", []),
-        "purgeTimeline": ctx.get("purgeTimeline", []),
-    }
+def get_replay(
+    match_id: str,
+    from_: float | None = Query(None, alias="from", ge=0,
+                                 description="ARF seconds from gate-open"),
+    to: float | None = Query(None, ge=0, description="ARF seconds from gate-open"),
+) -> dict:
+    """Everything the Replay scrubber needs: snapshots, events, timelines.
+
+    Optional `?from=&to=` windows the three time-series sections to that ARF
+    time range (ARCHITECTURE.md's Phase 2 "range queries backed by Timescale").
+    On the Postgres backend this is a SQL range on the hypertables' t_ms
+    partition key, not a full load - scrubbing a slice of a long match doesn't
+    pull every row. Omit both for the full match (unchanged default behavior).
+    """
+    if not store.valid_id(match_id):
+        raise HTTPException(status_code=400, detail="invalid match id")
+    if from_ is not None and to is not None and from_ > to:
+        raise HTTPException(status_code=400, detail="'from' must be <= 'to'")
+    try:
+        return store.load_replay(match_id, from_, to)
+    except store.MatchNotFound:
+        raise HTTPException(status_code=404, detail=f"no match '{match_id}'")
 
 
 @router.get("/{match_id}/mistakes")

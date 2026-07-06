@@ -41,10 +41,27 @@ export function useMatch(id: string | undefined) {
   });
 }
 
-export function useReplay(id: string | undefined) {
+/** ARF-seconds window (gate-open relative). Omit for the whole match. */
+export interface ReplayRange {
+  from?: number;
+  to?: number;
+}
+
+/**
+ * Replay scrubber data. An optional `range` windows the time-series sections
+ * server-side (`?from=&to=`, pushed down to Timescale on the Postgres
+ * backend — see backend/app/routers/matches.py) instead of fetching and
+ * slicing the whole match client-side.
+ */
+export function useReplay(id: string | undefined, range?: ReplayRange) {
+  const qs = new URLSearchParams();
+  if (range?.from != null) qs.set("from", String(range.from));
+  if (range?.to != null) qs.set("to", String(range.to));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+
   return useQuery({
-    queryKey: ["match", id, "replay"],
-    queryFn: () => api.get<ReplayPayload>(`/matches/${id}/replay`),
+    queryKey: ["match", id, "replay", range?.from ?? null, range?.to ?? null],
+    queryFn: () => api.get<ReplayPayload>(`/matches/${id}/replay${suffix}`),
     enabled: !!id,
   });
 }

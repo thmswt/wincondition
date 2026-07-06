@@ -15,8 +15,8 @@ import { ClassGlyph, ErrorNote, PageHeader, Spinner } from "../components/ui";
 import { clock, matchDate, outcomeBadge } from "../lib/wow";
 import {
   applyFilters,
+  defaultMatchFilters,
   deriveOptions,
-  EMPTY_FILTERS,
   type MatchFilters,
 } from "../lib/filters";
 
@@ -59,6 +59,175 @@ function FilterRow({
           );
         })}
       </div>
+    </div>
+  );
+}
+
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+const MONTH_SHORT = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+const DAY_LABELS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
+function parseISODate(iso: string): Date {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function isoOfDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function shortLabel(iso: string): string {
+  const [, m, d] = iso.split("-").map(Number);
+  return `${MONTH_SHORT[m - 1]} ${d}`;
+}
+
+/** One month's day cells for the calendar grid — nulls pad out the leading
+ * blanks before the 1st so every week is a full 7-cell row. */
+function monthCells(viewMonth: Date): (Date | null)[] {
+  const year = viewMonth.getFullYear();
+  const month = viewMonth.getMonth();
+  const startOffset = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells: (Date | null)[] = new Array(startOffset).fill(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(year, month, d));
+  return cells;
+}
+
+/** Calendar-dropdown date-range picker (self-built — no native `<input
+ * type=date>`, which can't be themed for a dark UI). Two-click range
+ * selection: first click sets a provisional single-day range so there's
+ * immediate feedback, second click closes the range (and the popover). */
+function DateRangePicker({
+  from,
+  to,
+  onChange,
+}: {
+  from: string;
+  to: string;
+  onChange: (from: string, to: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [viewMonth, setViewMonth] = useState(() =>
+    parseISODate(to || isoOfDate(new Date()))
+  );
+  const [anchor, setAnchor] = useState<string | null>(null);
+
+  const label =
+    !from && !to
+      ? "All time"
+      : from === to
+      ? shortLabel(from)
+      : `${shortLabel(from)} – ${shortLabel(to)}`;
+
+  const shiftMonth = (delta: number) =>
+    setViewMonth((v) => new Date(v.getFullYear(), v.getMonth() + delta, 1));
+
+  const pickDay = (iso: string) => {
+    if (anchor == null) {
+      setAnchor(iso);
+      onChange(iso, iso);
+    } else {
+      const [start, end] = iso < anchor ? [iso, anchor] : [anchor, iso];
+      onChange(start, end);
+      setAnchor(null);
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div className="relative flex items-center gap-2">
+      <span className="font-display text-[10px] tracking-[1px] text-arena-faint">
+        DATE
+      </span>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="rounded-[7px] border px-[11px] py-[5px] text-[12px] font-semibold"
+        style={{ background: "#241c14", borderColor: "#3a2e1c", color: "#d9b15a" }}
+      >
+        {label}
+      </button>
+      {(from || to) && (
+        <button
+          onClick={() => {
+            onChange("", "");
+            setAnchor(null);
+          }}
+          className="text-[11px] text-arena-faint hover:text-arena-dim"
+        >
+          Clear
+        </button>
+      )}
+
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <div
+            className="absolute left-0 top-[calc(100%+6px)] z-20 w-[260px] rounded-xl border p-3 shadow-xl"
+            style={{ background: "#1c1712", borderColor: "rgba(201,168,106,.2)" }}
+          >
+            <div className="mb-2 flex items-center justify-between">
+              <button
+                onClick={() => shiftMonth(-1)}
+                className="flex h-6 w-6 items-center justify-center rounded text-arena-faint hover:bg-arena-raised hover:text-arena-dim"
+              >
+                ‹
+              </button>
+              <span className="font-display text-[12px] font-bold text-arena-text">
+                {MONTH_NAMES[viewMonth.getMonth()]} {viewMonth.getFullYear()}
+              </span>
+              <button
+                onClick={() => shiftMonth(1)}
+                className="flex h-6 w-6 items-center justify-center rounded text-arena-faint hover:bg-arena-raised hover:text-arena-dim"
+              >
+                ›
+              </button>
+            </div>
+            <div className="grid grid-cols-7 gap-y-1 text-center">
+              {DAY_LABELS.map((d) => (
+                <span
+                  key={d}
+                  className="font-display text-[9px] tracking-[0.5px] text-arena-faint"
+                >
+                  {d}
+                </span>
+              ))}
+              {monthCells(viewMonth).map((d, i) => {
+                if (!d) return <span key={i} />;
+                const iso = isoOfDate(d);
+                const inRange = !!from && !!to && iso >= from && iso <= to;
+                const isEnd = iso === from || iso === to;
+                return (
+                  <button
+                    key={i}
+                    onClick={() => pickDay(iso)}
+                    className="flex h-[26px] items-center justify-center rounded-full text-[12px]"
+                    style={{
+                      background: isEnd
+                        ? "#d9b15a"
+                        : inRange
+                        ? "rgba(217,177,90,0.18)"
+                        : "transparent",
+                      color: isEnd ? "#1c1206" : "#c8bfa9",
+                      fontWeight: isEnd ? 700 : 400,
+                    }}
+                  >
+                    {d.getDate()}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -293,13 +462,17 @@ function MatchRow({ m }: { m: MatchSummary }) {
   );
 }
 
+const PAGE_SIZES = [25, 50, 100];
+
 export default function Matches() {
   const { data, isLoading, error } = useMatches();
   const upload = useUploadMatch();
   const [jobId, setJobId] = useState<string | null>(null);
   const job = useJob(jobId);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [filters, setFilters] = useState<MatchFilters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<MatchFilters>(defaultMatchFilters);
+  const [pageSize, setPageSize] = useState(25);
+  const [page, setPage] = useState(1);
 
   const jobStatus = job.data?.status;
   const analyzing =
@@ -310,8 +483,24 @@ export default function Matches() {
     () => applyFilters(data ?? [], filters),
     [data, filters]
   );
-  const set = (key: keyof MatchFilters) => (v: string) =>
+  // Filter/page-size changes reset to page 1; a shrinking result set (e.g.
+  // after a delete) just clamps the current page rather than resetting it.
+  const set = (key: keyof MatchFilters) => (v: string) => {
     setFilters((f) => ({ ...f, [key]: v }));
+    setPage(1);
+  };
+  const setDateRange = (dateFrom: string, dateTo: string) => {
+    setFilters((f) => ({ ...f, dateFrom, dateTo }));
+    setPage(1);
+  };
+  const onPageSizeChange = (n: number) => {
+    setPageSize(n);
+    setPage(1);
+  };
+
+  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
+  const safePage = Math.min(page, pageCount);
+  const paged = visible.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   return (
     <div className="h-screen overflow-auto px-7 py-6">
@@ -375,6 +564,11 @@ export default function Matches() {
 
       {data && data.length > 0 && (
         <div className="mb-4 flex flex-wrap gap-x-5 gap-y-3">
+          <DateRangePicker
+            from={filters.dateFrom}
+            to={filters.dateTo}
+            onChange={setDateRange}
+          />
           <FilterRow
             label="BRACKET"
             options={options.bracket}
@@ -433,9 +627,66 @@ export default function Matches() {
               No matches match the current filters.
             </div>
           )}
-          {visible.map((m) => (
+          {paged.map((m) => (
             <MatchRow key={m.id} m={m} />
           ))}
+        </div>
+      )}
+
+      {data && visible.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="font-display text-[10px] tracking-[1px] text-arena-faint">
+              PER PAGE
+            </span>
+            <div className="flex gap-[5px]">
+              {PAGE_SIZES.map((n) => {
+                const active = pageSize === n;
+                return (
+                  <button
+                    key={n}
+                    onClick={() => onPageSizeChange(n)}
+                    className="rounded-[7px] border px-[11px] py-[5px] text-[12px] font-semibold"
+                    style={{
+                      background: active ? "rgba(217,177,90,0.12)" : "#241c14",
+                      borderColor: active ? "rgba(217,177,90,0.35)" : "#3a2e1c",
+                      color: active ? "#d9b15a" : "#ad9670",
+                    }}
+                  >
+                    {n}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-[12px] text-arena-muted">
+              {(safePage - 1) * pageSize + 1}–
+              {Math.min(safePage * pageSize, visible.length)} of{" "}
+              {visible.length}
+            </span>
+            <div className="flex items-center gap-[5px]">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={safePage <= 1}
+                className="rounded-[7px] border px-[11px] py-[5px] text-[12px] font-semibold disabled:opacity-40"
+                style={{ background: "#241c14", borderColor: "#3a2e1c", color: "#ad9670" }}
+              >
+                ‹ Prev
+              </button>
+              <span className="px-2 text-[12px] text-arena-dim">
+                Page {safePage} / {pageCount}
+              </span>
+              <button
+                onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                disabled={safePage >= pageCount}
+                className="rounded-[7px] border px-[11px] py-[5px] text-[12px] font-semibold disabled:opacity-40"
+                style={{ background: "#241c14", borderColor: "#3a2e1c", color: "#ad9670" }}
+              >
+                Next ›
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

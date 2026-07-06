@@ -76,6 +76,31 @@ def load_arf(match_id: str) -> dict:
     return _load_cached(str(path), path.stat().st_mtime)
 
 
+def load_replay(
+    match_id: str, t_from: float | None = None, t_to: float | None = None
+) -> dict:
+    """Replay-scrubber payload, optionally windowed to [t_from, t_to] ARF
+    seconds (mirrors store_pg.py's Timescale-backed version). The file backend
+    already holds the whole cached ARF in memory, so the window is just a
+    Python-side filter here rather than a pushed-down SQL range."""
+    doc = load_arf(match_id)
+    ctx = doc.get("coachingContext") or {}
+
+    def in_range(entry: dict) -> bool:
+        t = entry.get("t", 0)
+        return (t_from is None or t >= t_from) and (t_to is None or t <= t_to)
+
+    return {
+        "version": doc.get("version"),
+        "metadata": doc.get("metadata", {}),
+        "stateSnapshots": [s for s in doc.get("stateSnapshots", []) if in_range(s)],
+        "arenaEvents": [e for e in doc.get("arenaEvents", []) if in_range(e)],
+        "castTimeline": [c for c in doc.get("castTimeline", []) if in_range(c)],
+        "cooldownTimeline": [c for c in ctx.get("cooldownTimeline", []) if in_range(c)],
+        "purgeTimeline": [p for p in ctx.get("purgeTimeline", []) if in_range(p)],
+    }
+
+
 def load_prompt(match_id: str) -> str | None:
     """The Stage-6 LLM prompt text, if it was written alongside the ARF."""
     path = _prompt_path(match_id)

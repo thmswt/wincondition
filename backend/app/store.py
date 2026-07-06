@@ -33,6 +33,7 @@ MatchNotFound = _impl.MatchNotFound
 valid_id = _impl.valid_id
 list_ids = _impl.list_ids
 load_arf = _impl.load_arf
+load_replay = _impl.load_replay
 load_prompt = _impl.load_prompt
 save = _impl.save
 delete = _impl.delete

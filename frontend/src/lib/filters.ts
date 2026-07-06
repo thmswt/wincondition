@@ -13,6 +13,9 @@ export interface MatchFilters {
   season: string;
   map: string;
   review: string;
+  /** ISO "YYYY-MM-DD", inclusive; "" means unbounded on that side. */
+  dateFrom: string;
+  dateTo: string;
 }
 
 export const EMPTY_FILTERS: MatchFilters = {
@@ -21,9 +24,29 @@ export const EMPTY_FILTERS: MatchFilters = {
   season: ALL,
   map: ALL,
   review: ALL,
+  dateFrom: "",
+  dateTo: "",
 };
 
 const FLAGGED = "Flagged";
+
+/** Local-calendar-day ISO string (not UTC, so "today" matches the user's
+ * wall clock the way match dates are already displayed elsewhere, e.g.
+ * `matchDate` in wow.ts). */
+function isoDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/** Default match-history filters: last 7 days (today and the 6 before it). */
+export function defaultMatchFilters(): MatchFilters {
+  const to = new Date();
+  const from = new Date();
+  from.setDate(to.getDate() - 6);
+  return { ...EMPTY_FILTERS, dateFrom: isoDate(from), dateTo: isoDate(to) };
+}
 
 /** Compact map label, e.g. "Ruins of Lordaeron" -> "Ruins" (matches the mockup). */
 export function mapKey(map: string): string {
@@ -50,6 +73,13 @@ export function deriveOptions(matches: MatchSummary[]) {
   };
 }
 
+/** ISO "YYYY-MM-DD" strings compare lexically the same as chronologically. */
+function inDateRange(m: MatchSummary, f: MatchFilters): boolean {
+  if (!f.dateFrom && !f.dateTo) return true;
+  if (!m.date) return false; // no bound to compare against — exclude, don't guess
+  return (!f.dateFrom || m.date >= f.dateFrom) && (!f.dateTo || m.date <= f.dateTo);
+}
+
 export function applyFilters(
   matches: MatchSummary[],
   f: MatchFilters
@@ -63,6 +93,7 @@ export function applyFilters(
           : matchOutcome(m.winner) === "loss")) &&
       (f.season === ALL || seasonOf(m) === f.season) &&
       (f.map === ALL || mapKey(m.map) === f.map) &&
-      (f.review === ALL || m.flagged)
+      (f.review === ALL || m.flagged) &&
+      inDateRange(m, f)
   );
 }
