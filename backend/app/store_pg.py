@@ -40,6 +40,14 @@ def list_ids() -> list[str]:
         return [row[0] for row in cur.fetchall()]
 
 
+def find_by_key(key: str) -> str | None:
+    """Match id already stored under this matchKey (ARF >= 1.6), or None."""
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT id FROM matches WHERE match_key = %s", (key,))
+        row = cur.fetchone()
+        return row[0] if row else None
+
+
 def _snapshot_player(row: dict) -> dict:
     """Rebuild one player's snapshot object with the ARF key-presence rules."""
     snap: dict = {

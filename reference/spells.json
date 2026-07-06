@@ -16148,11 +16148,11 @@
     ]
   },
   {
-    "spellID": 26990,
+    "spellID": 1126,
     "name": "Mark of the Wild",
     "class": "DRUID",
     "spec": "Any",
-    "category": "Passive",
+    "category": "Utility",
     "cooldown": null,
     "castTime": 0.0,
     "gcd": 1.5,
@@ -16161,14 +16161,12 @@
     "school": "Nature",
     "dispelType": "Magic",
     "mechanic": null,
-    "cost": "565 Mana",
+    "cost": "20 Mana",
     "range": 30,
     "maxTargets": null,
     "auraProcChance": null,
     "effects": [
-      "Apply Aura: Mod Resistance (Physical) | Value: 340 | PVP Multiplier: 1",
-      "Apply Aura: Mod Stat (All) | Value: 14 | PVP Multiplier: 1",
-      "Apply Aura: Mod Resistance - Flat - Does not Stack (126) | Value: 25 | PVP Multiplier: 1"
+      "Apply Aura: Mod Resistance (Physical) | Value: 25 | PVP Multiplier: 1"
     ],
     "flags": [
       "Cannot be used while shapeshifted",
@@ -16190,11 +16188,12 @@
     "dispel": false,
     "trinket": false,
     "cooldownBuff": false,
-    "noise": true,
-    "classSignature": true,
-    "curated": true,
-    "description": "Increases the friendly target's armor by 340, all attributes by 14 and all resistances by 25 for 30 min.",
+    "noise": false,
+    "classSignature": false,
+    "curated": false,
+    "description": "Increases the friendly target's armor by 25 for 30 min.",
     "sources": [
+      "wowhead",
       "pipeline"
     ]
   },
@@ -24616,11 +24615,11 @@
     ]
   },
   {
-    "spellID": 26992,
+    "spellID": 467,
     "name": "Thorns",
     "class": "DRUID",
     "spec": "Any",
-    "category": "Passive",
+    "category": "Utility",
     "cooldown": null,
     "castTime": 0.0,
     "gcd": 1.5,
@@ -24629,12 +24628,12 @@
     "school": "Nature",
     "dispelType": "Magic",
     "mechanic": null,
-    "cost": "400 Mana",
+    "cost": "35 Mana",
     "range": 30,
     "maxTargets": null,
     "auraProcChance": null,
     "effects": [
-      "Apply Aura: Damage shield | Value: 25 | PVP Multiplier: 1"
+      "Apply Aura: Damage shield | Value: 3 | PVP Multiplier: 1"
     ],
     "flags": [
       "Cannot be used while shapeshifted",
@@ -24656,11 +24655,12 @@
     "dispel": false,
     "trinket": false,
     "cooldownBuff": false,
-    "noise": true,
-    "classSignature": true,
-    "curated": true,
-    "description": "Thorns sprout from the friendly target causing 25 Nature damage to attackers when hit. Lasts 10 min.",
+    "noise": false,
+    "classSignature": false,
+    "curated": false,
+    "description": "Thorns sprout from the friendly target causing 3 Nature damage to attackers when hit. Lasts 10 min.",
     "sources": [
+      "wowhead",
       "pipeline"
     ]
   },

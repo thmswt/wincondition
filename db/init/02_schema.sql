@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS matches (
     friendly_comp    TEXT,
     enemy_comp       TEXT,
     winner           TEXT,                        -- Friendly / Enemy
+    match_key        TEXT,                        -- metadata.matchKey (ARF >= 1.6); dedup identity
     metadata         JSONB NOT NULL,              -- full metadata block (fidelity)
     coaching_context JSONB,                       -- Stage-5 context (LLM input)
     prompt           TEXT,                        -- Stage-6 prompt, if written
@@ -56,6 +57,8 @@ CREATE TABLE IF NOT EXISTS matches (
 CREATE INDEX IF NOT EXISTS matches_comps_idx
     ON matches (friendly_comp, enemy_comp, bracket);
 CREATE INDEX IF NOT EXISTS matches_played_on_idx ON matches (played_on DESC);
+-- Plain UNIQUE allows multiple NULLs (pre-1.6 matches with no matchKey).
+CREATE UNIQUE INDEX IF NOT EXISTS matches_match_key_idx ON matches (match_key);
 
 -- Per-match participation (ARF metadata.players[]). team/diedAt are match-local.
 CREATE TABLE IF NOT EXISTS match_players (

@@ -44,6 +44,7 @@ class Watcher:
         self._current: Optional[dict] = None    # match being recorded
         self._last: Optional[dict] = None        # last ingested match
         self._ingested = 0
+        self._duplicates = 0   # segments recognized as already-imported matches
         self._error: Optional[str] = None
         self._message: Optional[str] = None
 
@@ -94,6 +95,7 @@ class Watcher:
             "currentMatch": self._current,
             "lastMatch": self._last,
             "matchesIngested": self._ingested,
+            "duplicatesSkipped": self._duplicates,
             "error": self._error,
             "message": self._message,
         }
@@ -224,19 +226,23 @@ class Watcher:
             self._set(message=f"discarded short segment ({seg['reason']})")
             return
         try:
-            match_id, doc = ingest.ingest_segment(
+            match_id, doc, is_duplicate = ingest.ingest_segment(
                 seg["lines"], seg["start_dt"], prefix="live")
         except Exception as exc:  # never let an ingest error kill the thread
             self._set(error=f"ingest failed: {type(exc).__name__}: {exc}")
             return
         with self._lock:
-            self._ingested += 1
+            if is_duplicate:
+                self._duplicates += 1
+                self._message = f"skipped already-imported match ({match_id})"
+            else:
+                self._ingested += 1
+                self._message = None
             self._last = {
                 "id": match_id,
                 "map": doc.get("metadata", {}).get("map", seg["map"]),
                 "ingestedAt": datetime.now().isoformat(),
             }
-            self._message = None
             self._error = None
 
 

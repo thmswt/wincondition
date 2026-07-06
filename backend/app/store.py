@@ -36,6 +36,7 @@ load_arf = _impl.load_arf
 load_prompt = _impl.load_prompt
 save = _impl.save
 delete = _impl.delete
+find_by_key = _impl.find_by_key
 save_report = _impl.save_report
 load_report = _impl.load_report
 summary = _impl.summary

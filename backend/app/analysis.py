@@ -19,13 +19,20 @@ from analyzer import context as context_mod
 from analyzer import arf as arf_mod
 
 
-def analyze_log(path: str, include_raw: bool = False) -> tuple[dict, str]:
-    """Run the full deterministic pipeline over a combat log.
+def build_replay_only(path: str):
+    """Stage 1 only - roster, gate-open timestamp, comps, winner.
 
-    Returns (arf_document, llm_prompt). Mirrors analyze.run() + arf.build_arf;
-    the LLM call itself stays deferred (Phase 1), so we just return the prompt.
+    Cheap relative to the rest of the pipeline (no state engine / events /
+    mistakes / stats / context), so callers that just need identity data
+    (`Replay.match_key()`) can decide whether the expensive stages are worth
+    running before committing to them - see `backend/app/ingest.py`'s
+    duplicate-match check.
     """
-    replay = replay_mod.build_replay(path)
+    return replay_mod.build_replay(path)
+
+
+def analyze_replay(replay, include_raw: bool = False) -> tuple[dict, str]:
+    """Stages 2-6 over an already-built Replay. Returns (arf_document, llm_prompt)."""
     engine = state_mod.StateEngine(replay).run()
     arena_events = events_mod.detect_all(replay, engine)
     mistakes = mistakes_mod.detect_mistakes(replay, engine, arena_events)
@@ -39,6 +46,15 @@ def analyze_log(path: str, include_raw: bool = False) -> tuple[dict, str]:
     )
     prompt = context_mod.build_llm_prompt(context)
     return doc, prompt
+
+
+def analyze_log(path: str, include_raw: bool = False) -> tuple[dict, str]:
+    """Run the full deterministic pipeline over a combat log.
+
+    Returns (arf_document, llm_prompt). Mirrors analyze.run() + arf.build_arf;
+    the LLM call itself stays deferred (Phase 1), so we just return the prompt.
+    """
+    return analyze_replay(build_replay_only(path), include_raw=include_raw)
 
 
 def build_prompt(context: dict) -> str:

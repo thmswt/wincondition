@@ -204,6 +204,9 @@ export interface JobStatus {
   error: string | null;
   matchIds: string[];
   matchCount: number;
+  /** Segments recognized as already-imported matches and skipped (not re-added). */
+  skippedIds: string[];
+  skippedCount: number;
 }
 
 export function useUploadMatch() {

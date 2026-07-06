@@ -118,14 +118,15 @@ def load(conn: psycopg.Connection, match_id: str, doc: dict,
         cur.execute(
             """
             INSERT INTO matches (id, arf_version, map, played_on, played_at_time,
-                duration, bracket, friendly_comp, enemy_comp, winner,
+                duration, bracket, friendly_comp, enemy_comp, winner, match_key,
                 metadata, coaching_context, prompt)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 match_id, doc.get("version"), meta.get("map"), meta.get("date"),
                 meta.get("time"), meta.get("duration"), meta.get("bracket"),
                 meta.get("friendlyComp"), meta.get("enemyComp"), meta.get("winner"),
+                meta.get("matchKey"),
                 Jsonb(meta), Jsonb(doc.get("coachingContext")), prompt,
             ),
         )

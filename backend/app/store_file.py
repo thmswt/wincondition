@@ -17,6 +17,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import config
+from . import match_index
 
 _ARF_SUFFIX = ".arf.json"
 _ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -82,6 +83,12 @@ def save(match_id: str, doc: dict, prompt: str | None = None) -> None:
         json.dump(doc, fh, indent=2, ensure_ascii=False)
     if prompt is not None:
         _prompt_path(match_id).write_text(prompt, encoding="utf-8")
+    match_index.record(doc.get("metadata", {}).get("matchKey"), match_id)
+
+
+def find_by_key(key: str) -> str | None:
+    """Match id already stored under this matchKey (ARF >= 1.6), or None."""
+    return match_index.lookup(key)
 
 
 def save_report(match_id: str, report: dict) -> None:
@@ -108,6 +115,7 @@ def delete(match_id: str) -> None:
     _prompt_path(match_id).unlink(missing_ok=True)
     _report_path(match_id).unlink(missing_ok=True)
     _load_cached.cache_clear()  # drop any cached (path, mtime) entry for this id
+    match_index.remove(match_id)
 
 
 def summary(match_id: str) -> dict:

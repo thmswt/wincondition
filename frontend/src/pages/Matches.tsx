@@ -262,6 +262,13 @@ export default function Matches() {
           Analyzed{" "}
           <span className="text-arena-gold">{job.data?.matchCount}</span>{" "}
           match{job.data?.matchCount === 1 ? "" : "es"} from that log.
+          {!!job.data?.skippedCount && (
+            <>
+              {" "}
+              <span className="text-arena-gold">{job.data.skippedCount}</span>{" "}
+              already imported (skipped).
+            </>
+          )}
         </div>
       )}
       {jobStatus === "failed" && (

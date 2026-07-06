@@ -31,6 +31,7 @@ class Job:
     status: JobStatus = JobStatus.PENDING
     error: str | None = None
     match_ids: list[str] = field(default_factory=list)
+    skipped_ids: list[str] = field(default_factory=list)  # already-imported dupes
     created_at: float = field(default_factory=time.time)
 
     def as_dict(self) -> dict:
@@ -40,6 +41,8 @@ class Job:
             "error": self.error,
             "matchIds": self.match_ids,
             "matchCount": len(self.match_ids),
+            "skippedIds": self.skipped_ids,
+            "skippedCount": len(self.skipped_ids),
         }
 
 
@@ -68,13 +71,16 @@ def run(job_id: str, log_path: str) -> None:
         job.status = JobStatus.RUNNING
     try:
         ids: list[str] = []
+        skipped: list[str] = []
         for seg in segmenter.segment_file(log_path):
             if not segmenter.plausible(seg):
                 continue
-            match_id, _ = ingest.ingest_segment(seg["lines"], seg["start_dt"])
-            ids.append(match_id)
+            match_id, _, is_duplicate = ingest.ingest_segment(
+                seg["lines"], seg["start_dt"])
+            (skipped if is_duplicate else ids).append(match_id)
         with _LOCK:
             job.match_ids = ids
+            job.skipped_ids = skipped
             job.status = JobStatus.DONE
     except Exception as exc:  # surfaced to the client via the status endpoint
         with _LOCK:

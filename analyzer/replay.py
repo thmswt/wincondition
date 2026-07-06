@@ -12,6 +12,7 @@ Nothing here decides "good" or "bad" play.
 
 from __future__ import annotations
 
+import hashlib
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from typing import Optional
@@ -66,6 +67,23 @@ class Replay:
             return self.players[owner].team
         return None
 
+    def match_key(self) -> Optional[str]:
+        """A stable identity key for "is this the same real match" (ARF >=
+        1.6): the gate-open wall-clock instant (sub-second precision, tied to
+        the in-match "Arena Preparation" removal) plus the sorted set of
+        participant GUIDs. Both are exact and deterministic regardless of
+        incidental byte differences between two uploads/re-ingests of the
+        same match (e.g. a differently-placed segment boundary in a bigger
+        log changing a leading/trailing noise line) - unlike a raw content
+        hash, which would treat those as different matches. None if the log
+        had no parseable gate-open moment (nothing to key on).
+        """
+        if self.gate_open_ts is None:
+            return None
+        roster = ",".join(sorted(self.players.keys()))
+        raw = f"{self.gate_open_ts.isoformat()}|{roster}"
+        return hashlib.sha256(raw.encode()).hexdigest()[:24]
+
     def metadata(self) -> dict:
         # Match date/time come from the gate-open wall-clock (t=0). The log
         # format always carries both, but stay null-safe for a log with no
@@ -88,6 +106,7 @@ class Replay:
             "winner": self.winner,
             "bracket": f"{len(self.friendly_players())}v{len(self.enemy_players())}",
             "players": [p.to_dict() for p in ordered],
+            "matchKey": self.match_key(),
         }
 
     def friendly_players(self) -> list[Player]:
