@@ -2,9 +2,30 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useGuides } from "../api/hooks";
 import type { MatchupGuide } from "../api/types";
-import { ErrorNote, PageHeader, Spinner } from "../components/ui";
+import { ClassGlyph, ErrorNote, PageHeader, Spinner } from "../components/ui";
+import { CLASS_LETTER, COMP_ORDER } from "../lib/wow_data.generated";
+import { classColor } from "../lib/wow";
 
 const ALL = "All";
+
+function titleCase(s: string): string {
+  return s.charAt(0) + s.slice(1).toLowerCase();
+}
+
+/** "ANY" (the guide doesn't care about that side's comp) always matches; a
+ * concrete comp code (e.g. "HD") matches when it contains every selected
+ * class letter — an empty selection matches everything. */
+function compMatches(comp: string, letters: string[]): boolean {
+  if (comp.toUpperCase() === "ANY") return true;
+  const upper = comp.toUpperCase();
+  return letters.every((l) => upper.includes(l));
+}
+
+function isAny(comp: string): boolean {
+  return comp.toUpperCase() === "ANY";
+}
+
+const SPECIFIC_ONLY = "Specific comps only";
 
 function diffColor(d: string): string {
   switch (d.toLowerCase()) {
@@ -58,6 +79,55 @@ function FilterRow({
   );
 }
 
+/** Multi-select class picker for the Friendly/Enemy comp filters — same look
+ * as the Class & Talent Guides class picker, but toggling membership in a
+ * set instead of navigating to a single selection. Which side a click adds
+ * to is decided by which row you clicked in (a separate FRIENDLY row and a
+ * separate ENEMY row), not by any mode toggle. */
+function ClassFilterRow({
+  label,
+  selected,
+  onToggle,
+}: {
+  label: string;
+  selected: string[];
+  onToggle: (letter: string) => void;
+}) {
+  return (
+    <div>
+      <div className="mb-2 font-display text-[10px] tracking-[1.5px] text-arena-faint">
+        {label}
+      </div>
+      <div className="flex flex-wrap gap-[7px]">
+        {COMP_ORDER.map((clsId) => {
+          const letter = CLASS_LETTER[clsId];
+          const active = selected.includes(letter);
+          const color = classColor(clsId);
+          return (
+            <button
+              key={clsId}
+              onClick={() => onToggle(letter)}
+              className="flex items-center gap-[7px] rounded-[9px] border px-[10px] py-[7px]"
+              style={{
+                background: active ? `${color}1f` : "#1c1712",
+                borderColor: active ? `${color}80` : "rgba(201,168,106,.16)",
+              }}
+            >
+              <ClassGlyph cls={clsId} size={18} />
+              <span
+                className="text-[12px] font-semibold"
+                style={{ color: active ? color : "#c8bfa9" }}
+              >
+                {titleCase(clsId)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function GuideRow({ g }: { g: MatchupGuide }) {
   const navigate = useNavigate();
   return (
@@ -99,24 +169,27 @@ export default function Brain() {
   const { data, isLoading, error } = useGuides();
   const navigate = useNavigate();
   const [bracket, setBracket] = useState(ALL);
-  const [friendly, setFriendly] = useState(ALL);
-  const [enemy, setEnemy] = useState(ALL);
+  const [specific, setSpecific] = useState(ALL);
+  const [friendlyClasses, setFriendlyClasses] = useState<string[]>([]);
+  const [enemyClasses, setEnemyClasses] = useState<string[]>([]);
 
   const guides = data ?? [];
   const opts = useMemo(() => {
     const uniq = (xs: string[]) => [ALL, ...[...new Set(xs)].sort()];
-    return {
-      bracket: uniq(guides.map((g) => g.bracket)),
-      friendly: uniq(guides.map((g) => g.friendlyComp)),
-      enemy: uniq(guides.map((g) => g.enemyComp)),
-    };
+    return { bracket: uniq(guides.map((g) => g.bracket)) };
   }, [guides]);
+
+  const toggle = (setter: typeof setFriendlyClasses) => (letter: string) =>
+    setter((prev) =>
+      prev.includes(letter) ? prev.filter((l) => l !== letter) : [...prev, letter]
+    );
 
   const visible = guides.filter(
     (g) =>
       (bracket === ALL || g.bracket === bracket) &&
-      (friendly === ALL || g.friendlyComp === friendly) &&
-      (enemy === ALL || g.enemyComp === enemy)
+      (specific === ALL || (!isAny(g.friendlyComp) && !isAny(g.enemyComp))) &&
+      compMatches(g.friendlyComp, friendlyClasses) &&
+      compMatches(g.enemyComp, enemyClasses)
   );
 
   return (
@@ -144,10 +217,26 @@ export default function Brain() {
       {error && <ErrorNote error={error} />}
 
       {data && data.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-x-5 gap-y-3">
-          <FilterRow label="BRACKET" options={opts.bracket} value={bracket} onChange={setBracket} />
-          <FilterRow label="FRIENDLY" options={opts.friendly} value={friendly} onChange={setFriendly} />
-          <FilterRow label="ENEMY" options={opts.enemy} value={enemy} onChange={setEnemy} />
+        <div className="mb-5 flex flex-col gap-4">
+          <div className="flex flex-wrap gap-x-5 gap-y-3">
+            <FilterRow label="BRACKET" options={opts.bracket} value={bracket} onChange={setBracket} />
+            <FilterRow
+              label="COMPS"
+              options={[ALL, SPECIFIC_ONLY]}
+              value={specific}
+              onChange={setSpecific}
+            />
+          </div>
+          <ClassFilterRow
+            label="FRIENDLY COMP CONTAINS"
+            selected={friendlyClasses}
+            onToggle={toggle(setFriendlyClasses)}
+          />
+          <ClassFilterRow
+            label="ENEMY COMP CONTAINS"
+            selected={enemyClasses}
+            onToggle={toggle(setEnemyClasses)}
+          />
         </div>
       )}
 
