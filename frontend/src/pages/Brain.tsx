@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useGuides } from "../api/hooks";
 import type { MatchupGuide } from "../api/types";
 import { ClassGlyph, ErrorNote, PageHeader, Spinner } from "../components/ui";
+import { downloadText, guidesToLua, guidesToMarkdown } from "../lib/guideExport";
 import { CLASS_LETTER, COMP_ORDER } from "../lib/wow_data.generated";
 import { classColor } from "../lib/wow";
 
@@ -192,6 +193,12 @@ export default function Brain() {
       compMatches(g.enemyComp, enemyClasses)
   );
 
+  const exportBase = bracket === ALL ? "matchup-guides" : `matchup-guides-${bracket}`;
+  const exportMarkdown = () =>
+    downloadText(`${exportBase}.md`, guidesToMarkdown(visible), "text/markdown");
+  const exportLua = () =>
+    downloadText(`${exportBase}.lua`, guidesToLua(visible), "text/plain");
+
   return (
     <div className="h-screen overflow-auto px-7 py-6">
       <Link
@@ -204,12 +211,30 @@ export default function Brain() {
         title="Matchup Guides"
         subtitle="Your coaching knowledge base — feeds the AI coach as retrieval context."
         right={
-          <button
-            onClick={() => navigate("/brain/matchups/new")}
-            className="rounded-lg bg-arena-gold px-[14px] py-2 text-[13px] font-bold text-[#1c1206]"
-          >
-            + New guide
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={exportMarkdown}
+              disabled={visible.length === 0}
+              title="Export the filtered guides as Markdown"
+              className="rounded-lg border border-arena-border2 bg-[#241c14] px-[12px] py-2 text-[13px] font-semibold text-arena-dim transition hover:text-arena-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-arena-dim"
+            >
+              Export .md
+            </button>
+            <button
+              onClick={exportLua}
+              disabled={visible.length === 0}
+              title="Export the filtered guides as the addon's Lua strategy DB"
+              className="rounded-lg border border-arena-border2 bg-[#241c14] px-[12px] py-2 text-[13px] font-semibold text-arena-dim transition hover:text-arena-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-arena-dim"
+            >
+              Export .lua
+            </button>
+            <button
+              onClick={() => navigate("/brain/matchups/new")}
+              className="rounded-lg bg-arena-gold px-[14px] py-2 text-[13px] font-bold text-[#1c1206]"
+            >
+              + New guide
+            </button>
+          </div>
         }
       />
 
