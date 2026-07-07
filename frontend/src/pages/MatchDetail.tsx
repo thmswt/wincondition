@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useMatch, useUpdateAnnotation } from "../api/hooks";
+import { useGuides, useMatch, useUpdateAnnotation } from "../api/hooks";
 import { ErrorNote, Spinner } from "../components/ui";
+import { findMatchGuide } from "../lib/guides";
 import { clock, matchDate, outcomeBadge } from "../lib/wow";
 import Overview from "./tabs/Overview";
 import Replay from "./tabs/Replay";
@@ -22,6 +23,7 @@ export default function MatchDetail() {
   const { data: doc, isLoading, error } = useMatch(id);
   const [notesOpen, setNotesOpen] = useState(false);
   const annotate = useUpdateAnnotation(id);
+  const { data: guides } = useGuides();
 
   if (isLoading) return <Spinner label="Loading match…" />;
   if (error) return <ErrorNote error={error} />;
@@ -30,6 +32,7 @@ export default function MatchDetail() {
   const m = doc.metadata;
   const badge = outcomeBadge(m.winner);
   const ann = doc.annotation;
+  const guide = findMatchGuide(guides, m.bracket, m.friendlyComp, m.enemyComp);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
@@ -60,6 +63,28 @@ export default function MatchDetail() {
           </div>
         </div>
         <div className="ml-auto flex items-center gap-2">
+          <a
+            href={guide ? `/brain/matchups/${guide.id}` : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => {
+              if (!guide) e.preventDefault();
+            }}
+            aria-disabled={!guide}
+            title={guide ? "Open matchup guide" : "No matchup guide for this comp"}
+            className={`flex items-center gap-[6px] rounded-md border px-[11px] py-[7px] text-[12px] font-semibold transition ${
+              guide
+                ? "cursor-pointer text-arena-dim hover:text-arena-gold"
+                : "pointer-events-none cursor-not-allowed opacity-40 text-arena-dim"
+            }`}
+            style={{ background: "#241c14", borderColor: "#3a2e1c" }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+            </svg>
+            Open Guide
+          </a>
           <button
             onClick={() => annotate.mutate({ flagged: !ann.flagged })}
             disabled={annotate.isPending}

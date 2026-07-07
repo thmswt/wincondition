@@ -2,6 +2,7 @@ import { type MouseEvent, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   useDeleteMatch,
+  useGuides,
   useJob,
   useMatches,
   useStartWatcher,
@@ -12,6 +13,7 @@ import {
 } from "../api/hooks";
 import type { MatchSummary, Player, WatcherStatus } from "../api/types";
 import { ClassGlyph, ErrorNote, PageHeader, Spinner } from "../components/ui";
+import { findMatchGuide } from "../lib/guides";
 import { clock, matchDate, outcomeBadge } from "../lib/wow";
 import {
   applyFilters,
@@ -300,6 +302,8 @@ function MatchRow({ m }: { m: MatchSummary }) {
   const navigate = useNavigate();
   const del = useDeleteMatch();
   const annotate = useUpdateAnnotation(m.id);
+  const { data: guides } = useGuides();
+  const guide = findMatchGuide(guides, m.bracket, m.friendlyComp, m.enemyComp);
   const badge = outcomeBadge(m.winner);
   const [notesOpen, setNotesOpen] = useState(false);
   const [draft, setDraft] = useState(m.notes);
@@ -383,6 +387,28 @@ function MatchRow({ m }: { m: MatchSummary }) {
         {m.bracket}
       </div>
       <div className="flex items-center justify-end gap-1">
+        <a
+          href={guide ? `/brain/matchups/${guide.id}` : undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!guide) e.preventDefault();
+          }}
+          aria-disabled={!guide}
+          title={guide ? "Open matchup guide" : "No matchup guide for this comp"}
+          aria-label={guide ? "Open matchup guide" : "No matchup guide for this comp"}
+          className={`flex h-7 w-7 items-center justify-center rounded-md transition group-hover:opacity-100 ${
+            guide
+              ? "cursor-pointer text-arena-faint opacity-0 hover:bg-arena-raised hover:text-arena-gold"
+              : "pointer-events-none cursor-not-allowed text-arena-faint/40 opacity-0"
+          }`}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+        </a>
         <button
           onClick={onToggleFlag}
           disabled={annotate.isPending}
