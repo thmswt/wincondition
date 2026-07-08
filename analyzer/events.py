@@ -187,7 +187,7 @@ def detect_cooldowns(engine: StateEngine) -> list[dict]:
     for cu in engine.cooldowns_used:
         out.append({"type": "COOLDOWN_USED", "t": round(cu.t, 1),
                     "player": cu.player, "team": cu.team, "spell": cu.spell,
-                    "spellId": cu.spell_id,
+                    "spellId": cu.spell_id, "target": cu.target,
                     "category": cu.category, "readyAt": round(cu.ready_at, 1),
                     "major": spells.is_major_cooldown(cu.spell)})
     return out

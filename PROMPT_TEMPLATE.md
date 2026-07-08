@@ -121,7 +121,9 @@ The block substituted for `{{MATCH_DATA}}` is JSON with these top-level keys
 - `match` — matchup, map, length, winner, bracket, roster
 - `statistics` — damage/healing/CC/interrupts/dispels, cooldown usage by
   category, buff/debuff uptime percentages
-- `cooldownTimeline` — chronological major-cooldown usage, both teams
+- `cooldownTimeline` — chronological major-cooldown usage, both teams, with the
+  `target` the cooldown was used on when it was cast at someone else (`null`
+  for self-buffs and untargeted casts)
 - `purgeTimeline` — dispels that removed a cooldown buff, with `otherBuffs`
   still active on the target at that moment
 - `importantEvents` — curated narrative timeline (deaths, kill windows,

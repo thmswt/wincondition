@@ -107,6 +107,7 @@ class CooldownUse:
     category: str
     ready_at: float
     spell_id: Optional[int] = None
+    target: Optional[str] = None
 
 
 @dataclass
@@ -271,11 +272,17 @@ class StateEngine:
         if not info or not info["cd"]:
             return
         ps = self._ps(ev.src_guid)
+        target = None
+        # Self-casts (dst == src) and untargeted casts ("nil") carry no useful
+        # target - only record one when the cooldown was aimed at someone else.
+        if ev.dst_guid and ev.dst_guid != ev.src_guid and ev.dst_name and ev.dst_name != "nil":
+            tgt_ps = self._ps(ev.dst_guid)
+            target = tgt_ps.name if tgt_ps else ev.dst_name.split("-", 1)[0]
         self.cooldowns_used.append(CooldownUse(
             t=ev.t, player=ps.name if ps else ev.src_name,
             team=ps.team if ps else "?",
             spell=ev.spell_name, category=info["category"],
-            ready_at=ev.t + info["cd"], spell_id=ev.spell_id))
+            ready_at=ev.t + info["cd"], spell_id=ev.spell_id, target=target))
 
     def _take_snapshot(self, t: float) -> None:
         self.snapshots.append({

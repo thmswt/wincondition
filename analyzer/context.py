@@ -95,7 +95,7 @@ def build_cooldown_timeline(arena_events: list[dict]) -> list[dict]:
         if e["type"] == "COOLDOWN_USED" and e.get("major"):
             out.append({"t": e["t"], "clock": e["clock"], "player": e["player"],
                         "team": e["team"], "spell": e["spell"],
-                        "category": e["category"]})
+                        "target": e.get("target"), "category": e["category"]})
     out.sort(key=lambda c: c["t"])
     return out
 
