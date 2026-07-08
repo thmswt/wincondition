@@ -99,8 +99,9 @@ active.
   authenticates with the user's Claude Pro/Max subscription — no API key. The
   call is headless (prompt on stdin, all tools disabled) and the report is cached
   (Postgres `match_summaries`, or `out/<id>.coaching.json` for the file backend).
-  See `app/coach.py`. **RAG is still deferred** — the model reasons from the
-  Stage-6 match context + its own TBC knowledge; `matchupKnowledge` stays empty.
+  See `app/coach.py`. The Stage-6 match context is supplemented with the Brain's
+  curated matchup guide for this comp matchup when one exists (`matchupKnowledge`,
+  exact-match lookup); **embedding-based semantic RAG is still deferred.**
 
 ## LLM config (env vars)
 

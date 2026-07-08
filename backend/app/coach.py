@@ -11,9 +11,10 @@ on stdin, JSON out, model pinned, and every tool disabled so it's a pure one-sho
 completion (no filesystem/web access, no agentic loop). Swapping to the Anthropic
 API later is a second provider behind the same `generate()` surface.
 
-The model reasons from the supplied match data + its own TBC arena knowledge; the
-RAG knowledge base (pgvector) is intentionally deferred, so `matchupKnowledge`
-stays empty for now.
+The model reasons from the supplied match data + its own TBC arena knowledge,
+plus the curated Brain matchup guide for this comp matchup when one exists
+(`matchupKnowledge`, injected at prompt-render time in `routers/matches.py`).
+Embedding-based semantic RAG (pgvector) is still deferred.
 """
 
 from __future__ import annotations

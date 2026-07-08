@@ -131,8 +131,10 @@ The block substituted for `{{MATCH_DATA}}` is JSON with these top-level keys
 - `positivePlays` — good plays the analyzer already detected, each with a
   timestamp + short text (forced trinkets, cross-CC, interrupts, stopped
   drinks)
-- `matchupKnowledge` — retrieved matchup guide excerpts (RAG); currently
-  always `[]` until that store is populated
+- `matchupKnowledge` — the curated Brain matchup guide for this comp matchup,
+  if one exists (exact bracket/comp lookup, falling back to the enemy-only
+  "ANY" guide); `[]` when no guide matches. Embedding-based semantic retrieval
+  is still deferred.
 
 ## Change log vs. the old inline `COACH_PROMPT` (removed from `context.py`)
 

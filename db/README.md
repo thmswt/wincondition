@@ -104,9 +104,11 @@ reset as any other schema change here.
   open), so always filter by `match_id` alongside any time range.
 - **Embedding dimension** is `vector(1024)` (Voyage `voyage-3`). Change the two
   `vector(1024)` columns in `02_schema.sql` for a different embedder.
-- **The RAG tables ship empty.** Embedding curated guides and generated coaching
-  reports into `kb_documents` / `match_summaries` is the next Phase 2 step (wires
-  `coachingContext.matchupKnowledge`); the schema and indexes are ready for it.
+- **The `embedding` column ships empty.** `matchupKnowledge` is already wired via
+  an exact-match `kb_documents` lookup by (bracket, comp, comp) — see
+  `backend/app/brain.py: matchup_knowledge_for()`. Embedding curated guides and
+  generated coaching reports for semantic (fuzzy/nearby-comp) retrieval is the
+  next Phase 2 step; the schema and indexes are ready for it.
 - The API can read from this DB: set `ARENACOACH_STORAGE=postgres` and the
   repository dispatcher (`backend/app/store.py`) serves from Postgres via
   `store_pg.py` instead of files — same endpoints, same ARF payload.

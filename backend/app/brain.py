@@ -306,3 +306,30 @@ def upsert_by_key(data: dict) -> dict:
         return _pg_update(existing, g) if existing else _pg_create(g)
     gid = _key(g["bracket"], g["friendlyComp"], g["enemyComp"])
     return _file_put(gid, g)
+
+
+def guide_for_match(bracket: str | None, friendly: str | None,
+                    enemy: str | None) -> dict | None:
+    """Resolve the best matchup guide for a live match.
+
+    Fallback chain mirrors the addon's `StrategyDB:Lookup`: the specific
+    friendly-vs-enemy guide first, falling back to the enemy-only "ANY"
+    (comp-agnostic) guide, else nothing.
+    """
+    if not bracket or not enemy:
+        return None
+    by_friendly = {g["friendlyComp"]: g for g in list_guides(bracket=bracket, enemy=enemy)}
+    return by_friendly.get(friendly) or by_friendly.get("ANY")
+
+
+def matchup_knowledge_for(bracket: str | None, friendly: str | None,
+                          enemy: str | None) -> list[dict]:
+    """`matchupKnowledge` entries for the Stage-6 prompt: the resolved comp
+    matchup guide (if any) as a structured excerpt. Exact-match lookup only —
+    embedding-based semantic retrieval is still deferred (see db/README.md)."""
+    g = guide_for_match(bracket, friendly, enemy)
+    if g is None:
+        return []
+    return [{k: g[k] for k in
+             ("title", "difficulty", "winCondition", "killOrder", "dangers",
+              "opener", "notes")}]

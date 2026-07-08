@@ -15,7 +15,7 @@ from fastapi import (APIRouter, BackgroundTasks, HTTPException, Query,
                       Response, UploadFile)
 from pydantic import BaseModel
 
-from .. import analysis, coach, config, jobs, store
+from .. import analysis, brain, coach, config, jobs, store
 
 router = APIRouter(prefix="/matches", tags=["matches"])
 
@@ -143,19 +143,33 @@ def get_statistics(match_id: str) -> dict:
     return _require_match(match_id).get("statistics", {})
 
 
+def _ctx_with_matchup_knowledge(ctx: dict, doc: dict) -> dict:
+    """Inject the current comp matchup guide (if any) into a stored coaching
+    context at render time, so edits to a guide in the Brain apply to a
+    match's prompt without re-ingesting the log."""
+    if not ctx:
+        return ctx
+    meta = doc.get("metadata", {})
+    knowledge = brain.matchup_knowledge_for(
+        meta.get("bracket"), meta.get("friendlyComp"), meta.get("enemyComp"))
+    return {**ctx, "matchupKnowledge": knowledge}
+
+
 @router.get("/{match_id}/coaching")
 def get_coaching(match_id: str) -> dict:
     """AI Coaching payload: structured context, the Stage-6 prompt, and the
     cached report if one has been generated. Generation is on-demand via POST.
 
-    `matchupKnowledge` (RAG) stays empty for now — the model reasons from the
-    supplied match data and its own TBC arena knowledge.
+    `matchupKnowledge` carries the curated Brain guide for this match's comp
+    matchup when one exists (exact-match lookup); embedding-based semantic
+    retrieval is still deferred.
     """
     doc = _require_match(match_id)
-    ctx = doc.get("coachingContext", {})
+    ctx = _ctx_with_matchup_knowledge(doc.get("coachingContext", {}), doc)
     report = store.load_report(match_id)
-    # Build the prompt from the stored context so prompt edits apply to existing
-    # matches; fall back to the saved prompt text for legacy docs without context.
+    # Build the prompt from the stored context so prompt/guide edits apply to
+    # existing matches; fall back to the saved prompt text for legacy docs
+    # without context.
     prompt = analysis.build_prompt(ctx) if ctx else store.load_prompt(match_id)
     return {
         "matchId": match_id,
@@ -185,7 +199,7 @@ def generate_coaching(match_id: str, force: bool = False) -> dict:
             return {"matchId": match_id, "report": cached,
                     "generated": True, "cached": True}
 
-    ctx = doc.get("coachingContext") or {}
+    ctx = _ctx_with_matchup_knowledge(doc.get("coachingContext") or {}, doc)
     prompt = analysis.build_prompt(ctx) if ctx else store.load_prompt(match_id)
     if not prompt:
         raise HTTPException(status_code=409,

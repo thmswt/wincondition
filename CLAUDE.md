@@ -185,9 +185,13 @@ reconstruction, state engine, event/mistake detection, ARF output. Deferred:
   an ARF that deep-equals the file one, so both serve identical payloads. See
   `db/README.md`. Still pending: populating the (empty) pgvector RAG tables. The
   ARF JSON remains the migration source; keep everything ARF-derivable.
-- **The actual LLM call + RAG retrieval** — `context.py` builds the exact
-  prompt and leaves a `matchupKnowledge` slot; any runtime can make the call.
-  Wire RAG by populating that slot from the addon's `StrategyDB`/guides.
+- **The actual LLM call** — `context.py` builds the exact prompt and leaves a
+  `matchupKnowledge` slot; any runtime can make the call.
+  `backend/app/brain.py: matchup_knowledge_for()` fills that slot at
+  prompt-render time with an exact bracket/comp match against the Brain's
+  guides (mirroring the addon's `StrategyDB:Lookup` specific-then-"ANY"
+  fallback) — see `routers/matches.py`. Embedding-based semantic RAG over
+  pgvector is still deferred.
 
 ## Design principles to preserve
 
