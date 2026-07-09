@@ -47,6 +47,46 @@ def build_positive_plays(replay: Replay, arena_events: list[dict]) -> list[dict]
         elif e["type"] == "DRINK_STOP" and e["player"] not in friendly:
             positives.append({"t": e["t"], "clock": _fmt(e["t"]),
                               "text": f"Stopped {e['player']}'s drink"})
+        elif e["type"] == "TREMOR_CLEANSE" and e["team"] == "friendly":
+            positives.append({"t": e["t"], "clock": _fmt(e["t"]),
+                              "text": (f"{e['shaman']}'s Tremor Totem cleansed "
+                                       f"{e['spell']} off {e['target']}")})
+
+    # Defensive trades: a major enemy offensive/CC cooldown aimed at a
+    # friendly answered with a defensive/trinket within a few seconds.
+    responses: dict[str, list[float]] = {}
+    for e in arena_events:
+        if e["type"] == "TRINKET_USED" and e.get("player") in friendly:
+            responses.setdefault(e["player"], []).append(e["t"])
+        elif (e["type"] == "COOLDOWN_USED" and e.get("category") == "defensive"
+              and e.get("player") in friendly):
+            responses.setdefault(e["player"], []).append(e["t"])
+    for e in arena_events:
+        if e["type"] != "COOLDOWN_USED" or not e.get("major"):
+            continue
+        if e.get("team") != "enemy" or e.get("category") not in ("offensive", "cc"):
+            continue
+        target = e.get("target")
+        if target not in friendly:
+            continue
+        if any(e["t"] <= t <= e["t"] + 4.0 for t in responses.get(target, [])):
+            positives.append({"t": e["t"], "clock": _fmt(e["t"]),
+                              "text": f"{target} traded a defensive for "
+                                      f"{e['player']}'s {e['spell']}"})
+
+    # Line-of-sight blocks are frequent - aggregate per enemy caster instead
+    # of one entry per blocked cast.
+    los_hits: dict[str, list[float]] = {}
+    for e in arena_events:
+        if e["type"] == "LOS_BLOCKED" and e.get("team") == "enemy":
+            los_hits.setdefault(e["player"], []).append(e["t"])
+    for player, ts in los_hits.items():
+        if len(ts) < 5:
+            continue
+        positives.append({"t": min(ts), "clock": _fmt(min(ts)),
+                          "text": f"Held line of sight against {player} "
+                                  f"({len(ts)} blocked casts)"})
+
     positives.sort(key=lambda p: p["t"])
     return positives
 
@@ -72,6 +112,15 @@ def build_important_events(arena_events: list[dict], limit: int = 30) -> list[di
 def _timeline_worthy(e: dict) -> bool:
     t = e["type"]
     if t in ("DRINK_START", "DRINK_STOP"):
+        return False
+    # Totem lifespans and Tremor cleanse/miss detections have their own
+    # dedicated surfaces (statistics.totemUptime, positivePlays, mistakes) -
+    # a totem drop every 30-120s per slot would otherwise flood the timeline.
+    if t in ("TOTEM", "TREMOR_CLEANSE", "TREMOR_MISSED"):
+        return False
+    # LoS blocks are frequent (can be dozens per match) - aggregated summaries
+    # live in positivePlays/mistakes instead of one line per blocked cast.
+    if t == "LOS_BLOCKED":
         return False
     # A drain mirror produces dozens of shallow dips; only the dangerous ones.
     if t == "KILL_WINDOW":

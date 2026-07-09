@@ -277,6 +277,144 @@ def detect_mana_events(replay: Replay, engine: StateEngine) -> list[dict]:
     return out
 
 
+def detect_totems(replay: Replay) -> list[dict]:
+    """Totem drop -> replacement/owner-death/match-end lifespan, one entry
+    per totem "life" (keyed by elemental slot, see spells.TOTEM_SLOTS).
+
+    Totems never log UNIT_DIED even when killed by AoE - they just silently
+    stop existing. So a totem's *observed* lifespan ends at whichever comes
+    first: the same player dropping another totem in the same slot
+    (replacement - whether voluntary or forced by the old one already being
+    dead), the player's own death, or the match ending. That's an upper
+    bound on true uptime when the totem died early to damage rather than
+    being replaced, but the log gives no other signal to detect that.
+    """
+    open_totems: dict[tuple[str, str], dict] = {}
+    out = []
+
+    def close(key, end_t, reason):
+        rec = open_totems.pop(key, None)
+        if rec is None:
+            return
+        out.append({"type": "TOTEM", "t": round(rec["start"], 1),
+                    "end": round(max(end_t, rec["start"]), 1),
+                    "player": rec["player"], "team": rec["team"],
+                    "totem": rec["totem"], "endReason": reason})
+
+    for e in replay.events:
+        if (e.subevent == "SPELL_SUMMON" and e.spell_name
+                and e.src_guid.startswith("Player-")
+                and e.dst_guid.startswith("Creature-")):
+            p = replay.players.get(e.src_guid)
+            if not p:
+                continue
+            slot = spells.totem_slot(e.spell_name) or e.spell_name
+            key = (e.src_guid, slot)
+            close(key, e.t, "replaced")
+            open_totems[key] = {"start": e.t, "player": p.name, "team": p.team,
+                                "totem": e.spell_name}
+        elif e.subevent == "UNIT_DIED" and e.dst_guid in replay.players:
+            for key in [k for k in open_totems if k[0] == e.dst_guid]:
+                close(key, e.t, "ownerDied")
+
+    for key in list(open_totems):
+        close(key, replay.duration, "matchEnd")
+
+    out.sort(key=lambda te: te["t"])
+    return out
+
+
+_TREMOR_EARLY_REMOVAL_WINDOW = 6.0  # ~= Tremor Totem's cleanse-pulse cadence
+
+
+def _snap_at(engine: StateEngine, t: float) -> dict | None:
+    if not engine.snapshots:
+        return None
+    idx = min(max(int(round(t / (engine.interval or 1.0))), 0),
+             len(engine.snapshots) - 1)
+    return engine.snapshots[idx]
+
+
+def detect_tremor_interactions(replay: Replay, engine: StateEngine) -> list[dict]:
+    """Tremor Totem cleanses true Fear-mechanic CC (``ccKind == "fear"``:
+    Fear, Howl of Terror, Psychic Scream, Intimidating Shout, Scare Beast) on
+    party members - NOT Death Coil, which is a mechanically separate
+    "Horrify" effect in TBC that doesn't even share DR with Fear (see
+    COVERAGE_GAPS.md #6 - any change here must keep filtering on
+    ``kind == "fear"``, never lump Death Coil in).
+
+    The cleanse itself is never directly logged, only inferred: a
+    fear-mechanic debuff removed within a few seconds of being applied while
+    the target's own team had a Tremor Totem up is credited as a cleanse
+    (``TREMOR_CLEANSE``); a fear-mechanic debuff landing while that team's
+    Shaman was alive, uncontrolled, and had no Tremor Totem up at all is
+    flagged as a missed setup (``TREMOR_MISSED``).
+    """
+    totems = [t for t in detect_totems(replay) if t["totem"] == "Tremor Totem"]
+    apps = [a for a in _cc_applications(replay) if a["kind"] == "fear"]
+    removals = [(e.dst_guid, e.spell_name, e.t) for e in replay.events
+               if e.subevent == "SPELL_AURA_REMOVED" and e.spell_name]
+
+    def next_removal(target_guid, spell, applied_t):
+        cands = [t for g, s, t in removals
+                if g == target_guid and s == spell and t >= applied_t]
+        return min(cands) if cands else None
+
+    out = []
+    for a in apps:
+        team = replay.team_of(a["target_guid"])
+        if team not in ("friendly", "enemy"):
+            continue
+        totem_up = next((te for te in totems if te["team"] == team
+                         and te["t"] <= a["t"] <= te["end"]), None)
+        removed = next_removal(a["target_guid"], a["spell"], a["t"])
+        if totem_up and removed is not None \
+                and removed - a["t"] <= _TREMOR_EARLY_REMOVAL_WINDOW:
+            out.append({"type": "TREMOR_CLEANSE", "t": round(a["t"], 1),
+                        "team": team, "target": a["target"], "spell": a["spell"],
+                        "shaman": totem_up["player"],
+                        "removedAfter": round(removed - a["t"], 1)})
+            continue
+        if totem_up:
+            continue
+        shaman = next((p for p in replay.players.values()
+                       if p.team == team and (p.cls or "").upper() == "SHAMAN"),
+                      None)
+        if not shaman or (shaman.died_at is not None and shaman.died_at <= a["t"]):
+            continue
+        snap = _snap_at(engine, a["t"])
+        ps = snap["players"].get(shaman.name) if snap else None
+        if ps and ps.get("cc"):
+            continue  # Shaman was CC'd themselves - not a setup failure
+        out.append({"type": "TREMOR_MISSED", "t": round(a["t"], 1),
+                    "team": team, "target": a["target"], "spell": a["spell"],
+                    "shaman": shaman.name})
+    out.sort(key=lambda e: e["t"])
+    return out
+
+
+def detect_los_blocks(replay: Replay) -> list[dict]:
+    """A cast failed because the target was out of line of sight - a direct,
+    log-native positioning signal, unlike proactive pillar-humping (which
+    would need per-map geometry the log doesn't give us). ``SPELL_CAST_FAILED``
+    never carries a target (dst is always the zero-GUID/"nil" in this client),
+    so this can only report *who* got blocked and how often, never *against
+    whom* - don't guess a target from context.
+    """
+    out = []
+    for e in replay.events:
+        if e.subevent != "SPELL_CAST_FAILED" or not e.src_guid.startswith("Player-"):
+            continue
+        if e.extra.get("failed_type") != "Target not in line of sight":
+            continue
+        p = replay.players.get(e.src_guid)
+        if not p:
+            continue
+        out.append({"type": "LOS_BLOCKED", "t": round(e.t, 1),
+                    "player": p.name, "team": p.team, "spell": e.spell_name})
+    return out
+
+
 def _team_of_name(replay: Replay, name: str) -> str:
     p = replay.player_by_name(name)
     return p.team if p else "?"
@@ -294,6 +432,9 @@ def detect_all(replay: Replay, engine: StateEngine) -> list[dict]:
     events += detect_interrupts(replay)
     events += detect_kill_windows(replay, engine)
     events += detect_mana_events(replay, engine)
+    events += detect_totems(replay)
+    events += detect_tremor_interactions(replay, engine)
+    events += detect_los_blocks(replay)
     events.sort(key=lambda e: (e["t"], e["type"]))
     for e in events:
         e["clock"] = _fmt(e["t"])

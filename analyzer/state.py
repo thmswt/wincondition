@@ -36,6 +36,7 @@ class PlayerState:
     y: Optional[float] = None
     facing: Optional[float] = None
     drinking: bool = False
+    stealthed: bool = False
     buffs: dict = field(default_factory=dict)     # name -> {t, stacks}
     debuffs: dict = field(default_factory=dict)   # name -> {t, src, stacks}
 
@@ -90,6 +91,8 @@ class PlayerState:
             snap["cc"] = cc
         if self.drinking:
             snap["drinking"] = True
+        if self.stealthed:
+            snap["stealthed"] = True
         if self.power is not None and self.power_max:
             snap["manaPct"] = round(100.0 * self.power / self.power_max)
             snap["powerType"] = self.power_type()
@@ -229,6 +232,8 @@ class StateEngine:
                         ps.buffs[ev.spell_name] = {"t": ev.t, "stacks": 1}
                     if ev.spell_name.lower() == "drink":
                         ps.drinking = True
+                    elif ev.spell_name.lower() == "stealth":
+                        ps.stealthed = True
 
         # A stack count change (e.g. Lifebloom building to x3) - the initial
         # APPLIED above already seeded the record at 1 stack.
@@ -253,6 +258,8 @@ class StateEngine:
                 self._refresh_dr_window(ev)   # DR memory starts when CC fades
                 if ev.spell_name.lower() == "drink":
                     ps.drinking = False
+                elif ev.spell_name.lower() == "stealth":
+                    ps.stealthed = False
 
         elif sub == "SPELL_CAST_SUCCESS":
             self._record_cooldown(ev)

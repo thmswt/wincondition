@@ -21,7 +21,8 @@ _DAMAGE_EVENTS = ("SPELL_DAMAGE", "SPELL_PERIODIC_DAMAGE", "RANGE_DAMAGE",
 _HEAL_EVENTS = ("SPELL_HEAL", "SPELL_PERIODIC_HEAL")
 
 
-def build_stats(replay: Replay, engine: StateEngine) -> dict:
+def build_stats(replay: Replay, engine: StateEngine,
+                arena_events: list[dict] | None = None) -> dict:
     dmg_done = defaultdict(int)
     heal_eff = defaultdict(int)
     cc_applied = defaultdict(int)
@@ -68,6 +69,8 @@ def build_stats(replay: Replay, engine: StateEngine) -> dict:
         "cooldownsByCategory": cooldown_by_category,
         "buffUptime": buff_uptime,
         "debuffUptime": debuff_uptime,
+        "healerPressure": _healer_pressure(replay, engine, heal_eff, arena_events or []),
+        "totemUptime": _totem_uptime(arena_events or [], replay.duration or 1.0),
     }
 
 
@@ -84,6 +87,95 @@ def _cooldown_usage(engine: StateEngine):
                 for p, s in d.items()}
 
     return order(by_spell), order(by_cat)
+
+
+def _healer_pressure(replay: Replay, engine: StateEngine, heal_eff: dict,
+                     arena_events: list[dict]) -> dict:
+    """Sustained pressure on each team's healer, keyed {"friendly"|"enemy": {...}}.
+
+    The healer is identified by effective-healing share (highest ``heal_eff``
+    on the team) rather than a class guess, since a hybrid class may not be
+    played as the healer. Pressure = CC uptime, time spent under 50% HP,
+    forced interrupts taken, and healing throughput while CC'd vs free-casting
+    (a big drop there means CC is denying real output, not just chip damage).
+    """
+    out: dict[str, dict] = {}
+    interval = engine.interval or 1.0
+    snaps = engine.snapshots
+    n_snaps = len(snaps)
+    if not n_snaps:
+        return out
+
+    def snap_index(t: float) -> int:
+        return min(max(int(t // interval), 0), n_snaps - 1)
+
+    for team in ("friendly", "enemy"):
+        team_players = [p for p in replay.players.values() if p.team == team]
+        if not team_players:
+            continue
+        healer = max(team_players, key=lambda p: heal_eff.get(p.name, 0))
+        if heal_eff.get(healer.name, 0) <= 0:
+            continue
+        name = healer.name
+
+        cc_secs = low_hp_secs = alive_secs = 0.0
+        for i, snap in enumerate(snaps):
+            ps = snap["players"].get(name)
+            if not ps or not ps.get("alive"):
+                continue
+            width = (snaps[i + 1]["t"] - snap["t"]) if i + 1 < n_snaps else interval
+            alive_secs += width
+            if ps.get("cc"):
+                cc_secs += width
+            if ps.get("hp", 100) < 50:
+                low_hp_secs += width
+
+        heal_under_cc = heal_free = 0
+        for e in replay.events:
+            if e.subevent not in _HEAL_EVENTS or not e.amount:
+                continue
+            if e.src_guid not in replay.players or replay.players[e.src_guid].name != name:
+                continue
+            eff = max(e.amount - (e.extra.get("overhealing") or 0), 0)
+            ps = snaps[snap_index(e.t)]["players"].get(name)
+            if ps and ps.get("cc"):
+                heal_under_cc += eff
+            else:
+                heal_free += eff
+
+        interrupts_taken = sum(1 for e in arena_events
+                               if e["type"] == "INTERRUPT" and e.get("target") == name)
+
+        out[team] = {
+            "player": name,
+            "ccUptimePct": round(100.0 * cc_secs / alive_secs) if alive_secs else 0,
+            "timeBelow50HpPct": round(100.0 * low_hp_secs / alive_secs) if alive_secs else 0,
+            "interruptsTaken": interrupts_taken,
+            "healingPerSecUnderCc": round(heal_under_cc / cc_secs, 1) if cc_secs else 0.0,
+            "healingPerSecFree": (round(heal_free / (alive_secs - cc_secs), 1)
+                                  if (alive_secs - cc_secs) > 0 else 0.0),
+        }
+    return out
+
+
+def _totem_uptime(arena_events: list[dict], duration: float) -> dict:
+    """Percent of match time each totem (by name) was up, per Shaman.
+
+    Built from ``events.detect_totems``' TOTEM lifespans (drop -> replacement/
+    owner-death/match-end) rather than aura tracking - totems aren't players
+    and never log their own death, so this is the only signal available.
+    """
+    totals: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    for e in arena_events:
+        if e["type"] != "TOTEM":
+            continue
+        totals[e["player"]][e["totem"]] += max(0.0, e["end"] - e["t"])
+
+    out = {}
+    for player, totems in totals.items():
+        out[player] = {name: round(100.0 * secs / duration)
+                       for name, secs in sorted(totems.items(), key=lambda kv: -kv[1])}
+    return out
 
 
 def _aura_uptime(replay: Replay):

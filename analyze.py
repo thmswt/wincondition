@@ -36,7 +36,7 @@ def run(path: str):
     engine = state_mod.StateEngine(replay).run()
     arena_events = events_mod.detect_all(replay, engine)
     mistakes = mistakes_mod.detect_mistakes(replay, engine, arena_events)
-    statistics = stats_mod.build_stats(replay, engine)
+    statistics = stats_mod.build_stats(replay, engine, arena_events)
     context = context_mod.build_context(replay, engine, arena_events,
                                         mistakes, statistics)
     return replay, engine, arena_events, mistakes, statistics, context

@@ -227,3 +227,32 @@ def is_dispellable_buff(spell_name: str | None) -> bool:
 def is_noise_aura(spell_name: str | None) -> bool:
     """Arena-irrelevant auras (passives, procs, forms, tracking) to filter out."""
     return _flag(spell_name, "noise")
+
+
+# --- totems -------------------------------------------------------------
+# Each Shaman totem occupies one of four fixed elemental slots; dropping a
+# new totem in the same slot silently destroys whichever totem was already
+# there. This is a fixed TBC mechanic (not curated classification data, and
+# not in spells.json) needed to track totem lifespans correctly: the combat
+# log never logs a totem's death directly, only its (possibly early)
+# replacement by the next same-slot summon.
+TOTEM_SLOTS: dict[str, str] = {
+    "Searing Totem": "fire", "Magma Totem": "fire", "Flametongue Totem": "fire",
+    "Frost Resistance Totem": "fire",
+    "Strength of Earth Totem": "earth", "Stoneskin Totem": "earth",
+    "Stoneclaw Totem": "earth", "Earthbind Totem": "earth",
+    "Tremor Totem": "earth", "Grounding Totem": "earth",
+    "Mana Spring Totem": "water", "Healing Stream Totem": "water",
+    "Mana Tide Totem": "water", "Poison Cleansing Totem": "water",
+    "Disease Cleansing Totem": "water", "Fire Resistance Totem": "water",
+    "Grace of Air Totem": "air", "Windfury Totem": "air",
+    "Wrath of Air Totem": "air", "Sentry Totem": "air",
+    "Nature Resistance Totem": "air", "Tranquil Air Totem": "air",
+    "Windwall Totem": "air",
+}
+
+
+def totem_slot(spell_name: str | None) -> str | None:
+    """Which of the four totem slots (fire/earth/water/air) a totem spell
+    occupies, or None for a name we don't recognize as a totem."""
+    return TOTEM_SLOTS.get(spell_name) if spell_name else None
