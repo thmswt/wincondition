@@ -191,7 +191,13 @@ function TabBody({
     case "mistakes":
       return <MistakesTab id={id} />;
     case "ai":
-      return <Coaching id={id} />;
+      return (
+        <Coaching
+          id={id}
+          friendlyComp={doc.metadata.friendlyComp}
+          enemyComp={doc.metadata.enemyComp}
+        />
+      );
     default:
       return <Overview doc={doc} />;
   }

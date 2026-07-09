@@ -145,6 +145,47 @@ export interface CoachingPayload {
   model: string;
 }
 
+/** One retrieved kb_documents row backing a Coach Chat reply (backend/app/rag.py). */
+export interface ChatSource {
+  /** kb_documents.id — links back to the source (e.g. /brain/matchups/{id}
+   * for a matchup_guide) via sourceHref() in Chat.tsx. */
+  id: number;
+  docType: string;
+  title: string | null;
+  content: string;
+  bracket: string | null;
+  friendlyComp: string | null;
+  enemyComp: string | null;
+  /** doc_type-specific structured fields (e.g. {class, spec} for a
+   * class_guide) — see backend/app/rag.py's SELECT. */
+  metadata: Record<string, unknown> | null;
+  distance: number;
+}
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  /** Retrieved knowledge used for this reply — assistant messages only. */
+  sources: ChatSource[] | null;
+  createdAt: string;
+}
+
+/** GET /matches/{id}/chat */
+export interface ChatHistory {
+  /** False when RAG isn't configured (needs ARENACOACH_STORAGE=postgres +
+   * VOYAGE_API_KEY) — gates the chat UI the same way llmAvailable gates the
+   * coaching-report button. */
+  available: boolean;
+  messages: ChatMessage[];
+}
+
+/** POST /matches/{id}/chat response */
+export interface ChatReply {
+  matchId: string;
+  reply: ChatMessage;
+  sources: ChatSource[];
+}
+
 export interface ArfDocument {
   version: string;
   metadata: MatchMetadata;

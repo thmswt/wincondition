@@ -1,6 +1,6 @@
 // Small shared presentational primitives shared across pages. Tailwind-only,
 // using the `arena` palette from tailwind.config.js.
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { iconUrl, type IconSize } from "../lib/icons";
 import { classColor, classIcon, classLetter } from "../lib/wow";
 
@@ -118,4 +118,72 @@ export function ErrorNote({ error }: { error: unknown }) {
       {msg}
     </div>
   );
+}
+
+/** Inline `**bold**` within an otherwise-plain line. Shared by `Markdown`
+ * below and anything else rendering short LLM-generated text (e.g. a chat
+ * bubble) that doesn't need full block-level parsing. */
+function inline(text: string): ReactNode {
+  return text.split("**").map((seg, i) =>
+    i % 2 === 1 ? (
+      <strong key={i} className="text-arena-text">
+        {seg}
+      </strong>
+    ) : (
+      <Fragment key={i}>{seg}</Fragment>
+    )
+  );
+}
+
+/** Minimal Markdown renderer for LLM-generated text: ##/### headings,
+ * - bullets, **bold**, and paragraphs. Builds React nodes directly (no HTML
+ * injection) — deliberately not a full Markdown parser, just the subset the
+ * coaching report and Coach Chat prompts are instructed to produce. Used by
+ * both `Coaching.tsx` (the full report) and `Chat.tsx` (chat replies). */
+export function Markdown({ text }: { text: string }) {
+  const out: ReactNode[] = [];
+  let bullets: string[] = [];
+  const flush = () => {
+    if (!bullets.length) return;
+    out.push(
+      <ul key={`ul${out.length}`} className="my-2 ml-5 list-disc space-y-1">
+        {bullets.map((b, i) => (
+          <li key={i}>{inline(b)}</li>
+        ))}
+      </ul>
+    );
+    bullets = [];
+  };
+
+  for (const raw of text.split("\n")) {
+    const line = raw.replace(/\s+$/, "");
+    if (/^###\s/.test(line)) {
+      flush();
+      out.push(
+        <h4 key={out.length} className="mt-4 mb-1 font-display text-[13px] tracking-wide text-arena-gold">
+          {inline(line.replace(/^###\s/, ""))}
+        </h4>
+      );
+    } else if (/^##\s/.test(line)) {
+      flush();
+      out.push(
+        <h3 key={out.length} className="mt-5 mb-2 font-display text-[15px] font-bold tracking-wide text-arena-gold">
+          {inline(line.replace(/^##\s/, ""))}
+        </h3>
+      );
+    } else if (/^\s*[-*]\s/.test(line)) {
+      bullets.push(line.replace(/^\s*[-*]\s/, ""));
+    } else if (line.trim() === "") {
+      flush();
+    } else {
+      flush();
+      out.push(
+        <p key={out.length} className="my-2 leading-[1.6]">
+          {inline(line)}
+        </p>
+      );
+    }
+  }
+  flush();
+  return <div className="text-[13px] text-arena-dim">{out}</div>;
 }

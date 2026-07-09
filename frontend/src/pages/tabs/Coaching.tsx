@@ -1,74 +1,60 @@
-import { Fragment, type ReactNode, useState } from "react";
+import { useState } from "react";
 import { useCoaching, useGenerateCoaching } from "../../api/hooks";
-import { ErrorNote, Panel, Spinner } from "../../components/ui";
+import { ErrorNote, Markdown, Panel, Spinner } from "../../components/ui";
+import ChatPanel from "./Chat";
 
 // The model reasons from the analyzer's Stage-6 prompt (structured match data) +
 // its own TBC knowledge — it never sees the raw log. The call runs through the
 // local Claude Code CLI (subscription auth), so no API key is required.
 
-/** Minimal Markdown renderer for the report subset: ##/### headings, - bullets,
- *  **bold**, and paragraphs. Builds React nodes (no HTML injection). */
-function inline(text: string): ReactNode {
-  return text.split("**").map((seg, i) =>
-    i % 2 === 1 ? <strong key={i} className="text-arena-text">{seg}</strong> : (
-      <Fragment key={i}>{seg}</Fragment>
-    )
-  );
-}
-
-function Markdown({ text }: { text: string }) {
-  const out: ReactNode[] = [];
-  let bullets: string[] = [];
-  const flush = () => {
-    if (!bullets.length) return;
-    out.push(
-      <ul key={`ul${out.length}`} className="my-2 ml-5 list-disc space-y-1">
-        {bullets.map((b, i) => (
-          <li key={i}>{inline(b)}</li>
-        ))}
-      </ul>
-    );
-    bullets = [];
-  };
-
-  for (const raw of text.split("\n")) {
-    const line = raw.replace(/\s+$/, "");
-    if (/^###\s/.test(line)) {
-      flush();
-      out.push(
-        <h4 key={out.length} className="mt-4 mb-1 font-display text-[13px] tracking-wide text-arena-gold">
-          {inline(line.replace(/^###\s/, ""))}
-        </h4>
-      );
-    } else if (/^##\s/.test(line)) {
-      flush();
-      out.push(
-        <h3 key={out.length} className="mt-5 mb-2 font-display text-[15px] font-bold tracking-wide text-arena-gold">
-          {inline(line.replace(/^##\s/, ""))}
-        </h3>
-      );
-    } else if (/^\s*[-*]\s/.test(line)) {
-      bullets.push(line.replace(/^\s*[-*]\s/, ""));
-    } else if (line.trim() === "") {
-      flush();
-    } else {
-      flush();
-      out.push(
-        <p key={out.length} className="my-2 leading-[1.6]">
-          {inline(line)}
-        </p>
-      );
-    }
-  }
-  flush();
-  return <div className="text-[13px] text-arena-dim">{out}</div>;
-}
-
-export default function Coaching({ id }: { id: string }) {
+export default function Coaching({
+  id,
+  friendlyComp,
+  enemyComp,
+}: {
+  id: string;
+  friendlyComp?: string;
+  enemyComp?: string;
+}) {
   const { data, isLoading, error } = useCoaching(id);
   const generate = useGenerateCoaching(id);
   const [showPrompt, setShowPrompt] = useState(false);
 
+  // Coach Chat (right-hand panel) doesn't depend on the report existing —
+  // it reasons from the match's coachingContext directly — so it renders
+  // alongside the report/loading/error states below rather than being
+  // gated by them, matching frontend_mockup/ArenaMind.dc.html's AI
+  // Coaching layout (report ~1.35fr left, a fixed chat panel right).
+  return (
+    <div className="flex min-h-0 flex-1 overflow-hidden">
+      <CoachingReport
+        data={data}
+        isLoading={isLoading}
+        error={error}
+        generate={generate}
+        showPrompt={showPrompt}
+        setShowPrompt={setShowPrompt}
+      />
+      <ChatPanel id={id} friendlyComp={friendlyComp} enemyComp={enemyComp} />
+    </div>
+  );
+}
+
+function CoachingReport({
+  data,
+  isLoading,
+  error,
+  generate,
+  showPrompt,
+  setShowPrompt,
+}: {
+  data: ReturnType<typeof useCoaching>["data"];
+  isLoading: boolean;
+  error: unknown;
+  generate: ReturnType<typeof useGenerateCoaching>;
+  showPrompt: boolean;
+  setShowPrompt: (v: (prev: boolean) => boolean) => void;
+}) {
   if (isLoading) return <Spinner />;
   if (error) return <ErrorNote error={error} />;
   if (!data) return null;

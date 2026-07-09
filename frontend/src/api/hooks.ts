@@ -9,6 +9,8 @@ import { api } from "./client";
 import type {
   ArenaPrinciplesDoc,
   ArfDocument,
+  ChatHistory,
+  ChatReply,
   ClassGuide,
   ClassGuideSummary,
   CoachingPayload,
@@ -97,6 +99,25 @@ export function useGenerateCoaching(id: string | undefined) {
         `/matches/${id}/coaching${force ? "?force=true" : ""}`
       ),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["match", id, "coaching"] }),
+  });
+}
+
+// --- Coach Chat -------------------------------------------------------------
+
+export function useChatHistory(id: string | undefined) {
+  return useQuery({
+    queryKey: ["match", id, "chat"],
+    queryFn: () => api.get<ChatHistory>(`/matches/${id}/chat`),
+    enabled: !!id,
+  });
+}
+
+export function useSendChatMessage(id: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (message: string) =>
+      api.post<ChatReply>(`/matches/${id}/chat`, { message }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["match", id, "chat"] }),
   });
 }
 

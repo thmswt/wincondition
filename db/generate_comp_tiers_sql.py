@@ -12,6 +12,7 @@ Run from the repo root:  python db/generate_comp_tiers_sql.py
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -68,6 +69,18 @@ ALTER TABLE comp_tier_lists ADD COLUMN IF NOT EXISTS tags TEXT[] NOT NULL DEFAUL
 CREATE INDEX IF NOT EXISTS comp_tier_lists_lookup_idx
     ON comp_tier_lists (bracket, scope);
 
+-- Also mirrored into kb_documents (doc_type='comp_archetype') for RAG
+-- retrieval (Phase 2 - see backend/app/rag.py, db/embed_kb.py): one
+-- natural-language paragraph per row so a semantic search for e.g. "best
+-- WLD opener" or "attrition comp" can surface the tier list's own
+-- description/tags, not just the (separately embedded) matchup guide text.
+-- kb_documents has no natural unique key for these rows (comp_code alone
+-- collides across spec variants - see the note above), so this section is
+-- idempotent via DELETE-then-INSERT of the whole doc_type instead of an
+-- upsert: always exactly reflects the current comp_meta.json, no partial
+-- unique index needed.
+DELETE FROM kb_documents WHERE doc_type = 'comp_archetype';
+
 """
 
 
@@ -85,11 +98,20 @@ def _pg_text_or_null(s: str | None) -> str:
     return f"'{_escape(s)}'" if s else "NULL"
 
 
+def _kb_content(bracket: str, e: dict) -> str:
+    name = e.get("nickname") or e["comp"]
+    tags = ", ".join(e.get("tags") or []) or "no archetype tags yet"
+    desc = e.get("description") or ""
+    return (f"{name} ({e['specLabel']}) is a {e['tier']}-tier {bracket} comp. "
+           f"Playstyle: {tags}. {desc}")
+
+
 def build_sql() -> str:
     lines = [_HEADER, "INSERT INTO comp_tier_lists "
              "(bracket, scope, comp_code, spec_label, tier, rank, classes, "
              "specs, nickname, description, tags) VALUES"]
     rows = []
+    kb_rows = []
     for bracket in _BRACKETS:
         scope, entries = comps.list_tiers(bracket)
         for e in entries:
@@ -101,12 +123,26 @@ def build_sql() -> str:
                 f"'{_escape(e.get('description') or '')}', "
                 f"{_pg_array(e.get('tags') or [])})"
             )
+            metadata = json.dumps({
+                "specLabel": e["specLabel"], "tier": e["tier"],
+                "nickname": e.get("nickname"), "tags": e.get("tags") or [],
+            })
+            title = e.get("nickname") or f"{e['comp']} ({e['specLabel']})"
+            kb_rows.append(
+                f"    ('comp_archetype', '{_escape(title)}', "
+                f"'{_escape(_kb_content(bracket, e))}', '{bracket}', "
+                f"'{_escape(e['comp'])}', NULL, '{_escape(metadata)}'::jsonb)"
+            )
     lines.append(
         ",\n".join(rows) + "\n"
         "ON CONFLICT (bracket, scope, comp_code, spec_label) DO UPDATE SET "
         "tier = EXCLUDED.tier, rank = EXCLUDED.rank, classes = EXCLUDED.classes, "
         "specs = EXCLUDED.specs, nickname = EXCLUDED.nickname, "
         "description = EXCLUDED.description, tags = EXCLUDED.tags;\n")
+    lines.append(
+        "INSERT INTO kb_documents (doc_type, title, content, bracket, "
+        "friendly_comp, enemy_comp, metadata) VALUES\n"
+        + ",\n".join(kb_rows) + ";\n")
     return "\n".join(lines)
 
 

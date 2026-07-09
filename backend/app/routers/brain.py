@@ -1,8 +1,10 @@
 """Brain — matchup guides knowledge base (Phase 2).
 
-CRUD over curated TBC matchup guides (`app.brain`). The `/search` route remains a
-stub until vector retrieval (pgvector) is wired; the guides themselves are now
-real, editable documents.
+CRUD over curated TBC matchup guides (`app.brain`). `/search` is real
+semantic retrieval (`app.rag.search`) over every embedded `kb_documents` row
+(matchup guides, principles, class guides, mistakes, comp archetypes) —
+requires `VOYAGE_API_KEY` + `db/embed_kb.py` to have run; returns an empty,
+clearly-flagged result set otherwise rather than erroring.
 """
 
 from __future__ import annotations
@@ -10,7 +12,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel
 
-from .. import brain, classguides, mistake_taxonomy, principles
+from .. import brain, classguides, mistake_taxonomy, principles, rag
 
 router = APIRouter(prefix="/brain", tags=["brain"])
 
@@ -66,10 +68,15 @@ def delete_guide(guide_id: str) -> Response:
 
 
 @router.get("/search")
-def search(q: str = "") -> dict:
-    """Semantic retrieval — still a stub until pgvector embeddings land."""
-    return {"query": q, "results": [],
-            "note": "RAG retrieval lands with pgvector embeddings."}
+def search(q: str = "", doc_type: str | None = None,
+           bracket: str | None = None, k: int = 6) -> dict:
+    """Semantic retrieval over the embedded knowledge base."""
+    if not rag.available():
+        return {"query": q, "results": [], "available": False,
+                "note": "VOYAGE_API_KEY not set — see .env.example."}
+    return {"query": q, "results": rag.search(q, k=k, doc_type=doc_type,
+                                              bracket=bracket),
+            "available": True}
 
 
 # --- Class & Talent Guides -------------------------------------------------

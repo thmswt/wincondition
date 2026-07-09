@@ -238,3 +238,20 @@ CREATE TABLE IF NOT EXISTS match_summaries (
 );
 CREATE INDEX IF NOT EXISTS match_summaries_embedding_idx
     ON match_summaries USING hnsw (embedding vector_cosine_ops);
+
+-- Coach Chat history (Phase 2). Plain relational, no embedding column -
+-- individual chat turns aren't semantically searched; retrieval for a chat
+-- reply comes from kb_documents via backend/app/rag.py, keyed off the
+-- user's message text, not from past chat messages. `sources` records which
+-- kb_documents rows (if any) were retrieved for an assistant reply, so the
+-- UI can show citations without a second query.
+CREATE TABLE IF NOT EXISTS match_chat_messages (
+    id          BIGSERIAL PRIMARY KEY,
+    match_id    TEXT NOT NULL REFERENCES matches (id) ON DELETE CASCADE,
+    role        TEXT NOT NULL,                    -- 'user' | 'assistant'
+    content     TEXT NOT NULL,
+    sources     JSONB,                             -- rag.search() results used (assistant only)
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS match_chat_messages_match_idx
+    ON match_chat_messages (match_id, created_at);

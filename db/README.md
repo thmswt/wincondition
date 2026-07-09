@@ -79,7 +79,18 @@ python db/generate_classguides_sql.py     # db/files/guides -> 07_classguides.sq
 python db/generate_wow_classes_sql.py     # reference/classes.json -> 08_wow_classes.sql
 python db/generate_spells_sql.py          # reference/spells.json -> 09_spells.sql
 python db/generate_mistakes_sql.py        # db/files/mistakes -> 10_mistakes.sql
+python db/embed_kb.py                     # kb_documents -> Voyage embeddings (needs VOYAGE_API_KEY)
 ```
+
+`db/embed_kb.py` is different from the others: it runs live against the DB
+(embeddings come from an API call, not a local file), so it isn't a seed
+script and doesn't need `db/init/*.sql` regeneration first — but it does need
+to run **after** any of the generators above that changed `content`, or the
+embedding goes stale relative to the text it's supposed to represent. Default
+mode only embeds rows with `embedding IS NULL`; pass `--all` to force a full
+re-embed after a content change. See `backend/app/embeddings.py` for the
+provider/cost rationale (Voyage AI voyage-4, effectively free at this
+corpus's size).
 
 `db/files/tier_lists/TBC_PvP_{Class}_{Spec}_Tier_List.md` (the per-guide comp
 tier lists linked from a class guide's "Best Arena Compositions" section)

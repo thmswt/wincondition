@@ -15,7 +15,7 @@ from fastapi import (APIRouter, BackgroundTasks, HTTPException, Query,
                       Response, UploadFile)
 from pydantic import BaseModel
 
-from .. import analysis, brain, coach, config, jobs, store
+from .. import analysis, brain, chat, coach, config, embeddings, jobs, rag, store
 
 router = APIRouter(prefix="/matches", tags=["matches"])
 
@@ -212,3 +212,60 @@ def generate_coaching(match_id: str, force: bool = False) -> dict:
     store.save_report(match_id, report)
     return {"matchId": match_id, "report": report,
             "generated": True, "cached": False}
+
+
+class ChatMessageInput(BaseModel):
+    message: str
+
+
+@router.get("/{match_id}/chat")
+def get_chat(match_id: str) -> dict:
+    """Coach Chat history for this match, plus availability. Chat needs
+    `ARENACOACH_STORAGE=postgres` (RAG requires pgvector - no file-mode
+    fallback, unlike the rest of this API) and `VOYAGE_API_KEY`
+    (`backend/app/chat.py: available()`)."""
+    if not store.valid_id(match_id):
+        raise HTTPException(status_code=400, detail="invalid match id")
+    if not chat.available():
+        return {"available": False, "messages": []}
+    return {"available": True, "messages": chat.history(match_id)}
+
+
+@router.post("/{match_id}/chat")
+def post_chat(match_id: str, body: ChatMessageInput) -> dict:
+    """Ask Coach Chat a question about this match.
+
+    Grounds the answer in the match's own `coachingContext` (the same
+    deterministic data the full report uses — never invented) plus semantic
+    retrieval over the Brain knowledge base (`rag.search`) for
+    general-knowledge questions ("best WLD opener"). Only persists the
+    turn once generation actually succeeds, mirroring
+    `generate_coaching()`'s cache-on-success behavior above — an unanswered
+    question never sits in history as an orphan.
+    """
+    if not chat.available():
+        raise HTTPException(
+            status_code=503,
+            detail="chat unavailable — needs ARENACOACH_STORAGE=postgres "
+                   "and VOYAGE_API_KEY")
+    doc = _require_match(match_id)  # 404 if the match doesn't exist
+    message = (body.message or "").strip()
+    if not message:
+        raise HTTPException(status_code=400, detail="empty message")
+
+    ctx = _ctx_with_matchup_knowledge(doc.get("coachingContext") or {}, doc)
+    prior = chat.history(match_id)
+    try:
+        retrieved = rag.search(message, k=6)
+    except embeddings.EmbeddingError as exc:
+        raise HTTPException(status_code=502, detail=f"retrieval failed: {exc}")
+
+    prompt = chat.render_prompt(ctx, retrieved, prior, message)
+    try:
+        result = coach.generate(prompt)
+    except coach.CoachError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+    chat.append(match_id, "user", message)
+    reply = chat.append(match_id, "assistant", result["text"], sources=retrieved)
+    return {"matchId": match_id, "reply": reply, "sources": retrieved}
