@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import type { ArfDocument, Player } from "../../api/types";
 import { Panel } from "../../components/ui";
-import { classColor, clock, severityColor } from "../../lib/wow";
+import { classColor, clock, ironforgeUrl, severityColor } from "../../lib/wow";
 
 type Tally = Record<string, number>;
 
@@ -18,6 +18,7 @@ function ScoreRow({
   dmgMax: number;
   healMax: number;
 }) {
+  const profileUrl = ironforgeUrl(p.name, p.server);
   return (
     <div className="grid grid-cols-[1.3fr_1fr_1fr] items-center gap-[10px] border-b border-arena-rowline px-[18px] py-[9px]">
       <div className="min-w-0">
@@ -25,7 +26,19 @@ function ScoreRow({
           className="truncate text-[13px] font-bold"
           style={{ color: classColor(p.class) }}
         >
-          {p.name}
+          {profileUrl ? (
+            <a
+              href={profileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+              title={`Open ${p.name} on ironforge.pro`}
+            >
+              {p.name}
+            </a>
+          ) : (
+            p.name
+          )}
           {p.server && (
             <span className="ml-1 text-[11px] font-normal text-arena-faint">
               -{p.server}

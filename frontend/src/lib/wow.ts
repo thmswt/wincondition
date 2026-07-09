@@ -138,3 +138,21 @@ const OUTCOME_STYLE: Record<
 export function outcomeBadge(winner: string) {
   return OUTCOME_STYLE[matchOutcome(winner)];
 }
+
+/**
+ * ironforge.pro profile URL for a player on the Anniversary client, or null
+ * if we don't know their realm. `server` (Player.server) is "Realm[-Region]"
+ * parsed off the combat log's "Name-Realm-Region" suffix — same-realm arenas
+ * carry no suffix at all, so `server` is null there and no link can be built.
+ * Only the realm segment (before any "-Region") is used, matching
+ * ironforge.pro's URL shape (e.g. ".../player/Thunderstrike/Ålfa", not
+ * ".../player/Thunderstrike-EU/Ålfa").
+ */
+export function ironforgeUrl(
+  name: string,
+  server: string | null | undefined
+): string | null {
+  if (!server) return null;
+  const realm = server.split("-")[0];
+  return `https://ironforge.pro/anniversary/player/${realm}/${encodeURIComponent(name)}`;
+}
