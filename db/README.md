@@ -71,7 +71,7 @@ hand-edit them. After changing the hand-curated source, re-run the matching
 generator so a fresh volume stays in sync:
 
 ```bash
-python db/generate_comp_tiers_sql.py      # db/files/tier_lists -> 03_comps.sql
+python db/generate_comp_tiers_sql.py      # db/files/tier_lists (*.md + comp_meta.json) -> 03_comps.sql
 python db/generate_matchup_markdown.py    # addon Lua -> db/files/matchups
 python db/generate_matchups_sql.py        # db/files/matchups -> 04_matchups.sql
 python db/generate_principles_sql.py      # db/files/principles -> 06_principles.sql

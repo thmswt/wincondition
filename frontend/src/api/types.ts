@@ -193,9 +193,17 @@ export type MatchupGuideInput = Omit<MatchupGuide, "id" | "updatedAt">;
 export interface CompTierEntry {
   comp: string;
   classes: string[];
+  specs: string[];
   specLabel: string;
   tier: string;
   rank: number;
+  /** Verified community name (e.g. "Double Rogue", "Shatterplay"); absent for
+   * most rows, which just go by their letter code (e.g. "RMP", "WLD"). */
+  nickname?: string | null;
+  /** One-sentence win condition. */
+  description: string;
+  /** 1-2 short archetype tags, e.g. ["Attrition"]. */
+  tags: string[];
   /** Present only when the request included a `player` who was found in match history. */
   wins?: number;
   losses?: number;

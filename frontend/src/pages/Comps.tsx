@@ -70,7 +70,7 @@ function tierBadgeClass(tier: string): string {
     case "A":
       return "border-arena-good text-arena-good";
     case "B":
-      return "border-arena-warn text-arena-warn";
+      return "border-arena-tierB text-arena-tierB";
     default:
       return "border-arena-muted text-arena-muted";
   }
@@ -90,7 +90,7 @@ function CompCard({ entry }: { entry: CompTierEntry }) {
           ))}
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-[16px] font-extrabold">{entry.comp}</div>
+          <div className="text-[16px] font-extrabold">{entry.nickname || entry.comp}</div>
           <div className="truncate text-[11px] text-arena-muted">
             {entry.specLabel}
           </div>
@@ -101,6 +101,23 @@ function CompCard({ entry }: { entry: CompTierEntry }) {
           {entry.tier}
         </span>
       </div>
+      {entry.tags.length > 0 && (
+        <div className="mb-[11px] flex flex-wrap gap-[7px]">
+          {entry.tags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-[5px] border border-arena-border bg-arena-raised px-2 py-[3px] text-[10px] tracking-[0.5px] text-arena-dim"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+      {entry.description && (
+        <div className="mb-[13px] text-[12.5px] leading-[1.5] text-arena-dim">
+          {entry.description}
+        </div>
+      )}
       {wr !== null ? (
         <div className="flex items-center gap-[10px]">
           <div className="h-[6px] flex-1 overflow-hidden rounded-[3px] bg-arena-black">

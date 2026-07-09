@@ -1,0 +1,274 @@
+[
+  {
+    "bracket": "2v2",
+    "specLabel": "Subtlety Rogue + Subtlety Rogue",
+    "nickname": "Double Rogue",
+    "tags": ["Burst", "Control"],
+    "description": "Two openers, double Kidney/Blind chains — deletes a target through a full stunlock before they can react."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Subtlety Rogue + Discipline Priest",
+    "tags": ["Control", "Sustain"],
+    "description": "Rogue opens and chains CC while Discipline shields/bubbles through the burst; wins by never letting the enemy get a clean kill window."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Subtlety Rogue + Frost Mage",
+    "tags": ["Burst", "Control"],
+    "description": "Sap/Blind sets up a Rogue burst or a Mage Shatter combo; whichever opener lands first usually decides the game."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Affliction Warlock + Discipline Priest",
+    "tags": ["Attrition", "Sustain"],
+    "description": "DoTs and Fear chip away while Discipline out-heals the damage; grinds the enemy into a mana deficit rather than forcing a burst kill."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Frost Mage + Discipline Priest",
+    "tags": ["Control", "Burst"],
+    "description": "Polymorph locks one target down while the other eats a Frost burst combo; Discipline's shields buy time between CC cycles."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Affliction Warlock + Restoration Druid",
+    "tags": ["Attrition"],
+    "description": "DoT pressure and mana drain; wins the mana war by outlasting, not by burst — never overextend for a kill."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Subtlety Rogue + Restoration Druid",
+    "tags": ["Control", "Sustain"],
+    "description": "Rogue chains CC on the enemy healer while Druid HoTs and Cyclones buy time; a patient comp that waits for a real kill window."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Arms Warrior + Restoration Druid",
+    "tags": ["Cleave", "Sustain"],
+    "description": "Mortal Strike's healing debuff paired with Druid HoTs; grinds the enemy's healer down while surviving on Druid sustain."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Hunter + Restoration Druid",
+    "tags": ["Sustain", "Pressure"],
+    "description": "Pet and ranged pressure force cooldowns while the Druid keeps the Hunter topped up; a safe, low-risk poke-and-outlast comp."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Arms Warrior + Discipline Priest",
+    "tags": ["Cleave", "Sustain"],
+    "description": "Mortal Strike reduces incoming healing while Discipline shields the Warrior through CC; wins the war of attrition on cooldown trades."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Subtlety Rogue + Feral Druid",
+    "tags": ["Burst", "Cleave"],
+    "description": "Two mobile melee with strong CC-breaking uptime; hard to peel off a single target once the chase starts."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Hunter + Discipline Priest",
+    "tags": ["Sustain", "Pressure"],
+    "description": "Sustained ranged/pet damage backed by Discipline shields; a low-variance comp that wins on attrition rather than a single burst window."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Retribution Paladin + Restoration Shaman",
+    "tags": ["Sustain", "Cleave"],
+    "description": "Paladin burst and self-sustain paired with Shaman totems and heals; durable against CC-heavy comps."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Subtlety Rogue + Affliction Warlock",
+    "tags": ["Burst", "Control"],
+    "description": "Heavy CC into a Rogue burst window; strong CC uptime but thin on sustain once trinkets are spent."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Subtlety Rogue + Shadow Priest",
+    "tags": ["Burst", "Pressure"],
+    "description": "Shadow damage and Mind Flay silences support a Rogue burst; less peel/sustain than the Discipline-Priest version of this comp."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Arms Warrior + Holy Paladin",
+    "tags": ["Cleave", "Sustain"],
+    "description": "Heavy single-target melee pressure backed by a durable healer; simple gameplan, vulnerable to sustained CC chains."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Arms Warrior + Restoration Shaman",
+    "tags": ["Cleave", "Sustain"],
+    "description": "Melee pressure with Shaman totem utility and off-healing; solid but outpaced by comps with real CC chains."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Affliction Warlock + Holy Paladin",
+    "tags": ["Attrition"],
+    "description": "DoT damage and Fear chains paired with a very hard-to-kill healer; slow-grinding but short on burst to close games out."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Subtlety Rogue + Balance Druid",
+    "tags": ["Burst", "Control"],
+    "description": "Rogue opens into a Starfire/Moonfire burst window; the Druid's low burst output limits how hard the follow-up hits."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Frost Mage + Shadow Priest",
+    "tags": ["Burst", "Pressure"],
+    "description": "Frost burst combined with Shadow DoTs and Mind Flay silences; lacks a dedicated healer so mistakes are costly."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Frost Mage + Holy Paladin",
+    "tags": ["Burst", "Sustain"],
+    "description": "Mage burst backstopped by a resilient Paladin healer; steady but telegraphed, since Polymorph is the only real CC."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Enhancement Shaman + Restoration Druid",
+    "tags": ["Cleave", "Sustain"],
+    "description": "Melee/totem pressure paired with Druid HoTs; durable, but low CC makes it easy for opponents to disengage from."
+  },
+  {
+    "bracket": "2v2",
+    "specLabel": "Subtlety Rogue + Retribution Paladin",
+    "tags": ["Burst", "Cleave"],
+    "description": "Rogue CC opens for a Paladin burst combo; hits hard early but fades once cooldowns are spent."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Subtlety Rogue + Frost Mage + Discipline Priest",
+    "tags": ["Burst", "Control"],
+    "description": "Sap/Blind locks one target while Polymorph handles the other; the freed-up window is a full Rogue+Mage burst on the third — TBC's most iconic 3v3 comp."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Subtlety Rogue + Affliction Warlock + Discipline Priest",
+    "tags": ["Control", "Burst"],
+    "description": "Fear and Rogue stuns chain almost permanent CC on one target while the other two burst down whoever's left."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Frost Mage + Affliction Warlock + Discipline Priest",
+    "tags": ["Control", "Burst"],
+    "description": "Polymorph and Fear trade off crowd control while Frost burst closes the kill; Discipline covers the gaps between CC."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Subtlety Rogue + Affliction Warlock + Restoration Druid",
+    "tags": ["Control", "Attrition"],
+    "description": "Rogue and Warlock CC chain a target down to the Druid's HoTs and Cyclone; wins by out-controlling rather than out-bursting."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Subtlety Rogue + Frost Mage + Restoration Druid",
+    "tags": ["Burst", "Control"],
+    "description": "Sap/Blind and Polymorph set up a Rogue/Mage burst window, with Druid HoTs and Cyclone as the safety net."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Frost Mage + Shadow Priest + Restoration Shaman",
+    "nickname": "Shatterplay",
+    "tags": ["Burst", "Pressure"],
+    "description": "Shadow Priest utility (Mind Flay silence, Psychic Scream, dispels) sets up a Frost Mage burst; the more commonly cited Shatterplay pairing runs a Restoration Druid instead of a Shaman, trading some peel for extra totem utility here."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Hunter + Discipline Priest + Restoration Druid",
+    "tags": ["Sustain", "Pressure"],
+    "description": "Sustained pet/ranged pressure backed by two healers' worth of mitigation; grinds games out rather than forcing quick kills."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Arms Warrior + Discipline Priest + Restoration Druid",
+    "tags": ["Cleave", "Sustain"],
+    "description": "Mortal Strike's healing debuff into two healers' sustain; durable, but light on hard CC to force a kill window."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Arms Warrior + Frost Mage + Discipline Priest",
+    "tags": ["Cleave", "Burst"],
+    "description": "Warrior pressure and Mage burst share a single healer's worth of CC and shields; strong damage, thinner peel than the Restoration Druid version."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Arms Warrior + Frost Mage + Restoration Druid",
+    "tags": ["Cleave", "Burst"],
+    "description": "Melee and Frost damage covered by Cyclone and HoTs; the Druid's kit gives more breathing room than a Priest healer would."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Shadow Priest + Affliction Warlock + Restoration Shaman",
+    "tags": ["Attrition", "Control"],
+    "description": "Two DoT/Fear classes wear the enemy down while Shaman totems and heals keep the team topped up; a slow, CC-heavy grind."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Arms Warrior + Affliction Warlock + Restoration Druid",
+    "tags": ["Attrition", "Control"],
+    "description": "Warlock Fears the healer, Warrior applies Mortal Strike, Druid Cyclones anyone trying to finish the Warlock — one of TBC's most famous 3v3 comps, built to outlast rather than burst."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Arms Warrior + Subtlety Rogue + Discipline Priest",
+    "tags": ["Cleave", "Burst"],
+    "description": "Two melee share a single healer's CC and shields; extremely hard-hitting once both are on the same target, but fragile if either gets peeled."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Hunter + Affliction Warlock + Restoration Druid",
+    "tags": ["Attrition", "Pressure"],
+    "description": "Pet pressure and DoTs wear a team down over time; low burst but very hard to fully disengage from."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Arms Warrior + Retribution Paladin + Restoration Shaman",
+    "tags": ["Cleave", "Burst"],
+    "description": "Two hard-hitting melee/burst classes backed by Shaman utility; wins fast trades but has little in the way of CC to set them up."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Arms Warrior + Enhancement Shaman + Restoration Druid",
+    "tags": ["Cleave", "Sustain"],
+    "description": "Dual-melee cleave pressure with Druid sustain behind it; strong sustained damage but limited hard CC to force cooldowns."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Subtlety Rogue + Feral Druid + Discipline Priest",
+    "tags": ["Burst", "Cleave"],
+    "description": "Two mobile melee with strong uptime and CC-breaking share a single healer; very hard to peel off once the chase starts."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Arms Warrior + Enhancement Shaman + Holy Paladin",
+    "tags": ["Cleave", "Sustain"],
+    "description": "Dual-melee pressure with totem utility, backed by a durable Paladin healer; solid sustained damage, thin on ranged CC."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Arms Warrior + Affliction Warlock + Holy Paladin",
+    "tags": ["Attrition", "Cleave"],
+    "description": "Warrior pressure and Warlock Fear chains backed by a very hard-to-kill healer; slow-grinding, and light on burst to close games."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Shadow Priest + Affliction Warlock + Restoration Druid",
+    "tags": ["Attrition", "Control"],
+    "description": "Two DoT/Fear casters supported by Druid HoTs and Cyclone; wins the mana/attrition game more than any single burst window."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Hunter + Elemental Shaman + Restoration Druid",
+    "tags": ["Sustain", "Pressure"],
+    "description": "Ranged pressure from Hunter and Elemental Shaman with Druid sustain behind it; steady damage but very little hard CC."
+  },
+  {
+    "bracket": "3v3",
+    "specLabel": "Arms Warrior + Holy Paladin + Restoration Shaman",
+    "tags": ["Cleave", "Sustain"],
+    "description": "Warrior melee pressure backed by two healers' worth of mitigation; very durable, but slow to close out a kill without more CC."
+  }
+]
