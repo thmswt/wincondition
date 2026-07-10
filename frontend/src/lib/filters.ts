@@ -13,6 +13,9 @@ export interface MatchFilters {
   season: string;
   map: string;
   review: string;
+  /** Exact comp-letter code (e.g. "LD", "RR"); ALL means unfiltered. */
+  friendlyComp: string;
+  enemyComp: string;
   /** ISO "YYYY-MM-DD", inclusive; "" means unbounded on that side. */
   dateFrom: string;
   dateTo: string;
@@ -24,9 +27,17 @@ export const EMPTY_FILTERS: MatchFilters = {
   season: ALL,
   map: ALL,
   review: ALL,
+  friendlyComp: ALL,
+  enemyComp: ALL,
   dateFrom: "",
   dateTo: "",
 };
+
+/** A comp-code dropdown option, annotated with how many loaded matches have it. */
+export interface CompOption {
+  value: string;
+  count: number;
+}
 
 const FLAGGED = "Flagged";
 
@@ -62,6 +73,20 @@ function distinct(values: (string | undefined)[]): string[] {
   return [...new Set(values.filter((v): v is string => !!v))].sort();
 }
 
+/** Distinct values with how often each appears, most-common first (ties
+ * broken alphabetically) — the comp-code dropdowns are populated from this
+ * so the comps you actually face most often float to the top. */
+function countedOptions(values: (string | undefined)[]): CompOption[] {
+  const counts = new Map<string, number>();
+  for (const v of values) {
+    if (!v) continue;
+    counts.set(v, (counts.get(v) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+}
+
 /** Build the chip options for each filter row from the loaded matches. */
 export function deriveOptions(matches: MatchSummary[]) {
   return {
@@ -70,6 +95,8 @@ export function deriveOptions(matches: MatchSummary[]) {
     season: [ALL, ...distinct(matches.map(seasonOf))],
     map: [ALL, ...distinct(matches.map((m) => mapKey(m.map)))],
     review: [ALL, FLAGGED],
+    friendlyComp: countedOptions(matches.map((m) => m.friendlyComp)),
+    enemyComp: countedOptions(matches.map((m) => m.enemyComp)),
   };
 }
 
@@ -94,6 +121,8 @@ export function applyFilters(
       (f.season === ALL || seasonOf(m) === f.season) &&
       (f.map === ALL || mapKey(m.map) === f.map) &&
       (f.review === ALL || m.flagged) &&
+      (f.friendlyComp === ALL || m.friendlyComp === f.friendlyComp) &&
+      (f.enemyComp === ALL || m.enemyComp === f.enemyComp) &&
       inDateRange(m, f)
   );
 }

@@ -14,11 +14,13 @@ import {
 import type { MatchSummary, Player, WatcherStatus } from "../api/types";
 import { ClassGlyph, ErrorNote, PageHeader, Spinner } from "../components/ui";
 import { findMatchGuide } from "../lib/guides";
-import { clock, matchDate, outcomeBadge } from "../lib/wow";
+import { classesFromComp, clock, matchDate, outcomeBadge } from "../lib/wow";
 import {
+  ALL,
   applyFilters,
   defaultMatchFilters,
   deriveOptions,
+  type CompOption,
   type MatchFilters,
 } from "../lib/filters";
 
@@ -61,6 +63,90 @@ function FilterRow({
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/** Comp-code dropdown that renders each option as its class glyphs (not the
+ * bare letter code) — a popover built from scratch (same open/close +
+ * click-outside pattern as DateRangePicker below) since a native <select>
+ * can't render icons inside its options. */
+function CompFilterDropdown({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: CompOption[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const active = value !== ALL;
+  const pick = (v: string) => {
+    onChange(v);
+    setOpen(false);
+  };
+
+  return (
+    <div className="relative flex items-center gap-2">
+      <span className="font-display text-[10px] tracking-[1px] text-arena-faint">
+        {label}
+      </span>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-[6px] rounded-[7px] border px-[9px] py-[5px] text-[12px] font-semibold"
+        style={{
+          background: active ? "rgba(217,177,90,0.12)" : "#241c14",
+          borderColor: active ? "rgba(217,177,90,0.35)" : "#3a2e1c",
+          color: active ? "#d9b15a" : "#ad9670",
+        }}
+      >
+        {active ? (
+          <span className="flex gap-[2px]">
+            {classesFromComp(value).map((cls, i) => (
+              <ClassGlyph key={i} cls={cls} size={14} />
+            ))}
+          </span>
+        ) : (
+          "All"
+        )}
+      </button>
+
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <div
+            className="absolute left-0 top-[calc(100%+6px)] z-20 max-h-[300px] w-[170px] overflow-y-auto rounded-xl border p-1 shadow-xl"
+            style={{ background: "#1c1712", borderColor: "rgba(201,168,106,.2)" }}
+          >
+            <button
+              onClick={() => pick(ALL)}
+              className="flex w-full items-center rounded-lg px-2 py-[6px] text-left text-[12px] hover:bg-arena-raised"
+              style={{ color: value === ALL ? "#d9b15a" : "#c8bfa9" }}
+            >
+              All
+            </button>
+            {options.map((o) => (
+              <button
+                key={o.value}
+                onClick={() => pick(o.value)}
+                className="flex w-full items-center gap-[6px] rounded-lg px-2 py-[6px] text-left text-[12px] hover:bg-arena-raised"
+                style={{ color: value === o.value ? "#d9b15a" : "#c8bfa9" }}
+              >
+                <span className="flex flex-shrink-0 gap-[2px]">
+                  {classesFromComp(o.value).map((cls, i) => (
+                    <ClassGlyph key={i} cls={cls} size={14} />
+                  ))}
+                </span>
+                <span className="flex-1 truncate">{o.value}</span>
+                <span className="text-arena-faint">{o.count}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -600,6 +686,18 @@ export default function Matches() {
             options={options.bracket}
             value={filters.bracket}
             onChange={set("bracket")}
+          />
+          <CompFilterDropdown
+            label="FRIENDLY COMP"
+            options={options.friendlyComp}
+            value={filters.friendlyComp}
+            onChange={set("friendlyComp")}
+          />
+          <CompFilterDropdown
+            label="ENEMY COMP"
+            options={options.enemyComp}
+            value={filters.enemyComp}
+            onChange={set("enemyComp")}
           />
           <FilterRow
             label="OUTCOME"
