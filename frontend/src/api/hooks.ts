@@ -16,6 +16,7 @@ import type {
   CoachingPayload,
   CoachingReport,
   CompTierList,
+  DashboardStats,
   MatchAnnotation,
   MatchSummary,
   MatchupGuide,
@@ -32,6 +33,24 @@ export function useMatches() {
   return useQuery({
     queryKey: ["matches"],
     queryFn: () => api.get<MatchSummary[]>("/matches"),
+  });
+}
+
+/** Newest `limit` matches only — for the Dashboard's "recent matches" list,
+ * which doesn't need (and shouldn't pay for) the full history. */
+export function useRecentMatches(limit: number) {
+  return useQuery({
+    queryKey: ["matches", "recent", limit],
+    queryFn: () => api.get<MatchSummary[]>(`/matches?limit=${limit}`),
+  });
+}
+
+/** Dashboard aggregate stats (match count, win rate, avg mistakes/game) —
+ * computed server-side, not derived from useMatches()'s full list. */
+export function useDashboardStats() {
+  return useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api.get<DashboardStats>("/dashboard"),
   });
 }
 
@@ -265,6 +284,7 @@ export function useJob(jobId: string | null) {
       const s = q.state.data?.status;
       if (s === "done") {
         qc.invalidateQueries({ queryKey: ["matches"] });
+        qc.invalidateQueries({ queryKey: ["dashboard"] });
         return false;
       }
       return s === "failed" ? false : 1500;
@@ -276,7 +296,10 @@ export function useDeleteMatch() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.del(`/matches/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["matches"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["matches"] });
+      qc.invalidateQueries({ queryKey: ["dashboard"] });
+    },
   });
 }
 
@@ -307,6 +330,7 @@ export function useWatcherStatus() {
       qc.setQueryData(["watcher", "ingested"], (prev?: number) => {
         if (prev !== undefined && s.matchesIngested > prev) {
           qc.invalidateQueries({ queryKey: ["matches"] });
+          qc.invalidateQueries({ queryKey: ["dashboard"] });
         }
         return s.matchesIngested;
       });

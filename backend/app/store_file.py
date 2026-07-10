@@ -204,3 +204,45 @@ def summary(match_id: str) -> dict:
         "flagged": ann["flagged"],
         "notes": ann["notes"],
     }
+
+
+def list_summaries(limit: int | None = None) -> list[dict]:
+    """Every (or the newest `limit`) match summaries. No SQL engine to batch
+    this into one query on the file backend (each match is its own JSON
+    file) — this just slices list_ids() (already newest-first) before doing
+    the per-file work, so a limited call only reads the files it needs."""
+    ids = list_ids()
+    if limit is not None:
+        ids = ids[:limit]
+    return [summary(mid) for mid in ids]
+
+
+def stats() -> dict:
+    """Dashboard aggregate: match count, win/loss/unknown, avg mistakes/game.
+
+    No index to push this down to on the file backend (each match is its own
+    JSON file), so this is a full scan — same cost `summary()` already pays
+    per match today, just without shipping every match to the client to
+    reduce there. See store_pg.stats() for the Postgres fast path.
+    """
+    total = wins = losses = unknown = 0
+    mistake_sum = 0
+    for match_id in list_ids():
+        s = summary(match_id)
+        total += 1
+        mistake_sum += s.get("mistakeCount") or 0
+        winner = str(s.get("winner") or "").lower()
+        if winner == "friendly":
+            wins += 1
+        elif winner == "enemy":
+            losses += 1
+        else:
+            unknown += 1
+    return {
+        "total": total,
+        "wins": wins,
+        "losses": losses,
+        "unknown": unknown,
+        "winRate": wins / total if total else 0.0,
+        "avgMistakes": mistake_sum / total if total else 0.0,
+    }

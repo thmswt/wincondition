@@ -56,6 +56,19 @@ export interface MatchSummary {
   notes: string;
 }
 
+/** Aggregate stats from GET /dashboard — computed server-side (a live SQL
+ * aggregate on Postgres, a full scan on the file backend), not derived from
+ * a full match list on the client. */
+export interface DashboardStats {
+  total: number;
+  wins: number;
+  losses: number;
+  unknown: number;
+  /** 0..1 (friendly wins / total); 0 when there are no matches. */
+  winRate: number;
+  avgMistakes: number;
+}
+
 /** A match's user annotation — mark-for-review flag + free-text notes.
  * Not part of the ARF document; edited via PATCH /matches/{id}. */
 export interface MatchAnnotation {

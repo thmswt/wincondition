@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
-import { useMatches } from "../api/hooks";
+import { useDashboardStats, useRecentMatches } from "../api/hooks";
 import { ErrorNote, Panel, Spinner } from "../components/ui";
-import { clock, matchOutcome, outcomeBadge } from "../lib/wow";
+import { clock, outcomeBadge } from "../lib/wow";
+
+const RECENT_COUNT = 6;
 
 function Stat({
   label,
@@ -31,17 +33,17 @@ function Stat({
 }
 
 export default function Dashboard() {
-  const { data, isLoading, error } = useMatches();
+  const stats = useDashboardStats();
+  const recent = useRecentMatches(RECENT_COUNT);
 
-  const total = data?.length ?? 0;
-  const outcomes = data?.map((m) => matchOutcome(m.winner)) ?? [];
-  const wins = outcomes.filter((o) => o === "win").length;
-  const losses = outcomes.filter((o) => o === "loss").length;
-  const unknown = outcomes.filter((o) => o === "unknown").length;
-  const winRate = total ? Math.round((wins / total) * 100) : 0;
-  const avgMistakes = total
-    ? (data!.reduce((a, m) => a + m.mistakeCount, 0) / total).toFixed(1)
-    : "0";
+  const isLoading = stats.isLoading || recent.isLoading;
+  const error = stats.error ?? recent.error;
+  const data = stats.data;
+
+  const total = data?.total ?? 0;
+  const winRate = data ? Math.round(data.winRate * 100) : 0;
+  const avgMistakes = data ? data.avgMistakes.toFixed(1) : "0";
+  const last = recent.data?.[0];
 
   return (
     <div className="h-screen overflow-auto px-8 py-6">
@@ -60,7 +62,11 @@ export default function Dashboard() {
             <Stat
               label="WIN RATE"
               value={`${winRate}%`}
-              sub={unknown ? `${wins}W · ${losses}L · ${unknown}?` : `${wins}W · ${losses}L`}
+              sub={
+                data.unknown
+                  ? `${data.wins}W · ${data.losses}L · ${data.unknown}?`
+                  : `${data.wins}W · ${data.losses}L`
+              }
             />
             <Stat
               label="MISTAKES / GAME"
@@ -68,18 +74,14 @@ export default function Dashboard() {
               accent="#d8b24a"
               sub="rule-based"
             />
-            <Stat
-              label="LAST MAP"
-              value={data[0]?.bracket ?? "—"}
-              sub={data[0]?.map}
-            />
+            <Stat label="LAST MAP" value={last?.bracket ?? "—"} sub={last?.map} />
           </div>
 
           <Panel className="overflow-hidden">
             <div className="border-b border-arena-border px-[18px] py-[13px] text-[14px] font-semibold">
               Recent matches
             </div>
-            {data.slice(0, 6).map((m) => {
+            {(recent.data ?? []).map((m) => {
               const badge = outcomeBadge(m.winner);
               return (
                 <Link
@@ -110,7 +112,7 @@ export default function Dashboard() {
                 </Link>
               );
             })}
-            {data.length === 0 && (
+            {total === 0 && (
               <div className="px-[18px] py-8 text-[13px] text-arena-muted">
                 No matches yet — analyze a combat log to get started.
               </div>

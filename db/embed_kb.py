@@ -55,7 +55,7 @@ def main() -> int:
         print("VOYAGE_API_KEY not set - see .env.example", file=sys.stderr)
         return 1
 
-    conn = connection.connect()
+    conn = connection.raw_connect()
     register_vector(conn)
     try:
         with conn.cursor() as cur:

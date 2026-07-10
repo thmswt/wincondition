@@ -15,7 +15,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__, config, spell_import, spells_repo
-from .routers import brain, classes, comps, matches, spells, watcher
+from .routers import brain, classes, comps, dashboard, matches, spells, watcher
 
 log = logging.getLogger(__name__)
 
@@ -44,6 +44,7 @@ app.add_middleware(
 )
 
 app.include_router(matches.router)
+app.include_router(dashboard.router)
 app.include_router(spells.router)
 app.include_router(classes.router)
 app.include_router(brain.router)

@@ -7,6 +7,7 @@ python-multipart==0.0.20   # required by FastAPI for file uploads (UploadFile)
 # Phase 2 storage (Postgres + TimescaleDB + pgvector). Used by the ARF loader
 # (backend/app/db/); the API repository layer stays file-backed until the swap.
 psycopg[binary]==3.3.4
+psycopg_pool==3.2.4   # connection.py pools connections instead of opening one per call
 
 # Phase 2 RAG (backend/app/rag.py, db/embed_kb.py): registers the psycopg
 # adapter for the `vector` column type so embeddings can be bound/read as

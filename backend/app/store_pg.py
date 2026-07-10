@@ -353,21 +353,7 @@ def save_annotation(
     return current
 
 
-def summary(match_id: str) -> dict:
-    """Lightweight match summary for list views — from metadata, no snapshots."""
-    with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
-        cur.execute(
-            """
-            SELECT m.arf_version, m.metadata, m.flagged, m.notes,
-                   (SELECT count(*) FROM match_mistakes mm WHERE mm.match_id = m.id)
-                       AS mistake_count
-            FROM matches m WHERE m.id = %s
-            """,
-            (match_id,),
-        )
-        row = cur.fetchone()
-        if row is None:
-            raise MatchNotFound(match_id)
+def _row_to_summary(match_id: str, row: dict) -> dict:
     meta = row["metadata"] or {}
     return {
         "id": match_id,
@@ -384,4 +370,88 @@ def summary(match_id: str) -> dict:
         "mistakeCount": row["mistake_count"],
         "flagged": row["flagged"],
         "notes": row["notes"],
+    }
+
+
+def summary(match_id: str) -> dict:
+    """Lightweight match summary for list views — from metadata, no snapshots."""
+    with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            """
+            SELECT m.arf_version, m.metadata, m.flagged, m.notes,
+                   (SELECT count(*) FROM match_mistakes mm WHERE mm.match_id = m.id)
+                       AS mistake_count
+            FROM matches m WHERE m.id = %s
+            """,
+            (match_id,),
+        )
+        row = cur.fetchone()
+        if row is None:
+            raise MatchNotFound(match_id)
+    return _row_to_summary(match_id, row)
+
+
+def list_summaries(limit: int | None = None) -> list[dict]:
+    """Every (or the newest `limit`) match summaries in one query, instead of
+    one round trip per match — the history/dashboard list endpoints used to
+    call `summary()` per id, which made connection-open overhead (see
+    connection.py's docstring) the dominant cost of a history-page load.
+    """
+    query = """
+        SELECT m.id, m.arf_version, m.metadata, m.flagged, m.notes,
+               COALESCE(mc.mistake_count, 0) AS mistake_count
+        FROM matches m
+        LEFT JOIN (
+            SELECT match_id, count(*) AS mistake_count
+            FROM match_mistakes GROUP BY match_id
+        ) mc ON mc.match_id = m.id
+        ORDER BY m.ingested_at DESC, m.id
+    """
+    params: tuple = ()
+    if limit is not None:
+        query += " LIMIT %s"
+        params = (limit,)
+    with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(query, params)
+        rows = cur.fetchall()
+    return [_row_to_summary(row["id"], row) for row in rows]
+
+
+def stats() -> dict:
+    """Dashboard aggregate: match count, win/loss/unknown, avg mistakes/game.
+
+    A single live aggregate query, not a materialized/rollup table — this
+    repo's match volume runs it in low-single-digit ms (matches/winner are
+    plain indexed columns), so there's no staleness window to manage and
+    nothing to keep in sync on ingest/delete. Revisit with a materialized
+    view (REFRESH'd after ingest/delete in db/load_arf.py + store_pg.delete)
+    only if this ever stops being cheap at this table's actual size.
+    """
+    with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            """
+            SELECT
+                count(*) AS total,
+                count(*) FILTER (WHERE m.winner = 'Friendly') AS wins,
+                count(*) FILTER (WHERE m.winner = 'Enemy') AS losses,
+                count(*) FILTER (WHERE m.winner IS NULL
+                                 OR m.winner NOT IN ('Friendly', 'Enemy')) AS unknown,
+                COALESCE(avg(COALESCE(mc.mistake_count, 0)), 0) AS avg_mistakes
+            FROM matches m
+            LEFT JOIN (
+                SELECT match_id, count(*) AS mistake_count
+                FROM match_mistakes GROUP BY match_id
+            ) mc ON mc.match_id = m.id
+            """
+        )
+        row = cur.fetchone()
+    total = row["total"] or 0
+    wins = row["wins"] or 0
+    return {
+        "total": total,
+        "wins": wins,
+        "losses": row["losses"] or 0,
+        "unknown": row["unknown"] or 0,
+        "winRate": wins / total if total else 0.0,
+        "avgMistakes": float(row["avg_mistakes"] or 0),
     }

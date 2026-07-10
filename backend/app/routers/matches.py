@@ -30,9 +30,16 @@ def _require_match(match_id: str) -> dict:
 
 
 @router.get("")
-def list_matches() -> list[dict]:
-    """Match summaries (metadata only) for Dashboard / History views."""
-    return [store.summary(mid) for mid in store.list_ids()]
+def list_matches(limit: int | None = Query(None, ge=1)) -> list[dict]:
+    """Match summaries (metadata only) for Dashboard / History views.
+
+    One batched query (Postgres) / one file-list pass, not one summary()
+    round trip per match — see store_pg.list_summaries()'s docstring.
+    `limit` caps how many summaries come back at all (e.g. `?limit=6` for
+    "recent matches"); omit it for the full list (Matches.tsx's history
+    page, which paginates/filters client-side over everything).
+    """
+    return store.list_summaries(limit=limit)
 
 
 @router.post("", status_code=202)

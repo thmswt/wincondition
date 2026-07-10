@@ -7,9 +7,9 @@ caring where the data lives. This module picks the concrete backend once, by env
                        = postgres   -> store_pg   (Postgres + Timescale)
 
 Both backends expose the identical surface — valid_id, list_ids, load_arf,
-load_prompt, save, summary, MatchNotFound — and serve the same ARF payload, so
-swapping is a single env var with no route/handler changes (ARCHITECTURE.md:
-"only the repository layer behind it swaps").
+load_prompt, save, summary, stats, MatchNotFound — and serve the same ARF
+payload, so swapping is a single env var with no route/handler changes
+(ARCHITECTURE.md: "only the repository layer behind it swaps").
 """
 
 from __future__ import annotations
@@ -43,3 +43,5 @@ load_report = _impl.load_report
 load_annotation = _impl.load_annotation
 save_annotation = _impl.save_annotation
 summary = _impl.summary
+list_summaries = _impl.list_summaries
+stats = _impl.stats
