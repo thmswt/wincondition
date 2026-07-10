@@ -158,12 +158,12 @@ def load(conn: psycopg.Connection, match_id: str, doc: dict,
                 """
                 INSERT INTO match_players
                     (match_id, player_guid, name, class, team, died_at, left_at,
-                     server, faction)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                     server, spec, faction)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (match_id, guid, p.get("name"), p.get("class"),
                  p.get("team"), p.get("diedAt"), p.get("leftAt"),
-                 p.get("server"),
+                 p.get("server"), p.get("spec"),
                  None),  # faction isn't derivable from the log yet; reserved column
             )
         counts["match_players"] = len(players)

@@ -10,6 +10,9 @@ export interface Player {
   guid: string;
   name: string;
   class: string | null;
+  /** Spec id (e.g. "restoration"), best-effort inferred from spec-signature
+   * casts/auras (ARF >= 1.8). Null if no signal fired or the class is unknown. */
+  spec: string | null;
   team: Team;
   diedAt: number | null;
   /** Voluntary arena departure - /afk or the minimap leave button (ARF >= 1.5). */

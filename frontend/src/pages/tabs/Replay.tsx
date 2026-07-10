@@ -13,7 +13,7 @@ import type {
 import { ErrorNote, Spinner } from "../../components/ui";
 import { SpellIcon, TooltipProvider } from "../../components/SpellTooltip";
 import { classColor, clock, powerColor } from "../../lib/wow";
-import { classCooldownKit, inferSpec, COOLDOWN_CATEGORY_ORDER } from "../../lib/specs";
+import { classCooldownKit, specDisplayName, COOLDOWN_CATEGORY_ORDER } from "../../lib/specs";
 
 const SPEEDS = [1, 2, 4, 8];
 const ROW_H = 28; // px; the highlight band + auto-scroll assume a fixed row height
@@ -85,25 +85,16 @@ function ReplayInner({
     [data.arenaEvents, data.castTimeline, spells]
   );
 
-  // Best-effort spec label per player, from their cast list.
-  const specByPlayer = useMemo(() => {
-    const castsByPlayer: Record<string, CastEvent[]> = {};
-    for (const c of data.castTimeline) (castsByPlayer[c.player] ??= []).push(c);
-    const out: Record<string, string | null> = {};
-    for (const p of players) out[p.name] = inferSpec(p.class, castsByPlayer[p.name] ?? []);
-    return out;
-  }, [data.castTimeline, players]);
-
-  // The header shows a player's full class cooldown kit, not just what fired
-  // this match — real usage (from `cooldowns`) supplies on-cooldown timing;
-  // kit entries never cast this match just show as always-ready.
+  // The header shows a player's full class(+spec) cooldown kit, not just what
+  // fired this match — real usage (from `cooldowns`) supplies on-cooldown
+  // timing; kit entries never cast this match just show as always-ready.
   const cooldownDisplay = useMemo(() => {
     const out: Record<string, CooldownUse[]> = {};
     for (const p of players) {
       const real = cooldowns[p.name] ?? [];
       const seen = new Set(real.map((cu) => cu.spell));
       const merged = [...real];
-      for (const spell of classCooldownKit(p.class)) {
+      for (const spell of classCooldownKit(p.class, p.spec)) {
         if (!seen.has(spell)) merged.push({ spell, spellId: null, uses: [] });
       }
       merged.sort((a, b) => {
@@ -241,7 +232,7 @@ function ReplayInner({
               <PlayerHeader
                 key={p.guid}
                 p={p}
-                spec={specByPlayer[p.name] ?? null}
+                spec={specDisplayName(p.class, p.spec)}
                 state={snap?.players[p.name]}
                 spells={spells}
                 cooldowns={cooldownDisplay[p.name] ?? []}

@@ -48,30 +48,22 @@ export const CLASS_ICONS: Record<string, string | null> = {
 export const CLASS_COOLDOWN_KIT: Record<string, string[]> = {
   "WARRIOR": [
     "Berserker Rage",
-    "Death Wish",
-    "Intercept",
     "Intimidating Shout",
-    "Shield Wall",
-    "Spell Reflection"
+    "Shield Wall"
   ],
   "WARLOCK": [
     "Death Coil",
     "Fear",
     "Howl of Terror",
     "Shadow Ward",
-    "Shadowfury",
     "Soulshatter",
     "Spell Lock"
   ],
   "DRUID": [
     "Barkskin",
     "Bash",
-    "Cyclone",
-    "Feral Charge",
     "Innervate",
     "Nature's Grasp",
-    "Nature's Swiftness",
-    "Swiftmend",
     "Tranquility"
   ],
   "ROGUE": [
@@ -81,41 +73,29 @@ export const CLASS_COOLDOWN_KIT: Record<string, string[]> = {
     "Evasion",
     "Gouge",
     "Kidney Shot",
-    "Preparation",
     "Vanish"
   ],
   "MAGE": [
-    "Arcane Power",
     "Blink",
-    "Combustion",
     "Counterspell",
     "Evocation",
-    "Ice Barrier",
-    "Ice Block",
-    "Icy Veins"
+    "Ice Block"
   ],
   "PRIEST": [
     "Desperate Prayer",
     "Fear Ward",
     "Mass Dispel",
-    "Pain Suppression",
-    "Power Infusion",
     "Psychic Scream",
     "Shadowfiend"
   ],
   "HUNTER": [
     "Freezing Trap",
-    "Rapid Fire",
-    "Scatter Shot",
-    "Silencing Shot",
-    "Wyvern Sting"
+    "Rapid Fire"
   ],
   "SHAMAN": [
     "Bloodlust",
     "Grounding Totem",
     "Heroism",
-    "Mana Tide Totem",
-    "Shamanistic Rage",
     "Tremor Totem"
   ],
   "PALADIN": [
@@ -125,10 +105,99 @@ export const CLASS_COOLDOWN_KIT: Record<string, string[]> = {
     "Cleanse",
     "Divine Protection",
     "Divine Shield",
-    "Hammer of Justice",
-    "Repentance"
+    "Hammer of Justice"
   ],
   "DEATHKNIGHT": []
+};
+
+export const SPEC_COOLDOWN_KIT: Record<string, Record<string, string[]>> = {
+  "WARRIOR": {
+    "fury": [
+      "Death Wish",
+      "Intercept"
+    ],
+    "protection": [
+      "Spell Reflection"
+    ]
+  },
+  "WARLOCK": {
+    "destruction": [
+      "Shadowfury"
+    ],
+    "demonology": [
+      "Fel Domination"
+    ]
+  },
+  "DRUID": {
+    "balance": [
+      "Cyclone",
+      "Force of Nature"
+    ],
+    "feral": [
+      "Feral Charge"
+    ],
+    "restoration": [
+      "Nature's Swiftness",
+      "Swiftmend"
+    ]
+  },
+  "ROGUE": {
+    "combat": [
+      "Adrenaline Rush",
+      "Blade Flurry"
+    ],
+    "subtlety": [
+      "Preparation",
+      "Premeditation"
+    ]
+  },
+  "MAGE": {
+    "arcane": [
+      "Arcane Power"
+    ],
+    "fire": [
+      "Combustion"
+    ],
+    "frost": [
+      "Ice Barrier",
+      "Icy Veins",
+      "Cold Snap"
+    ]
+  },
+  "PRIEST": {
+    "discipline": [
+      "Pain Suppression",
+      "Power Infusion"
+    ]
+  },
+  "HUNTER": {
+    "marksmanship": [
+      "Scatter Shot",
+      "Silencing Shot"
+    ],
+    "survival": [
+      "Wyvern Sting"
+    ]
+  },
+  "SHAMAN": {
+    "restoration": [
+      "Mana Tide Totem"
+    ],
+    "enhancement": [
+      "Shamanistic Rage"
+    ]
+  },
+  "PALADIN": {
+    "retribution": [
+      "Repentance",
+      "Crusader Strike"
+    ],
+    "holy": [
+      "Holy Shock",
+      "Divine Favor"
+    ]
+  },
+  "DEATHKNIGHT": {}
 };
 
 export const SPEC_SIGNATURES: Record<string, { class: string; spec: string }> = {
@@ -140,9 +209,45 @@ export const SPEC_SIGNATURES: Record<string, { class: string; spec: string }> = 
     "class": "WARRIOR",
     "spec": "Fury"
   },
+  "death wish": {
+    "class": "WARRIOR",
+    "spec": "Fury"
+  },
+  "intercept": {
+    "class": "WARRIOR",
+    "spec": "Fury"
+  },
+  "spell reflection": {
+    "class": "WARRIOR",
+    "spec": "Protection"
+  },
+  "second wind": {
+    "class": "WARRIOR",
+    "spec": "Arms"
+  },
   "soul link": {
     "class": "WARLOCK",
     "spec": "Demonology"
+  },
+  "fel domination": {
+    "class": "WARLOCK",
+    "spec": "Demonology"
+  },
+  "shadowfury": {
+    "class": "WARLOCK",
+    "spec": "Destruction"
+  },
+  "master demonologist": {
+    "class": "WARLOCK",
+    "spec": "Demonology"
+  },
+  "demonic knowledge": {
+    "class": "WARLOCK",
+    "spec": "Demonology"
+  },
+  "unstable affliction": {
+    "class": "WARLOCK",
+    "spec": "Affliction"
   },
   "tree of life": {
     "class": "DRUID",
@@ -156,6 +261,58 @@ export const SPEC_SIGNATURES: Record<string, { class: string; spec: string }> = 
     "class": "DRUID",
     "spec": "Feral"
   },
+  "mangle (bear)": {
+    "class": "DRUID",
+    "spec": "Feral"
+  },
+  "force of nature": {
+    "class": "DRUID",
+    "spec": "Balance"
+  },
+  "swiftmend": {
+    "class": "DRUID",
+    "spec": "Restoration"
+  },
+  "nature's swiftness": {
+    "class": "DRUID",
+    "spec": "Restoration"
+  },
+  "natural perfection": {
+    "class": "DRUID",
+    "spec": "Restoration"
+  },
+  "leader of the pack": {
+    "class": "DRUID",
+    "spec": "Feral"
+  },
+  "adrenaline rush": {
+    "class": "ROGUE",
+    "spec": "Combat"
+  },
+  "blade flurry": {
+    "class": "ROGUE",
+    "spec": "Combat"
+  },
+  "preparation": {
+    "class": "ROGUE",
+    "spec": "Subtlety"
+  },
+  "hemorrhage": {
+    "class": "ROGUE",
+    "spec": "Subtlety"
+  },
+  "shadowstep": {
+    "class": "ROGUE",
+    "spec": "Subtlety"
+  },
+  "ghostly strike": {
+    "class": "ROGUE",
+    "spec": "Subtlety"
+  },
+  "premeditation": {
+    "class": "ROGUE",
+    "spec": "Subtlety"
+  },
   "ice barrier": {
     "class": "MAGE",
     "spec": "Frost"
@@ -168,6 +325,18 @@ export const SPEC_SIGNATURES: Record<string, { class: string; spec: string }> = 
     "class": "MAGE",
     "spec": "Arcane"
   },
+  "slow": {
+    "class": "MAGE",
+    "spec": "Arcane"
+  },
+  "summon water elemental": {
+    "class": "MAGE",
+    "spec": "Frost"
+  },
+  "cold snap": {
+    "class": "MAGE",
+    "spec": "Frost"
+  },
   "shadowform": {
     "class": "PRIEST",
     "spec": "Shadow"
@@ -176,11 +345,59 @@ export const SPEC_SIGNATURES: Record<string, { class: string; spec: string }> = 
     "class": "PRIEST",
     "spec": "Discipline"
   },
+  "power infusion": {
+    "class": "PRIEST",
+    "spec": "Discipline"
+  },
+  "blessed recovery": {
+    "class": "PRIEST",
+    "spec": "Discipline"
+  },
+  "scatter shot": {
+    "class": "HUNTER",
+    "spec": "Marksmanship"
+  },
+  "silencing shot": {
+    "class": "HUNTER",
+    "spec": "Marksmanship"
+  },
+  "wyvern sting": {
+    "class": "HUNTER",
+    "spec": "Survival"
+  },
+  "the beast within": {
+    "class": "HUNTER",
+    "spec": "Beast Mastery"
+  },
+  "spirit bond": {
+    "class": "HUNTER",
+    "spec": "Beast Mastery"
+  },
+  "ferocious inspiration": {
+    "class": "HUNTER",
+    "spec": "Beast Mastery"
+  },
   "stormstrike": {
     "class": "SHAMAN",
     "spec": "Enhancement"
   },
   "mana tide totem": {
+    "class": "SHAMAN",
+    "spec": "Restoration"
+  },
+  "shamanistic rage": {
+    "class": "SHAMAN",
+    "spec": "Enhancement"
+  },
+  "unleashed rage": {
+    "class": "SHAMAN",
+    "spec": "Enhancement"
+  },
+  "flurry": {
+    "class": "SHAMAN",
+    "spec": "Enhancement"
+  },
+  "earth shield": {
     "class": "SHAMAN",
     "spec": "Restoration"
   },
@@ -191,6 +408,14 @@ export const SPEC_SIGNATURES: Record<string, { class: string; spec: string }> = 
   "seal of command": {
     "class": "PALADIN",
     "spec": "Retribution"
+  },
+  "crusader strike": {
+    "class": "PALADIN",
+    "spec": "Retribution"
+  },
+  "divine favor": {
+    "class": "PALADIN",
+    "spec": "Holy"
   }
 };
 

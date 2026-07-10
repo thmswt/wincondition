@@ -51,6 +51,7 @@ def build_ts() -> str:
     class_letter = {r["id"]: r["compLetter"] for r in records}
     class_icons = {r["id"]: r.get("icon") for r in records}
     cooldown_kit = {r["id"]: r.get("cooldownKit") or [] for r in records}
+    spec_cooldown_kit = {r["id"]: r.get("specCooldownKit") or {} for r in records}
 
     spec_signatures: dict[str, dict[str, str]] = {}
     class_specs: dict[str, list[dict[str, str]]] = {}
@@ -78,6 +79,8 @@ def build_ts() -> str:
         f"{_ts(class_icons)};",
         "export const CLASS_COOLDOWN_KIT: Record<string, string[]> = "
         f"{_ts(cooldown_kit)};",
+        "export const SPEC_COOLDOWN_KIT: Record<string, Record<string, string[]>> = "
+        f"{_ts(spec_cooldown_kit)};",
         "export const SPEC_SIGNATURES: Record<string, { class: string; spec: string }> = "
         f"{_ts(spec_signatures)};",
         "export const CLASS_SPECS: Record<string, "

@@ -31,6 +31,7 @@ class Player:
     full_name: str
     team: str = "?"           # "friendly" | "enemy"
     cls: Optional[str] = None
+    spec: Optional[str] = None  # spec id (e.g. "restoration"); best-effort (ARF >= 1.8)
     pets: set = field(default_factory=set)
     died_at: Optional[float] = None
     left_at: Optional[float] = None   # voluntarily left (ARF >= 1.5); see _detect_departures
@@ -44,8 +45,8 @@ class Player:
 
     def to_dict(self) -> dict:
         return {"guid": self.guid, "name": self.name, "class": self.cls,
-                "team": self.team, "diedAt": self.died_at, "leftAt": self.left_at,
-                "server": self.server}
+                "spec": self.spec, "team": self.team, "diedAt": self.died_at,
+                "leftAt": self.left_at, "server": self.server}
 
 
 @dataclass
@@ -177,6 +178,12 @@ def _find_gate_open(events: list[Event]):
 # real departure (~3.9s of total silence before the match's last event).
 DEPARTURE_SILENCE_SECONDS = 3.0
 
+# Spec-signature detection considers both casts and aura applications, since
+# some spec-defining talents are passive procs (e.g. Warrior Second Wind,
+# Shaman Unleashed Rage) that never appear as a player cast.
+SPEC_SIGNAL_EVENTS = ("SPELL_CAST_SUCCESS", "SPELL_AURA_APPLIED",
+                     "SPELL_AURA_APPLIED_DOSE")
+
 
 def _detect_departures(players: dict[str, Player], events: list[Event],
                        last_event_t: float) -> None:
@@ -239,6 +246,26 @@ def build_replay(path: str) -> Replay:
     for pet_guid, owner in pet_owner.items():
         if owner in players:
             players[owner].pets.add(pet_guid)
+
+    # Spec inference: first spec-signature cast or aura wins, then locks
+    # (mirrors sArena's SpecFinder - a talent-locked ability/proc, once seen,
+    # can't un-happen). Casts only ever attribute to the caster (src); some
+    # spec-defining buffs are logged with a pet as the source and the owning
+    # player as the target (e.g. Warlock Soul Link, granted by the demon), so
+    # aura events also check dst.
+    for e in events:
+        if e.subevent not in SPEC_SIGNAL_EVENTS or not e.spell_name:
+            continue
+        candidates = (e.src_guid,) if e.subevent == "SPELL_CAST_SUCCESS" \
+            else (e.src_guid, e.dst_guid)
+        for guid in candidates:
+            p = players.get(guid)
+            if p is None or p.cls is None or p.spec is not None:
+                continue
+            spec = classes_mod.spec_signature(p.cls, e.spell_name)
+            if spec:
+                p.spec = spec
+                break
 
     # --- drop bystanders: a bigger log can carry other same-faction players
     # briefly visible nearby (queue room, zoning through Stormwind, ...) with

@@ -399,7 +399,8 @@ def rule_unused_defensive_cooldown(replay, engine, arena_events, friendly):
             continue
         p = replay.player_by_name(player)
         cls = p.cls if p else None
-        kit = [s for s in classes_mod.cooldown_kit(cls)
+        spec = p.spec if p else None
+        kit = [s for s in classes_mod.cooldown_kit(cls, spec)
                if (info := spells.cooldown_info(s)) and info["category"] == "defensive"]
         if not kit:
             continue
@@ -609,7 +610,7 @@ def rule_missed_interrupt(replay, engine, arena_events, friendly):
     for p in replay.friendly_players():
         if (p.cls or "").upper() == "WARLOCK":
             continue
-        spell = next((s for s in classes_mod.cooldown_kit(p.cls)
+        spell = next((s for s in classes_mod.cooldown_kit(p.cls, p.spec)
                       if spells.is_interrupt(s)), None)
         if spell:
             info = spells.cooldown_info(spell)

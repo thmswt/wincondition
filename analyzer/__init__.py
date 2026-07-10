@@ -29,4 +29,8 @@ context built in Stage 5.
 # 1.7 — added roster player.server (realm, parsed off the "Name-Realm[-Region]"
 #        the log carries for cross-realm arenas; null when the log has no
 #        realm suffix).
-ARF_VERSION = "1.7"
+# 1.8 — added roster player.spec (best-effort spec inference from
+#        spec-signature casts/auras, first-hit-wins, mirrors class
+#        inference); mistakes.py's cooldown-kit rules now narrow by spec
+#        when known.
+ARF_VERSION = "1.8"

@@ -74,6 +74,7 @@ CREATE TABLE IF NOT EXISTS match_players (
     died_at      DOUBLE PRECISION,                -- seconds, NULL if survived
     left_at      DOUBLE PRECISION,                -- seconds, voluntary departure (ARF >= 1.5 player.leftAt)
     server       TEXT,                            -- realm (ARF >= 1.7 player.server); null pre-1.7 / same-realm logs
+    spec         TEXT,                            -- spec id, e.g. "restoration" (ARF >= 1.8 player.spec); null if no signal fired
     faction      TEXT,                            -- Alliance/Horde; not yet derivable from the log - reserved for later integration
     PRIMARY KEY (match_id, player_guid)
 );

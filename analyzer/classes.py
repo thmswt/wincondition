@@ -43,7 +43,7 @@ def _load_db() -> dict[str, dict]:
 
 def class_record(class_id: str | None) -> dict | None:
     """Full DB record ({id, name, compLetter, color, specs, cooldownKit,
-    specSignatures}) for a class id, or None."""
+    specCooldownKit, specSignatures}) for a class id, or None."""
     return _load_db().get(class_id) if class_id else None
 
 
@@ -80,9 +80,22 @@ def comp_key(classes: list[str]) -> str:
     return "".join(class_letter(c) or "?" for c in ordered)
 
 
-def cooldown_kit(class_id: str | None) -> list[str]:
+def cooldown_kit(class_id: str | None, spec_id: str | None = None) -> list[str]:
+    """A class's expected cooldown kit: the baseline (every spec has it) plus,
+    when `spec_id` is known, that spec's talent-locked additions. With no
+    spec given, every spec's additions are unioned in (the old, spec-blind
+    behavior) so callers without a resolved spec still degrade gracefully."""
     rec = class_record(class_id)
-    return list(rec.get("cooldownKit") or []) if rec else []
+    if not rec:
+        return []
+    kit = list(rec.get("cooldownKit") or [])
+    spec_kits = rec.get("specCooldownKit") or {}
+    if spec_id:
+        kit += spec_kits.get(spec_id) or []
+    else:
+        for extra in spec_kits.values():
+            kit += extra
+    return kit
 
 
 def spec_record(class_id: str | None, spec_id: str | None) -> dict | None:
@@ -90,3 +103,12 @@ def spec_record(class_id: str | None, spec_id: str | None) -> dict | None:
     if not rec or not spec_id:
         return None
     return next((s for s in rec.get("specs") or [] if s.get("id") == spec_id), None)
+
+
+def spec_signature(class_id: str | None, spell_name: str | None) -> str | None:
+    """Spec a signature cast/aura implies for this class (a spec-locked
+    talent ability essentially only that spec has), or None."""
+    rec = class_record(class_id)
+    if not rec or not spell_name:
+        return None
+    return (rec.get("specSignatures") or {}).get(spell_name.lower())

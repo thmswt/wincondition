@@ -13,12 +13,19 @@
         {"id": "protection", "name": "Protection", "role": "tank", "icon": "inv_shield_05"}
       ],
       "cooldownKit": [
-        "Berserker Rage", "Death Wish", "Intercept", "Intimidating Shout",
-        "Shield Wall", "Spell Reflection"
+        "Berserker Rage", "Intimidating Shout", "Shield Wall"
       ],
+      "specCooldownKit": {
+        "fury": ["Death Wish", "Intercept"],
+        "protection": ["Spell Reflection"]
+      },
       "specSignatures": {
         "mortal strike": "arms",
-        "bloodthirst": "fury"
+        "bloodthirst": "fury",
+        "death wish": "fury",
+        "intercept": "fury",
+        "spell reflection": "protection",
+        "second wind": "arms"
       }
     },
     {
@@ -33,11 +40,19 @@
         {"id": "destruction", "name": "Destruction", "role": "dps", "icon": "spell_fire_fireball"}
       ],
       "cooldownKit": [
-        "Death Coil", "Fear", "Howl of Terror", "Shadow Ward", "Shadowfury",
-        "Soulshatter", "Spell Lock"
+        "Death Coil", "Fear", "Howl of Terror", "Shadow Ward", "Soulshatter", "Spell Lock"
       ],
+      "specCooldownKit": {
+        "destruction": ["Shadowfury"],
+        "demonology": ["Fel Domination"]
+      },
       "specSignatures": {
-        "soul link": "demonology"
+        "soul link": "demonology",
+        "fel domination": "demonology",
+        "shadowfury": "destruction",
+        "master demonologist": "demonology",
+        "demonic knowledge": "demonology",
+        "unstable affliction": "affliction"
       }
     },
     {
@@ -52,13 +67,23 @@
         {"id": "restoration", "name": "Restoration", "role": "healer", "icon": "ability_druid_treeoflife"}
       ],
       "cooldownKit": [
-        "Barkskin", "Bash", "Cyclone", "Feral Charge", "Innervate",
-        "Nature's Grasp", "Nature's Swiftness", "Swiftmend", "Tranquility"
+        "Barkskin", "Bash", "Innervate", "Nature's Grasp", "Tranquility"
       ],
+      "specCooldownKit": {
+        "balance": ["Cyclone", "Force of Nature"],
+        "feral": ["Feral Charge"],
+        "restoration": ["Nature's Swiftness", "Swiftmend"]
+      },
       "specSignatures": {
         "tree of life": "restoration",
         "moonkin form": "balance",
-        "mangle (cat)": "feral"
+        "mangle (cat)": "feral",
+        "mangle (bear)": "feral",
+        "force of nature": "balance",
+        "swiftmend": "restoration",
+        "nature's swiftness": "restoration",
+        "natural perfection": "restoration",
+        "leader of the pack": "feral"
       }
     },
     {
@@ -73,10 +98,21 @@
         {"id": "subtlety", "name": "Subtlety", "role": "dps", "icon": "ability_rogue_shadowstep"}
       ],
       "cooldownKit": [
-        "Blind", "Cheap Shot", "Cloak of Shadows", "Evasion", "Gouge",
-        "Kidney Shot", "Preparation", "Vanish"
+        "Blind", "Cheap Shot", "Cloak of Shadows", "Evasion", "Gouge", "Kidney Shot", "Vanish"
       ],
-      "specSignatures": {}
+      "specCooldownKit": {
+        "combat": ["Adrenaline Rush", "Blade Flurry"],
+        "subtlety": ["Preparation", "Premeditation"]
+      },
+      "specSignatures": {
+        "adrenaline rush": "combat",
+        "blade flurry": "combat",
+        "preparation": "subtlety",
+        "hemorrhage": "subtlety",
+        "shadowstep": "subtlety",
+        "ghostly strike": "subtlety",
+        "premeditation": "subtlety"
+      }
     },
     {
       "id": "MAGE",
@@ -90,13 +126,20 @@
         {"id": "frost", "name": "Frost", "role": "dps", "icon": "spell_ice_lament"}
       ],
       "cooldownKit": [
-        "Arcane Power", "Blink", "Combustion", "Counterspell", "Evocation",
-        "Ice Barrier", "Ice Block", "Icy Veins"
+        "Blink", "Counterspell", "Evocation", "Ice Block"
       ],
+      "specCooldownKit": {
+        "arcane": ["Arcane Power"],
+        "fire": ["Combustion"],
+        "frost": ["Ice Barrier", "Icy Veins", "Cold Snap"]
+      },
       "specSignatures": {
         "ice barrier": "frost",
         "combustion": "fire",
-        "arcane power": "arcane"
+        "arcane power": "arcane",
+        "slow": "arcane",
+        "summon water elemental": "frost",
+        "cold snap": "frost"
       }
     },
     {
@@ -111,12 +154,16 @@
         {"id": "shadow", "name": "Shadow", "role": "dps", "icon": "spell_shadow_shadowform"}
       ],
       "cooldownKit": [
-        "Desperate Prayer", "Fear Ward", "Mass Dispel", "Pain Suppression",
-        "Power Infusion", "Psychic Scream", "Shadowfiend"
+        "Desperate Prayer", "Fear Ward", "Mass Dispel", "Psychic Scream", "Shadowfiend"
       ],
+      "specCooldownKit": {
+        "discipline": ["Pain Suppression", "Power Infusion"]
+      },
       "specSignatures": {
         "shadowform": "shadow",
-        "pain suppression": "discipline"
+        "pain suppression": "discipline",
+        "power infusion": "discipline",
+        "blessed recovery": "discipline"
       }
     },
     {
@@ -131,10 +178,20 @@
         {"id": "survival", "name": "Survival", "role": "dps", "icon": "inv_spear_02"}
       ],
       "cooldownKit": [
-        "Freezing Trap", "Rapid Fire", "Scatter Shot", "Silencing Shot",
-        "Wyvern Sting"
+        "Freezing Trap", "Rapid Fire"
       ],
-      "specSignatures": {}
+      "specCooldownKit": {
+        "marksmanship": ["Scatter Shot", "Silencing Shot"],
+        "survival": ["Wyvern Sting"]
+      },
+      "specSignatures": {
+        "scatter shot": "marksmanship",
+        "silencing shot": "marksmanship",
+        "wyvern sting": "survival",
+        "the beast within": "beast_mastery",
+        "spirit bond": "beast_mastery",
+        "ferocious inspiration": "beast_mastery"
+      }
     },
     {
       "id": "SHAMAN",
@@ -148,12 +205,19 @@
         {"id": "restoration", "name": "Restoration", "role": "healer", "icon": "spell_frost_summonwaterelemental"}
       ],
       "cooldownKit": [
-        "Bloodlust", "Grounding Totem", "Heroism", "Mana Tide Totem",
-        "Shamanistic Rage", "Tremor Totem"
+        "Bloodlust", "Grounding Totem", "Heroism", "Tremor Totem"
       ],
+      "specCooldownKit": {
+        "restoration": ["Mana Tide Totem"],
+        "enhancement": ["Shamanistic Rage"]
+      },
       "specSignatures": {
         "stormstrike": "enhancement",
-        "mana tide totem": "restoration"
+        "mana tide totem": "restoration",
+        "shamanistic rage": "enhancement",
+        "unleashed rage": "enhancement",
+        "flurry": "enhancement",
+        "earth shield": "restoration"
       }
     },
     {
@@ -169,12 +233,17 @@
       ],
       "cooldownKit": [
         "Avenging Wrath", "Blessing of Freedom", "Blessing of Protection",
-        "Cleanse", "Divine Protection", "Divine Shield", "Hammer of Justice",
-        "Repentance"
+        "Cleanse", "Divine Protection", "Divine Shield", "Hammer of Justice"
       ],
+      "specCooldownKit": {
+        "retribution": ["Repentance", "Crusader Strike"],
+        "holy": ["Holy Shock", "Divine Favor"]
+      },
       "specSignatures": {
         "holy shock": "holy",
-        "seal of command": "retribution"
+        "seal of command": "retribution",
+        "crusader strike": "retribution",
+        "divine favor": "holy"
       }
     },
     {
@@ -185,6 +254,7 @@
       "icon": "classicon_deathknight",
       "specs": [],
       "cooldownKit": [],
+      "specCooldownKit": {},
       "specSignatures": {}
     }
   ]
