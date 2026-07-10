@@ -275,6 +275,13 @@ def post_chat(match_id: str, body: ChatMessageInput) -> dict:
     CHAT_PROMPT_TEMPLATE.md's MOMENT_CONTEXT section. Reuses
     `store.load_replay()`, the exact same windowing the Replay scrubber's
     `?from=&to=` uses (GET /matches/{id}/replay above), not a new query.
+
+    A question naming a class outside this match's roster (e.g. "strategies
+    against Shaman Paladin" while viewing an RD-vs-MP match) never reaches
+    `rag.search()`/`coach.generate()` at all — `chat.off_topic_classes()`
+    short-circuits to a canned, match-aware reply instead, since neither the
+    match's `coachingContext` nor its `matchupKnowledge` can ground an
+    answer to a different matchup.
     """
     if not chat.available():
         raise HTTPException(
@@ -285,6 +292,26 @@ def post_chat(match_id: str, body: ChatMessageInput) -> dict:
     message = (body.message or "").strip()
     if not message:
         raise HTTPException(status_code=400, detail="empty message")
+
+    # Reject a question naming a class outside this match's roster (e.g.
+    # "strategies against Shaman Paladin" while viewing an RD-vs-MP match)
+    # before doing any of the expensive work below — rag.search()/
+    # coach.generate() can't ground an answer to a different matchup anyway.
+    roster = {p["class"] for p in doc.get("metadata", {}).get("players", [])
+             if p.get("class")}
+    off_topic = chat.off_topic_classes(message, roster)
+    if off_topic:
+        with observability.trace(
+            "coach_chat", session_id=match_id,
+            metadata={"matchId": match_id, "offTopic": True,
+                     "mentionedClasses": sorted(off_topic)},
+        ):
+            pass  # short-circuited — no retrieval/generation to trace, but
+                  # still logged so you can see how often this fires
+        reply_text = chat.off_topic_reply(off_topic, roster, doc.get("metadata", {}))
+        chat.append(match_id, "user", message, at_seconds=body.atSeconds)
+        reply = chat.append(match_id, "assistant", reply_text)
+        return {"matchId": match_id, "reply": reply, "sources": []}
 
     ctx = _ctx_with_matchup_knowledge(doc.get("coachingContext") or {}, doc)
     moment = None

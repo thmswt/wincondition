@@ -11,7 +11,10 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
+
+from analyzer import classes as classes_mod
 
 from . import embeddings
 from .db import connection
@@ -48,6 +51,69 @@ def _load_template() -> str:
     start = text.index(_PROMPT_START) + len(_PROMPT_START)
     end = text.index(_PROMPT_END)
     return text[start:end].strip("\n")
+
+
+# Deliberately narrow: full class display names always match, but only a
+# couple of very safe abbreviations are added on top. "lock" (Warlock) and
+# "sham" (Shaman) are excluded even though they're common in-game shorthand,
+# because they collide with real arena terminology a user would type in
+# this exact chat ("stun lock", "CC lock") or plain English words - a missed
+# colloquial mention (question just gets answered as on-topic) is a much
+# better failure mode here than blocking a legitimate on-topic question.
+_CLASS_ALIASES = {"paladin": ["pala", "pally"]}
+
+_class_patterns: list[tuple[str, "re.Pattern[str]"]] | None = None
+
+
+def _get_class_patterns() -> list[tuple[str, "re.Pattern[str]"]]:
+    """(class_id, compiled whole-word pattern) for every class's display
+    name plus its alias list, built once from analyzer.classes.all_classes()
+    (the source of truth) rather than a separately hardcoded class list."""
+    global _class_patterns
+    if _class_patterns is None:
+        patterns = []
+        for rec in classes_mod.all_classes():
+            words = [rec["name"], *_CLASS_ALIASES.get(rec["name"].lower(), [])]
+            for w in words:
+                patterns.append(
+                    (rec["id"], re.compile(rf"\b{re.escape(w)}\b", re.IGNORECASE)))
+        _class_patterns = patterns
+    return _class_patterns
+
+
+def mentioned_classes(text: str) -> set[str]:
+    """Class ids whose display name or alias appears as a whole word in
+    `text`, case-insensitive (see `_CLASS_ALIASES` for why the alias list is
+    kept narrow)."""
+    return {cid for cid, pat in _get_class_patterns() if pat.search(text)}
+
+
+def off_topic_classes(message: str, roster: set[str]) -> set[str]:
+    """Classes mentioned in `message` that aren't part of this match's
+    roster (`roster` = this match's friendly+enemy player classes). Empty
+    means on-topic - either no class was named at all (the common case,
+    e.g. "why did we lose") or every class named actually appears in this
+    match."""
+    return mentioned_classes(message) - roster
+
+
+def off_topic_reply(off_topic: set[str], roster: set[str], meta: dict) -> str:
+    """Canned, match-aware reply for a question naming a class outside this
+    match's roster - used instead of calling rag.search()/coach.generate()
+    (see routers/matches.py: post_chat())."""
+    def _names(ids: set[str]) -> str:
+        return ", ".join(sorted(
+            (classes_mod.class_record(i) or {}).get("name", i) for i in ids))
+
+    friendly_comp = meta.get("friendlyComp") or "?"
+    enemy_comp = meta.get("enemyComp") or "?"
+    return (
+        f"This looks like a question about {_names(off_topic)}, but this "
+        f"match is {friendly_comp} vs {enemy_comp} ({_names(roster)}) — I "
+        "can only ground answers in the match you're viewing. Try the Comps "
+        "or Brain guides for general matchup strategy, or open a match "
+        "against that comp to ask here."
+    )
 
 
 def context_up_to(ctx: dict, at_seconds: float) -> dict:
