@@ -113,4 +113,12 @@ def generate(prompt: str, *, model: str = DEFAULT_MODEL,
         "model": model,
         "provider": "claude_cli",
         "generatedAt": datetime.now().isoformat(timespec="seconds"),
+        # The CLI's JSON also carries usage/cost/timing - defensive .get()
+        # throughout so a future CLI field rename/removal degrades to None
+        # rather than breaking generation. Feeds observability.py's Langfuse
+        # generation observations; also just useful on its own (real
+        # per-report/per-chat-turn cost).
+        "usage": data.get("usage"),
+        "costUsd": data.get("total_cost_usd"),
+        "durationMs": data.get("duration_ms"),
     }

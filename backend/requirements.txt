@@ -14,3 +14,8 @@ psycopg_pool==3.2.4   # connection.py pools connections instead of opening one p
 # plain Python lists. Embedding generation itself (backend/app/embeddings.py)
 # is a bare urllib call to Voyage AI's REST API — no SDK needed.
 pgvector==0.3.6
+
+# LLM tracing (backend/app/observability.py) — Langfuse Cloud, free Hobby
+# tier. coach.py shells out to the Claude Code CLI rather than an SDK, so
+# this is manual instrumentation, not auto-instrumentation.
+langfuse==4.13.2

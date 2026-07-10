@@ -15,7 +15,8 @@ from fastapi import (APIRouter, BackgroundTasks, HTTPException, Query,
                       Response, UploadFile)
 from pydantic import BaseModel
 
-from .. import analysis, brain, chat, coach, config, embeddings, jobs, rag, store
+from .. import (analysis, brain, chat, coach, config, embeddings, jobs,
+                observability, rag, store)
 
 router = APIRouter(prefix="/matches", tags=["matches"])
 
@@ -211,10 +212,23 @@ def generate_coaching(match_id: str, force: bool = False) -> dict:
     if not prompt:
         raise HTTPException(status_code=409,
                             detail="no coaching context for this match")
-    try:
-        report = coach.generate(prompt)
-    except coach.CoachError as exc:
-        raise HTTPException(status_code=502, detail=str(exc))
+    meta = doc.get("metadata", {})
+    with observability.trace(
+        "coaching_report",
+        metadata={"matchId": match_id, "bracket": meta.get("bracket"),
+                 "friendlyComp": meta.get("friendlyComp"),
+                 "enemyComp": meta.get("enemyComp")},
+    ):
+        with observability.generation(
+            "generate", model=coach.DEFAULT_MODEL, input=prompt
+        ) as gen:
+            try:
+                report = coach.generate(prompt)
+            except coach.CoachError as exc:
+                gen.update(level="ERROR", status_message=str(exc))
+                raise HTTPException(status_code=502, detail=str(exc))
+            gen.update(output=report["text"], usage_details=report.get("usage"),
+                      cost_details={"total": report["costUsd"]} if report.get("costUsd") else None)
 
     store.save_report(match_id, report)
     return {"matchId": match_id, "report": report,
@@ -287,16 +301,32 @@ def post_chat(match_id: str, body: ChatMessageInput) -> dict:
         ctx = chat.context_up_to(ctx, at)
 
     prior = chat.history(match_id)
-    try:
-        retrieved = rag.search(message, k=6)
-    except embeddings.EmbeddingError as exc:
-        raise HTTPException(status_code=502, detail=f"retrieval failed: {exc}")
+    with observability.trace(
+        "coach_chat", session_id=match_id,
+        metadata={"matchId": match_id, "atSeconds": body.atSeconds},
+    ):
+        with observability.span(
+            "retrieval", as_type="retriever", input=message
+        ) as retrieval_span:
+            try:
+                retrieved = rag.search(message, k=6)
+            except embeddings.EmbeddingError as exc:
+                retrieval_span.update(level="ERROR", status_message=str(exc))
+                raise HTTPException(status_code=502,
+                                    detail=f"retrieval failed: {exc}")
+            retrieval_span.update(output=[d["title"] for d in retrieved])
 
-    prompt = chat.render_prompt(ctx, retrieved, prior, message, moment=moment)
-    try:
-        result = coach.generate(prompt)
-    except coach.CoachError as exc:
-        raise HTTPException(status_code=502, detail=str(exc))
+        prompt = chat.render_prompt(ctx, retrieved, prior, message, moment=moment)
+        with observability.generation(
+            "generate", model=coach.DEFAULT_MODEL, input=prompt
+        ) as gen:
+            try:
+                result = coach.generate(prompt)
+            except coach.CoachError as exc:
+                gen.update(level="ERROR", status_message=str(exc))
+                raise HTTPException(status_code=502, detail=str(exc))
+            gen.update(output=result["text"], usage_details=result.get("usage"),
+                      cost_details={"total": result["costUsd"]} if result.get("costUsd") else None)
 
     chat.append(match_id, "user", message, at_seconds=body.atSeconds)
     reply = chat.append(match_id, "assistant", result["text"], sources=retrieved)
