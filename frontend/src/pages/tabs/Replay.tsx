@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useReplay, useSpells } from "../../api/hooks";
 import type {
   ArenaEvent,
@@ -38,18 +39,21 @@ export default function Replay({ id }: { id: string }) {
   if (!data) return null;
   return (
     <TooltipProvider>
-      <ReplayInner data={data} spells={spells.data ?? emptyIndex} />
+      <ReplayInner id={id} data={data} spells={spells.data ?? emptyIndex} />
     </TooltipProvider>
   );
 }
 
 function ReplayInner({
+  id,
   data,
   spells,
 }: {
+  id: string;
   data: ReplayPayload;
   spells: SpellIndex;
 }) {
+  const navigate = useNavigate();
   const snaps = data.stateSnapshots;
   const last = snaps.length - 1;
   const [idx, setIdx] = useState(0);
@@ -185,6 +189,15 @@ function ReplayInner({
           <span className="text-arena-gold">{clock(tNow)}</span>
           <span className="text-arena-faint"> / {clock(duration)}</span>
         </div>
+        <button
+          onClick={() =>
+            navigate(`/matches/${id}/ai?t=${Math.round(tNow)}`)
+          }
+          title="Start an AI Coach chat about this moment"
+          className="flex items-center gap-[6px] rounded-[7px] border border-arena-border2 bg-arena-raised px-[11px] py-[6px] font-display text-[12px] text-arena-dim hover:text-arena-gold"
+        >
+          💬 Ask AI about {clock(tNow)}
+        </button>
         <button
           onClick={() =>
             setSpeed((s) => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length])

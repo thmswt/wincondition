@@ -252,6 +252,7 @@ CREATE TABLE IF NOT EXISTS match_chat_messages (
     role        TEXT NOT NULL,                    -- 'user' | 'assistant'
     content     TEXT NOT NULL,
     sources     JSONB,                             -- rag.search() results used (assistant only)
+    at_seconds  DOUBLE PRECISION,                  -- Replay timestamp this question was asked from (user only); null for a whole-match question
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS match_chat_messages_match_idx

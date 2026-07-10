@@ -223,6 +223,10 @@ def generate_coaching(match_id: str, force: bool = False) -> dict:
 
 class ChatMessageInput(BaseModel):
     message: str
+    # Replay timestamp (ARF seconds from gate-open) this question was asked
+    # from, e.g. via Replay's "Ask AI about …" button — None for a regular
+    # whole-match question.
+    atSeconds: float | None = None
 
 
 @router.get("/{match_id}/chat")
@@ -249,6 +253,14 @@ def post_chat(match_id: str, body: ChatMessageInput) -> dict:
     turn once generation actually succeeds, mirroring
     `generate_coaching()`'s cache-on-success behavior above — an unanswered
     question never sits in history as an orphan.
+
+    When `atSeconds` is set (asked from a specific Replay moment), the
+    question is additionally grounded in a ±30s window of raw arena events/
+    casts around that timestamp, and MATCH DATA is narrowed to what had
+    already happened by then — see `chat.context_up_to()` and
+    CHAT_PROMPT_TEMPLATE.md's MOMENT_CONTEXT section. Reuses
+    `store.load_replay()`, the exact same windowing the Replay scrubber's
+    `?from=&to=` uses (GET /matches/{id}/replay above), not a new query.
     """
     if not chat.available():
         raise HTTPException(
@@ -261,18 +273,31 @@ def post_chat(match_id: str, body: ChatMessageInput) -> dict:
         raise HTTPException(status_code=400, detail="empty message")
 
     ctx = _ctx_with_matchup_knowledge(doc.get("coachingContext") or {}, doc)
+    moment = None
+    if body.atSeconds is not None:
+        at = max(0.0, body.atSeconds)
+        window = store.load_replay(match_id, max(0.0, at - 30), at + 30)
+        moment = {
+            "t": at,
+            "clock": f"{int(at) // 60}:{int(at) % 60:02d}",
+            "windowSeconds": 30,
+            "nearbyArenaEvents": window["arenaEvents"],
+            "nearbyCasts": window["castTimeline"],
+        }
+        ctx = chat.context_up_to(ctx, at)
+
     prior = chat.history(match_id)
     try:
         retrieved = rag.search(message, k=6)
     except embeddings.EmbeddingError as exc:
         raise HTTPException(status_code=502, detail=f"retrieval failed: {exc}")
 
-    prompt = chat.render_prompt(ctx, retrieved, prior, message)
+    prompt = chat.render_prompt(ctx, retrieved, prior, message, moment=moment)
     try:
         result = coach.generate(prompt)
     except coach.CoachError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
 
-    chat.append(match_id, "user", message)
+    chat.append(match_id, "user", message, at_seconds=body.atSeconds)
     reply = chat.append(match_id, "assistant", result["text"], sources=retrieved)
     return {"matchId": match_id, "reply": reply, "sources": retrieved}

@@ -131,11 +131,14 @@ export function useChatHistory(id: string | undefined) {
   });
 }
 
+/** `atSeconds` scopes the question to a Replay moment (see Chat.tsx) — grounds
+ * the answer in a ±30s window of raw events around it plus match data
+ * truncated to that point; omit for a regular whole-match question. */
 export function useSendChatMessage(id: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (message: string) =>
-      api.post<ChatReply>(`/matches/${id}/chat`, { message }),
+    mutationFn: ({ message, atSeconds }: { message: string; atSeconds?: number }) =>
+      api.post<ChatReply>(`/matches/${id}/chat`, { message, atSeconds }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["match", id, "chat"] }),
   });
 }

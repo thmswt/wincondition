@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useChatHistory, useSendChatMessage } from "../../api/hooks";
 import type { ChatMessage, ChatSource } from "../../api/types";
 import { Markdown, Spinner } from "../../components/ui";
+import { clock } from "../../lib/wow";
 
 // Coach Chat: a fixed-width side panel next to the AI Coaching report (see
 // Coaching.tsx), not a standalone tab — matches
@@ -28,6 +30,10 @@ function suggestedQuestions(friendlyComp?: string, enemyComp?: string): string[]
   return out;
 }
 
+/** Quick prompts for a moment-scoped question (Replay's "Ask AI about …"
+ * button set `?t=`) — see useSendChatMessage's atSeconds param. */
+const MOMENT_QUESTIONS = ["Explain the situation.", "What did I do wrong here?"];
+
 export default function ChatPanel({
   id,
   friendlyComp,
@@ -42,6 +48,18 @@ export default function ChatPanel({
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
 
+  // A moment to scope questions to (Replay's "Ask AI about …" button sets
+  // `?t=`) — sticky across sends until cleared, since Coach Chat has one
+  // continuous thread per match, not per-moment sub-threads.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tParam = searchParams.get("t");
+  const atSeconds = tParam !== null && tParam !== "" ? Number(tParam) : undefined;
+  const clearMoment = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("t");
+    setSearchParams(next, { replace: true });
+  };
+
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [data?.messages.length, send.isPending]);
@@ -50,7 +68,7 @@ export default function ChatPanel({
     const message = text.trim();
     if (!message || send.isPending) return;
     setDraft("");
-    send.mutate(message);
+    send.mutate({ message, atSeconds });
   };
 
   const sendError = send.error instanceof Error ? send.error.message : null;
@@ -77,6 +95,20 @@ export default function ChatPanel({
         </div>
       ) : (
         <>
+          {atSeconds !== undefined && (
+            <div className="flex flex-shrink-0 items-center gap-2 border-b border-arena-border bg-arena-gold/10 px-4 py-2 text-[12px]">
+              <span className="text-arena-gold">
+                🕐 Asking about {clock(atSeconds)}
+              </span>
+              <button
+                onClick={clearMoment}
+                className="ml-auto text-[11px] text-arena-faint hover:text-arena-dim"
+              >
+                ✕ clear
+              </button>
+            </div>
+          )}
+
           <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-4">
             {data.messages.length === 0 && !send.isPending && (
               <div className="text-[12.5px] text-arena-muted">
@@ -90,6 +122,17 @@ export default function ChatPanel({
           </div>
 
           <div className="flex flex-shrink-0 flex-wrap gap-[6px] px-[13px] pb-2">
+            {atSeconds !== undefined &&
+              MOMENT_QUESTIONS.map((q) => (
+                <button
+                  key={q}
+                  onClick={() => submit(q)}
+                  disabled={send.isPending}
+                  className="rounded-2xl border border-arena-gold/35 bg-arena-gold/10 px-[10px] py-[6px] text-[11.5px] text-arena-gold hover:bg-arena-gold/20 disabled:opacity-50"
+                >
+                  {q}
+                </button>
+              ))}
             {suggestedQuestions(friendlyComp, enemyComp).map((q) => (
               <button
                 key={q}
@@ -167,6 +210,11 @@ function Bubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
   return (
     <div className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}>
+      {isUser && message.atSeconds != null && (
+        <div className="mb-1 font-display text-[10px] text-arena-gold/70">
+          🕐 {clock(message.atSeconds)}
+        </div>
+      )}
       <div
         className={`max-w-[88%] rounded-xl px-[13px] py-[10px] text-[13px] leading-[1.5] ${
           isUser

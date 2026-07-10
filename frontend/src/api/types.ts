@@ -183,6 +183,9 @@ export interface ChatMessage {
   content: string;
   /** Retrieved knowledge used for this reply — assistant messages only. */
   sources: ChatSource[] | null;
+  /** Replay timestamp (ARF seconds) this question was asked from, if any —
+   * user messages only; null for a regular whole-match question. */
+  atSeconds: number | null;
   createdAt: string;
 }
 
