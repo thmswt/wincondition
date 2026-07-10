@@ -32,6 +32,8 @@ class Player:
     team: str = "?"           # "friendly" | "enemy"
     cls: Optional[str] = None
     spec: Optional[str] = None  # spec id (e.g. "restoration"); best-effort (ARF >= 1.8)
+    faction: Optional[str] = None  # "Alliance" | "Horde"; ArenaAnalytics-derived (ARF >= 1.9)
+    race: Optional[str] = None     # e.g. "Night Elf"; ArenaAnalytics-derived (ARF >= 1.9)
     pets: set = field(default_factory=set)
     died_at: Optional[float] = None
     left_at: Optional[float] = None   # voluntarily left (ARF >= 1.5); see _detect_departures
@@ -45,7 +47,8 @@ class Player:
 
     def to_dict(self) -> dict:
         return {"guid": self.guid, "name": self.name, "class": self.cls,
-                "spec": self.spec, "team": self.team, "diedAt": self.died_at,
+                "spec": self.spec, "faction": self.faction, "race": self.race,
+                "team": self.team, "diedAt": self.died_at,
                 "leftAt": self.left_at, "server": self.server}
 
 
@@ -60,6 +63,13 @@ class Replay:
     friendly_comp: str
     enemy_comp: str
     winner: str                           # "Friendly" | "Enemy" | "Unknown"
+    # ArenaAnalytics-derived (ARF >= 1.9); None unless enriched, see
+    # analyzer/arena_analytics.py: enrich_replay().
+    match_type: Optional[str] = None      # "rated" | "skirmish" | "wargame"
+    mmr: Optional[int] = None
+    enemy_mmr: Optional[int] = None
+    rating: Optional[int] = None          # personal ladder rating after this match
+    rating_delta: Optional[int] = None
 
     def player_by_name(self, name: str) -> Optional[Player]:
         for p in self.players.values():
@@ -116,6 +126,11 @@ class Replay:
             "bracket": f"{len(self.friendly_players())}v{len(self.enemy_players())}",
             "players": [p.to_dict() for p in ordered],
             "matchKey": self.match_key(),
+            "matchType": self.match_type,
+            "mmr": self.mmr,
+            "enemyMmr": self.enemy_mmr,
+            "rating": self.rating,
+            "ratingDelta": self.rating_delta,
         }
 
     def friendly_players(self) -> list[Player]:

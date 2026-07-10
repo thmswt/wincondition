@@ -125,14 +125,17 @@ def load(conn: psycopg.Connection, match_id: str, doc: dict,
             """
             INSERT INTO matches (id, arf_version, map, played_on, played_at_time,
                 duration, bracket, friendly_comp, enemy_comp, winner, match_key,
+                match_type, mmr, enemy_mmr, rating, rating_delta,
                 metadata, coaching_context, prompt, flagged, notes)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 match_id, doc.get("version"), meta.get("map"), meta.get("date"),
                 meta.get("time"), meta.get("duration"), meta.get("bracket"),
                 meta.get("friendlyComp"), meta.get("enemyComp"), meta.get("winner"),
                 meta.get("matchKey"),
+                meta.get("matchType"), meta.get("mmr"), meta.get("enemyMmr"),
+                meta.get("rating"), meta.get("ratingDelta"),
                 Jsonb(meta), Jsonb(doc.get("coachingContext")), prompt,
                 flagged, notes,
             ),
@@ -158,13 +161,13 @@ def load(conn: psycopg.Connection, match_id: str, doc: dict,
                 """
                 INSERT INTO match_players
                     (match_id, player_guid, name, class, team, died_at, left_at,
-                     server, spec, faction)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                     server, spec, faction, race)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (match_id, guid, p.get("name"), p.get("class"),
                  p.get("team"), p.get("diedAt"), p.get("leftAt"),
                  p.get("server"), p.get("spec"),
-                 None),  # faction isn't derivable from the log yet; reserved column
+                 p.get("faction"), p.get("race")),
             )
         counts["match_players"] = len(players)
 

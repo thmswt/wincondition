@@ -19,15 +19,52 @@ id below is randomly suffixed, not content-derived). Stage 1 alone
 timestamp + roster GUIDs - so a duplicate is recognized and the expensive
 stages (state engine / events / mistakes / stats / context) are skipped
 entirely rather than run and then discarded.
+
+Also the one shared seam for optional ArenaAnalytics enrichment
+(faction/race/rated-or-skirmish/MMR/rating - see analyzer/arena_analytics.py)
+when `settings.arena_analytics_path()` resolves to a path (Settings UI
+override, else `ARENACOACH_ARENA_ANALYTICS_PATH`).
 """
 
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import datetime
+from functools import lru_cache
 from typing import Optional
 
-from . import analysis, config, spell_import, store
+from analyzer import arena_analytics
+
+from . import analysis, config, settings, spell_import, store
+
+log = logging.getLogger(__name__)
+
+
+@lru_cache(maxsize=1)
+def _load_arena_analytics_cached(path_str: str, mtime: float) -> list[dict]:
+    # mtime is part of the cache key so an addon re-save (or pointing the
+    # Settings-UI path at a different file) invalidates the entry - mirrors
+    # store_file.py's _load_cached pattern. maxsize=1 since there's only
+    # ever one configured path per process.
+    return arena_analytics.load_matches(path_str)
+
+
+def _enrich_from_arena_analytics(replay) -> None:
+    """Best-effort: never lets a parse/correlation problem block ingestion -
+    the combat log is still the source of truth, this is purely additive."""
+    path = settings.arena_analytics_path()
+    if not path:
+        return
+    try:
+        mtime = path.stat().st_mtime
+        aa_matches = _load_arena_analytics_cached(str(path), mtime)
+        aa_match = arena_analytics.find_match(aa_matches, replay)
+        if aa_match:
+            arena_analytics.enrich_replay(replay, aa_match)
+    except Exception:
+        log.exception("ArenaAnalytics enrichment failed for this match - "
+                      "continuing without it")
 
 
 def ingest_segment(lines: list[str], start_dt: Optional[datetime] = None,
@@ -48,6 +85,8 @@ def ingest_segment(lines: list[str], start_dt: Optional[datetime] = None,
     if existing_id is not None:
         log_path.unlink(missing_ok=True)  # don't keep an orphaned raw copy
         return existing_id, store.load_arf(existing_id), True
+
+    _enrich_from_arena_analytics(replay)
 
     doc, prompt = analysis.analyze_replay(replay)
     store.save(match_id, doc, prompt)

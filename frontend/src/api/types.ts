@@ -13,6 +13,12 @@ export interface Player {
   /** Spec id (e.g. "restoration"), best-effort inferred from spec-signature
    * casts/auras (ARF >= 1.8). Null if no signal fired or the class is unknown. */
   spec: string | null;
+  /** "Alliance" | "Horde" (ARF >= 1.9, from the optional ArenaAnalytics addon
+   * source — not derivable from the combat log). Null unless configured and
+   * this match correlates confidently. */
+  faction: string | null;
+  /** e.g. "Night Elf" (ARF >= 1.9, same ArenaAnalytics source as faction). */
+  race: string | null;
   team: Team;
   diedAt: number | null;
   /** Voluntary arena departure - /afk or the minimap leave button (ARF >= 1.5). */
@@ -22,7 +28,21 @@ export interface Player {
   server: string | null;
 }
 
-export interface MatchMetadata {
+/** ArenaAnalytics-derived match fields (ARF >= 1.9) shared by MatchMetadata
+ * and MatchSummary — all null unless ARENACOACH_ARENA_ANALYTICS_PATH is
+ * configured and this match correlates confidently against a recorded
+ * addon entry (see analyzer/arena_analytics.py). */
+interface ArenaAnalyticsFields {
+  /** "rated" | "skirmish" | "wargame" */
+  matchType: string | null;
+  mmr: number | null;
+  enemyMmr: number | null;
+  /** Personal ladder rating after this match. */
+  rating: number | null;
+  ratingDelta: number | null;
+}
+
+export interface MatchMetadata extends ArenaAnalyticsFields {
   map: string;
   /** Match date as ISO "YYYY-MM-DD" (ARF >= 1.1; null if the log had no events). */
   date: string | null;
@@ -37,7 +57,7 @@ export interface MatchMetadata {
 }
 
 /** Lightweight summary from GET /matches (list views). */
-export interface MatchSummary {
+export interface MatchSummary extends ArenaAnalyticsFields {
   id: string;
   version: string;
   map: string;
@@ -399,4 +419,14 @@ export interface SpellRecord {
 export interface SpellIndex {
   byId: Map<number, SpellRecord>;
   byName: Map<string, SpellRecord>;
+}
+
+/** Runtime-editable app settings (GET/PUT /settings) — see
+ * backend/app/settings.py. A saved value here wins over the matching
+ * ARENACOACH_* env var (backend/app/config.py) without needing a restart. */
+export interface AppSettings {
+  /** Path to the ArenaAnalytics addon's SavedVariables .lua file, or null
+   * if not configured (faction/race/rated-or-skirmish/MMR/rating enrichment
+   * is simply off). */
+  arenaAnalyticsPath: string | null;
 }

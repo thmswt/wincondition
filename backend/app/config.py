@@ -65,6 +65,14 @@ WATCHER_POLL_SECONDS = float(os.environ.get("ARENACOACH_WATCHER_POLL_SECONDS", "
 WATCHER_IDLE_FINALIZE_SECONDS = float(
     os.environ.get("ARENACOACH_WATCHER_IDLE_FINALIZE_SECONDS", "120"))
 
+# Optional: the ArenaAnalytics addon's SavedVariables .lua file (faction/
+# race/rated-or-skirmish/MMR/rating enrichment - none of this is in the
+# combat log itself, see analyzer/arena_analytics.py). Unlike WOW_LOG_DIR,
+# this has no sensible universal default (the path is account-name- and
+# character-specific) - unset means the feature is simply off.
+_ARENA_ANALYTICS_RAW = os.environ.get("ARENACOACH_ARENA_ANALYTICS_PATH")
+ARENA_ANALYTICS_PATH = Path(_ARENA_ANALYTICS_RAW).resolve() if _ARENA_ANALYTICS_RAW else None
+
 # CORS origins for the Vite dev server (comma-separated env override).
 CORS_ORIGINS = [
     o.strip()

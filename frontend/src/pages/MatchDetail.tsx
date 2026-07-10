@@ -60,6 +60,23 @@ export default function MatchDetail() {
           <div className="font-display text-[11px] text-arena-muted">
             {matchDate(m.date, m.time)} · {m.bracket} · {m.map} ·{" "}
             {clock(m.duration)}
+            {m.matchType && (
+              <>
+                {" · "}
+                <span className="text-arena-gold">
+                  {m.matchType === "rated"
+                    ? `Rated ${m.rating ?? "?"}${
+                        m.ratingDelta != null
+                          ? ` (${m.ratingDelta >= 0 ? "+" : ""}${m.ratingDelta})`
+                          : ""
+                      }`
+                    : m.matchType[0].toUpperCase() + m.matchType.slice(1)}
+                </span>
+                {m.mmr != null && (
+                  <span> · MMR {m.mmr}{m.enemyMmr != null ? ` vs ${m.enemyMmr}` : ""}</span>
+                )}
+              </>
+            )}
           </div>
         </div>
         <div className="ml-auto flex items-center gap-2">

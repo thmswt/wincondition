@@ -203,18 +203,36 @@ def summary(match_id: str) -> dict:
         "mistakeCount": len(doc.get("mistakes", [])),
         "flagged": ann["flagged"],
         "notes": ann["notes"],
+        "matchType": meta.get("matchType"),
+        "mmr": meta.get("mmr"),
+        "enemyMmr": meta.get("enemyMmr"),
+        "rating": meta.get("rating"),
+        "ratingDelta": meta.get("ratingDelta"),
     }
 
 
+def _played_sort_key(s: dict) -> str:
+    # "YYYY-MM-DDTHH:MM", sortable lexically the same as chronologically. A
+    # match with no parseable date sorts first ascending / last descending
+    # below, matching store_pg.py's NULLS LAST for the same query.
+    if not s.get("date"):
+        return ""
+    return f"{s['date']}T{s.get('time') or '00:00'}"
+
+
 def list_summaries(limit: int | None = None) -> list[dict]:
-    """Every (or the newest `limit`) match summaries. No SQL engine to batch
-    this into one query on the file backend (each match is its own JSON
-    file) — this just slices list_ids() (already newest-first) before doing
-    the per-file work, so a limited call only reads the files it needs."""
-    ids = list_ids()
+    """Every (or the newest `limit`) match summaries, newest first by the
+    match's own date/time (metadata.date/time) — not file mtime/upload
+    order, which can differ a lot from play order (a batch-uploaded log, or
+    a match re-ingested later). Unlike list_ids()'s mtime ordering, this
+    needs every file's metadata to sort correctly, so a `limit`-ed call
+    still reads the whole match list here — same accepted full-scan
+    tradeoff as stats() below on this backend."""
+    summaries = [summary(mid) for mid in list_ids()]
+    summaries.sort(key=_played_sort_key, reverse=True)
     if limit is not None:
-        ids = ids[:limit]
-    return [summary(mid) for mid in ids]
+        summaries = summaries[:limit]
+    return summaries
 
 
 def stats() -> dict:

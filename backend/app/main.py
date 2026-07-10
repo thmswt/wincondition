@@ -15,7 +15,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__, config, spell_import, spells_repo
-from .routers import brain, classes, comps, dashboard, matches, spells, watcher
+from .routers import (brain, classes, comps, dashboard, matches, settings,
+                      spells, watcher)
 
 log = logging.getLogger(__name__)
 
@@ -50,6 +51,7 @@ app.include_router(classes.router)
 app.include_router(brain.router)
 app.include_router(comps.router)
 app.include_router(watcher.router)
+app.include_router(settings.router)
 
 
 @app.get("/health", tags=["meta"])

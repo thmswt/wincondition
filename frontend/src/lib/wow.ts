@@ -26,6 +26,14 @@ export function classIcon(cls: string | null | undefined): string | null {
   return CLASS_ICONS[cls.toUpperCase()] ?? null;
 }
 
+/** Full icon URL for a faction crest (ARF >= 1.9, ArenaAnalytics-derived —
+ * see api/types.ts's Player.faction), or null if unknown/not enriched. */
+export function factionIcon(faction: string | null | undefined): string | null {
+  if (faction === "Alliance") return "https://wow.zamimg.com/images/icons/alliance.png";
+  if (faction === "Horde") return "https://wow.zamimg.com/images/icons/horde.png";
+  return null;
+}
+
 const LETTER_TO_CLASS: Record<string, string> = Object.fromEntries(
   Object.entries(CLASS_LETTER).map(([cls, letter]) => [letter, cls])
 );

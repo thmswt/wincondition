@@ -29,10 +29,16 @@ from analyzer import mistakes as mistakes_mod
 from analyzer import stats as stats_mod
 from analyzer import context as context_mod
 from analyzer import arf as arf_mod
+from analyzer import arena_analytics as arena_analytics_mod
 
 
-def run(path: str):
+def run(path: str, arena_analytics_path: str | None = None):
     replay = replay_mod.build_replay(path)
+    if arena_analytics_path:
+        aa_matches = arena_analytics_mod.load_matches(arena_analytics_path)
+        aa_match = arena_analytics_mod.find_match(aa_matches, replay)
+        if aa_match:
+            arena_analytics_mod.enrich_replay(replay, aa_match)
     engine = state_mod.StateEngine(replay).run()
     arena_events = events_mod.detect_all(replay, engine)
     mistakes = mistakes_mod.detect_mistakes(replay, engine, arena_events)
@@ -108,12 +114,18 @@ def main():
                     help="embed the (large) raw combat log in the ARF file")
     ap.add_argument("--summary", action="store_true",
                     help="print a human-readable digest to stdout")
+    ap.add_argument("--arena-analytics", metavar="PATH", default=None,
+                    help="optional path to the ArenaAnalytics addon's "
+                         "SavedVariables .lua file, to enrich the match with "
+                         "faction/race/rated-or-skirmish/MMR/rating when it "
+                         "correlates (none of this is in the combat log)")
     args = ap.parse_args()
 
     if not os.path.isfile(args.logfile):
         sys.exit(f"error: log file not found: {args.logfile}")
 
-    replay, engine, arena_events, mistakes, statistics, context = run(args.logfile)
+    replay, engine, arena_events, mistakes, statistics, context = run(
+        args.logfile, args.arena_analytics)
 
     if args.summary:
         print_summary(replay, engine, arena_events, mistakes, statistics, context)

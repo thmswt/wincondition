@@ -370,6 +370,11 @@ def _row_to_summary(match_id: str, row: dict) -> dict:
         "mistakeCount": row["mistake_count"],
         "flagged": row["flagged"],
         "notes": row["notes"],
+        "matchType": meta.get("matchType"),
+        "mmr": meta.get("mmr"),
+        "enemyMmr": meta.get("enemyMmr"),
+        "rating": meta.get("rating"),
+        "ratingDelta": meta.get("ratingDelta"),
     }
 
 
@@ -396,6 +401,14 @@ def list_summaries(limit: int | None = None) -> list[dict]:
     one round trip per match — the history/dashboard list endpoints used to
     call `summary()` per id, which made connection-open overhead (see
     connection.py's docstring) the dominant cost of a history-page load.
+
+    Ordered by the match's own played_on/played_at_time (metadata.date/
+    time), not ingested_at — upload/backfill order can differ a lot from
+    play order (a batch-uploaded log, or a match re-ingested later), which
+    made a `limit`-ed call (Dashboard's "recent matches") fetch the wrong
+    matches entirely, not just show the right ones in the wrong order.
+    NULLS LAST so a match with no parseable date (empty log) sorts to the
+    end instead of jumping to the front under DESC's default NULLs-first.
     """
     query = """
         SELECT m.id, m.arf_version, m.metadata, m.flagged, m.notes,
@@ -405,7 +418,9 @@ def list_summaries(limit: int | None = None) -> list[dict]:
             SELECT match_id, count(*) AS mistake_count
             FROM match_mistakes GROUP BY match_id
         ) mc ON mc.match_id = m.id
-        ORDER BY m.ingested_at DESC, m.id
+        ORDER BY m.played_on DESC NULLS LAST,
+                 m.played_at_time DESC NULLS LAST,
+                 m.id DESC
     """
     params: tuple = ()
     if limit is not None:

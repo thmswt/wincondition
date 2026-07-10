@@ -25737,6 +25737,54 @@
     ]
   },
   {
+    "spellID": 20549,
+    "name": "War Stomp",
+    "class": null,
+    "spec": "Any",
+    "category": "Utility",
+    "cooldown": 120.0,
+    "castTime": 0.0,
+    "gcd": 1.5,
+    "gcdCategory": "Normal",
+    "duration": 2,
+    "school": "Physical",
+    "dispelType": null,
+    "mechanic": "Stun",
+    "cost": null,
+    "range": null,
+    "maxTargets": null,
+    "auraProcChance": null,
+    "effects": [
+      "Stun all enemies within 8 yards for 2 sec"
+    ],
+    "flags": [
+      "Is Ability"
+    ],
+    "icon": "spell_nature_earthquake",
+    "important": false,
+    "interrupt": false,
+    "cc": true,
+    "ccKind": "stun",
+    "ccSchool": "physical",
+    "drCategory": "stun",
+    "cooldownCategory": null,
+    "offensive": false,
+    "defensive": false,
+    "burst": false,
+    "immunity": false,
+    "immunityScope": null,
+    "dispel": false,
+    "trinket": false,
+    "cooldownBuff": false,
+    "noise": false,
+    "classSignature": false,
+    "curated": true,
+    "description": "Stuns up to 5 enemies within 8 yds for 2 sec.",
+    "sources": [
+      "manual"
+    ]
+  },
+  {
     "spellID": 131,
     "name": "Water Breathing",
     "class": "SHAMAN",

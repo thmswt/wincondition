@@ -13,7 +13,7 @@ import type {
 } from "../../api/types";
 import { ErrorNote, Spinner } from "../../components/ui";
 import { SpellIcon, TooltipProvider } from "../../components/SpellTooltip";
-import { classColor, clock, powerColor } from "../../lib/wow";
+import { classColor, clock, factionIcon, powerColor } from "../../lib/wow";
 import { classCooldownKit, specDisplayName, COOLDOWN_CATEGORY_ORDER } from "../../lib/specs";
 
 const SPEEDS = [1, 2, 4, 8];
@@ -27,6 +27,27 @@ const TRINKET_REC: SpellRecord = {
   cooldown: 120,
   description:
     "Removes all movement-impairing and loss-of-control effects. Shares a 2 min cooldown.",
+};
+
+// Race (ArenaAnalytics-derived, ARF >= 1.9) -> TBC racial ability name. All
+// ten are already curated in reference/spells.json (icon/cooldown/description
+// come from there, same as any other spell) — matched by name rather than
+// spell id since some (e.g. Troll's Berserking, Orc's Blood Fury) have
+// multiple near-identical id variants across specs/ranks that all share one
+// display name in the combat log. Cross-checked against sArena's TBC-specific
+// racial table (Data/Racials.lua), notably Night Elf's Shadowmeld using the
+// TBC-only 10s-cooldown version, not modern Shadowmeld's 120s.
+const RACIAL_BY_RACE: Record<string, string> = {
+  Human: "Perception",
+  Undead: "Will of the Forsaken",
+  Gnome: "Escape Artist",
+  Dwarf: "Stoneform",
+  Orc: "Blood Fury",
+  Tauren: "War Stomp",
+  Troll: "Berserking",
+  "Blood Elf": "Arcane Torrent",
+  Draenei: "Gift of the Naaru",
+  "Night Elf": "Shadowmeld",
 };
 
 const emptyIndex: SpellIndex = { byId: new Map(), byName: new Map() };
@@ -87,6 +108,10 @@ function ReplayInner({
   const trinketUses = useMemo(
     () => buildTrinketUses(data.arenaEvents, data.castTimeline, spells),
     [data.arenaEvents, data.castTimeline, spells]
+  );
+  const racialUses = useMemo(
+    () => buildRacialUses(data.castTimeline, players, spells),
+    [data.castTimeline, players, spells]
   );
 
   // The header shows a player's full class(+spec) cooldown kit, not just what
@@ -250,6 +275,7 @@ function ReplayInner({
                 spells={spells}
                 cooldowns={cooldownDisplay[p.name] ?? []}
                 trinketOnCd={onCooldown(trinketUses[p.name] ?? [], tNow)}
+                racialOnCd={onCooldown(racialUses[p.name] ?? [], tNow)}
                 tNow={tNow}
               />
             ))}
@@ -291,6 +317,7 @@ function PlayerHeader({
   spells,
   cooldowns,
   trinketOnCd,
+  racialOnCd,
   tNow,
 }: {
   p: Player;
@@ -299,9 +326,12 @@ function PlayerHeader({
   spells: SpellIndex;
   cooldowns: CooldownUse[];
   trinketOnCd: boolean;
+  racialOnCd: boolean;
   tNow: number;
 }) {
   const col = classColor(p.class);
+  const racialName = p.race ? RACIAL_BY_RACE[p.race] : undefined;
+  const racialRec = racialName ? spells.byName.get(racialName.toLowerCase()) : undefined;
   const hp = state?.hp ?? 0;
   const mana = state?.manaPct ?? 0;
   const alive = state?.alive ?? true;
@@ -315,24 +345,46 @@ function PlayerHeader({
       <div className="flex items-start justify-between gap-1">
         <div className="min-w-0">
           <div
-            className="truncate text-[12px] font-bold"
+            className="flex items-center gap-1 truncate text-[12px] font-bold"
             style={{ color: col, opacity: alive ? 1 : 0.4 }}
           >
-            {p.name}
+            {factionIcon(p.faction) && (
+              <img
+                src={factionIcon(p.faction) ?? undefined}
+                alt={p.faction ?? ""}
+                title={p.faction ?? undefined}
+                className="h-[11px] w-[11px] flex-shrink-0 rounded-sm"
+              />
+            )}
+            <span className="truncate">{p.name}</span>
           </div>
-          <div className="font-display text-[9px] text-arena-faint">
+          <div className="truncate font-display text-[9px] text-arena-faint">
             {spec ? `${spec} ${p.class ?? "?"}` : p.class ?? "?"}
+            {p.race && ` · ${p.race}`}
           </div>
         </div>
-        <SpellIcon
-          rec={TRINKET_REC}
-          name="PvP Trinket"
-          size="small"
-          px={20}
-          ring={trinketOnCd ? undefined : "#d9b15a"}
-          dimmed={trinketOnCd}
-          sub={trinketOnCd ? "On cooldown" : "Ready"}
-        />
+        <div className="flex flex-shrink-0 items-start gap-1">
+          <SpellIcon
+            rec={TRINKET_REC}
+            name="PvP Trinket"
+            size="small"
+            px={20}
+            ring={trinketOnCd ? undefined : "#d9b15a"}
+            dimmed={trinketOnCd}
+            sub={trinketOnCd ? "On cooldown" : "Ready"}
+          />
+          {racialName && (
+            <SpellIcon
+              rec={racialRec}
+              name={racialName}
+              size="small"
+              px={20}
+              ring={racialOnCd ? undefined : "#d9b15a"}
+              dimmed={racialOnCd}
+              sub={racialOnCd ? "On cooldown" : "Ready"}
+            />
+          )}
+        </div>
       </div>
 
       {/* HP */}
@@ -556,6 +608,33 @@ function buildTrinketUses(
       );
   }
   for (const c of casts) consider(c.player, c.spellId, c.spell, c.t);
+  return out;
+}
+
+/** Racial-ability cooldown windows per player, keyed by RACIAL_BY_RACE off
+ * each player's ArenaAnalytics-derived race. Only scans castTimeline (not
+ * arenaEvents' COOLDOWN_USED) since racials aren't in the class-cooldown
+ * detection spells.json drives — a plain SPELL_CAST_SUCCESS is all a racial
+ * cast ever produces. */
+function buildRacialUses(
+  casts: CastEvent[],
+  players: Player[],
+  spells: SpellIndex
+): Record<string, [number, number][]> {
+  const racialByPlayer = new Map<string, string>();
+  for (const p of players) {
+    const racial = p.race && RACIAL_BY_RACE[p.race];
+    if (racial) racialByPlayer.set(p.name, racial);
+  }
+  if (racialByPlayer.size === 0) return {};
+
+  const out: Record<string, [number, number][]> = {};
+  for (const c of casts) {
+    const racial = racialByPlayer.get(c.player);
+    if (!racial || c.spell.toLowerCase() !== racial.toLowerCase()) continue;
+    const cooldown = spells.byName.get(racial.toLowerCase())?.cooldown ?? 120;
+    (out[c.player] ??= []).push([c.t, c.t + cooldown]);
+  }
   return out;
 }
 

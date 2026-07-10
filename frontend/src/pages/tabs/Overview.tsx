@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import type { ArfDocument, Player } from "../../api/types";
 import { Panel } from "../../components/ui";
-import { classColor, clock, ironforgeUrl, severityColor } from "../../lib/wow";
+import { classColor, clock, factionIcon, ironforgeUrl, severityColor } from "../../lib/wow";
 
 type Tally = Record<string, number>;
 
@@ -23,9 +23,17 @@ function ScoreRow({
     <div className="grid grid-cols-[1.3fr_1fr_1fr] items-center gap-[10px] border-b border-arena-rowline px-[18px] py-[9px]">
       <div className="min-w-0">
         <div
-          className="truncate text-[13px] font-bold"
+          className="flex items-center gap-[5px] truncate text-[13px] font-bold"
           style={{ color: classColor(p.class) }}
         >
+          {factionIcon(p.faction) && (
+            <img
+              src={factionIcon(p.faction) ?? undefined}
+              alt={p.faction ?? ""}
+              title={p.faction ?? undefined}
+              className="h-[12px] w-[12px] flex-shrink-0 rounded-sm"
+            />
+          )}
           {profileUrl ? (
             <a
               href={profileUrl}
@@ -47,6 +55,7 @@ function ScoreRow({
         </div>
         <div className="font-display text-[10px] text-arena-faint">
           {p.class ?? "?"}
+          {p.race && ` · ${p.race}`}
           {p.diedAt != null && (
             <span className="text-arena-bad"> · died {clock(p.diedAt)}</span>
           )}

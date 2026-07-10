@@ -9,6 +9,7 @@ import { api } from "./client";
 import type {
   ArenaPrinciplesDoc,
   ArfDocument,
+  AppSettings,
   ChatHistory,
   ChatReply,
   ClassGuide,
@@ -356,5 +357,23 @@ export function useStopWatcher() {
   return useMutation({
     mutationFn: () => api.post<WatcherStatus>("/watcher/stop"),
     onSuccess: (s) => qc.setQueryData(["watcher"], s),
+  });
+}
+
+// --- app settings ----------------------------------------------------------
+
+export function useSettings() {
+  return useQuery({
+    queryKey: ["settings"],
+    queryFn: () => api.get<AppSettings>("/settings"),
+  });
+}
+
+export function useUpdateSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (arenaAnalyticsPath: string | null) =>
+      api.put<AppSettings>("/settings", { arenaAnalyticsPath }),
+    onSuccess: (data) => qc.setQueryData(["settings"], data),
   });
 }

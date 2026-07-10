@@ -20,6 +20,7 @@ import {
   applyFilters,
   defaultMatchFilters,
   deriveOptions,
+  sortByDate,
   type CompOption,
   type MatchFilters,
 } from "../lib/filters";
@@ -433,7 +434,7 @@ function MatchRow({ m }: { m: MatchSummary }) {
     <>
     <div
       onClick={() => navigate(`/matches/${m.id}`)}
-      className="group grid min-w-[800px] cursor-pointer grid-cols-[54px_92px_minmax(0,1.6fr)_minmax(0,1fr)_60px_70px_70px] items-center gap-[10px] border-b border-arena-rowline px-4 py-[13px] text-[13px] hover:bg-arena-raised"
+      className="group grid min-w-[980px] cursor-pointer grid-cols-[54px_92px_minmax(0,1.6fr)_minmax(0,1fr)_60px_70px_72px_92px_70px] items-center gap-[10px] border-b border-arena-rowline px-4 py-[13px] text-[13px] hover:bg-arena-raised"
     >
       <div>
         <span
@@ -471,6 +472,33 @@ function MatchRow({ m }: { m: MatchSummary }) {
       </div>
       <div className="font-display text-[12px] text-arena-muted">
         {m.bracket}
+      </div>
+      <div className="font-display text-[12px]">
+        {m.rating != null ? (
+          <>
+            {m.rating}{" "}
+            {m.ratingDelta != null && (
+              <span style={{ color: m.ratingDelta >= 0 ? "#6fae4f" : "#c0392b" }}>
+                {m.ratingDelta >= 0 ? "+" : ""}
+                {m.ratingDelta}
+              </span>
+            )}
+          </>
+        ) : (
+          <span className="text-arena-faint">—</span>
+        )}
+      </div>
+      <div className="font-display text-[12px] text-arena-muted">
+        {m.mmr != null ? (
+          <>
+            {m.mmr}
+            {m.enemyMmr != null && (
+              <span className="text-arena-faint"> / {m.enemyMmr}</span>
+            )}
+          </>
+        ) : (
+          <span className="text-arena-faint">—</span>
+        )}
       </div>
       <div className="flex items-center justify-end gap-1">
         <a
@@ -592,7 +620,7 @@ export default function Matches() {
 
   const options = useMemo(() => deriveOptions(data ?? []), [data]);
   const visible = useMemo(
-    () => applyFilters(data ?? [], filters),
+    () => sortByDate(applyFilters(data ?? [], filters)),
     [data, filters]
   );
   // Filter/page-size changes reset to page 1; a shrinking result set (e.g.
@@ -728,13 +756,15 @@ export default function Matches() {
 
       {data && (
         <div className="overflow-x-auto rounded-xl border border-arena-border bg-arena-panel">
-          <div className="grid min-w-[800px] grid-cols-[54px_92px_minmax(0,1.6fr)_minmax(0,1fr)_60px_70px_70px] gap-[10px] border-b border-arena-border px-4 py-[11px] font-display text-[10px] tracking-[1px] text-arena-faint">
+          <div className="grid min-w-[980px] grid-cols-[54px_92px_minmax(0,1.6fr)_minmax(0,1fr)_60px_70px_72px_92px_70px] gap-[10px] border-b border-arena-border px-4 py-[11px] font-display text-[10px] tracking-[1px] text-arena-faint">
             <div>RESULT</div>
             <div>DATE</div>
             <div>MATCHUP</div>
             <div>MAP</div>
             <div>TIME</div>
             <div>BRKT</div>
+            <div>RATING</div>
+            <div>MMR</div>
             <div />
           </div>
           {data.length === 0 && (

@@ -48,6 +48,11 @@ CREATE TABLE IF NOT EXISTS matches (
     enemy_comp       TEXT,
     winner           TEXT,                        -- Friendly / Enemy
     match_key        TEXT,                        -- metadata.matchKey (ARF >= 1.6); dedup identity
+    match_type       TEXT,                        -- rated / skirmish / wargame (ARF >= 1.9 metadata.matchType, ArenaAnalytics-derived); null unless configured and this match correlates
+    mmr              INTEGER,                     -- own team MMR (ARF >= 1.9 metadata.mmr, ArenaAnalytics-derived)
+    enemy_mmr        INTEGER,                     -- enemy team MMR (ARF >= 1.9 metadata.enemyMmr)
+    rating           INTEGER,                     -- personal ladder rating after this match (ARF >= 1.9 metadata.rating)
+    rating_delta     INTEGER,                     -- rating change from this match (ARF >= 1.9 metadata.ratingDelta)
     metadata         JSONB NOT NULL,              -- full metadata block (fidelity)
     coaching_context JSONB,                       -- Stage-5 context (LLM input)
     prompt           TEXT,                        -- Stage-6 prompt, if written
@@ -75,7 +80,8 @@ CREATE TABLE IF NOT EXISTS match_players (
     left_at      DOUBLE PRECISION,                -- seconds, voluntary departure (ARF >= 1.5 player.leftAt)
     server       TEXT,                            -- realm (ARF >= 1.7 player.server); null pre-1.7 / same-realm logs
     spec         TEXT,                            -- spec id, e.g. "restoration" (ARF >= 1.8 player.spec); null if no signal fired
-    faction      TEXT,                            -- Alliance/Horde; not yet derivable from the log - reserved for later integration
+    faction      TEXT,                            -- Alliance/Horde (ARF >= 1.9 player.faction, from the optional ArenaAnalytics addon source - not derivable from the combat log itself); null unless configured and this match correlates
+    race         TEXT,                            -- e.g. "Night Elf" (ARF >= 1.9 player.race, same ArenaAnalytics source as faction)
     PRIMARY KEY (match_id, player_guid)
 );
 

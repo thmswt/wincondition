@@ -33,4 +33,10 @@ context built in Stage 5.
 #        spec-signature casts/auras, first-hit-wins, mirrors class
 #        inference); mistakes.py's cooldown-kit rules now narrow by spec
 #        when known.
-ARF_VERSION = "1.8"
+# 1.9 — added roster player.faction/.race and metadata.matchType/mmr/
+#        enemyMmr/rating/ratingDelta, from the optional ArenaAnalytics addon
+#        SavedVariables data source (analyzer/arena_analytics.py) - none of
+#        this is derivable from the combat log itself. Null unless the
+#        ArenaAnalytics path is configured and this match correlates
+#        confidently against a recorded entry.
+ARF_VERSION = "1.9"

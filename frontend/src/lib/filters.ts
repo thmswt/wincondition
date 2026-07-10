@@ -126,3 +126,18 @@ export function applyFilters(
       inDateRange(m, f)
   );
 }
+
+/** "YYYY-MM-DDTHH:MM", sortable lexically the same as chronologically — the
+ * match's actual in-game date/time, not when it happened to be uploaded/
+ * ingested. Matches with no parseable date sort last (not guessed). */
+function sortKey(m: MatchSummary): string {
+  if (!m.date) return "";
+  return `${m.date}T${m.time ?? "00:00"}`;
+}
+
+/** Most recent match first, by the match's own date/time — independent of
+ * upload/ingestion order (store.list_ids() orders by ingested_at/mtime,
+ * which can differ from play order for a batch-uploaded log or a backfill). */
+export function sortByDate(matches: MatchSummary[]): MatchSummary[] {
+  return [...matches].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+}
