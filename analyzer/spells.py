@@ -188,9 +188,10 @@ def is_burst(spell_name: str | None) -> bool:
     return _flag(spell_name, "burst")
 
 
-# --- trinkets / racials that break CC --------------------------------------
+# --- trinkets (PvP trinket item procs only - NOT racials like Will of the
+# Forsaken, which has its own independent cooldown; see reference/spells.json)
 # A few well-known PvP-trinket ids that may not resolve to a named DB record.
-TRINKET_SPELL_IDS = {7744, 42292, 5784}  # WotF, generic PvP trinket, (varies)
+TRINKET_SPELL_IDS = {42292, 5784}  # generic PvP trinket ids (varies)
 # Every TBC PvP trinket shares this cooldown; used by mistakes.py to work out
 # whether a trinket was actually available at a given moment.
 TRINKET_COOLDOWN_SECONDS = 120.0

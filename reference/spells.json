@@ -26138,7 +26138,7 @@
     "immunity": false,
     "immunityScope": null,
     "dispel": false,
-    "trinket": true,
+    "trinket": false,
     "cooldownBuff": false,
     "noise": false,
     "classSignature": false,
