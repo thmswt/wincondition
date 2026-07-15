@@ -33,17 +33,24 @@ def valid_id(match_id: str) -> bool:
     return bool(_ID_RE.match(match_id)) and ".." not in match_id
 
 
-def list_ids() -> list[str]:
-    """All known match ids, newest first by ingest time."""
+def list_ids(user_id: str) -> list[str]:
+    """All of this user's known match ids, newest first by ingest time."""
     with connection.connect() as conn, conn.cursor() as cur:
-        cur.execute("SELECT id FROM matches ORDER BY ingested_at DESC, id")
+        cur.execute(
+            "SELECT id FROM matches WHERE user_id = %s ORDER BY ingested_at DESC, id",
+            (user_id,),
+        )
         return [row[0] for row in cur.fetchall()]
 
 
-def find_by_key(key: str) -> str | None:
-    """Match id already stored under this matchKey (ARF >= 1.6), or None."""
+def find_by_key(key: str, user_id: str) -> str | None:
+    """This user's match id already stored under this matchKey (ARF >= 1.6),
+    or None. Dedup is scoped per-user (matches_user_match_key_idx)."""
     with connection.connect() as conn, conn.cursor() as cur:
-        cur.execute("SELECT id FROM matches WHERE match_key = %s", (key,))
+        cur.execute(
+            "SELECT id FROM matches WHERE match_key = %s AND user_id = %s",
+            (key, user_id),
+        )
         row = cur.fetchone()
         return row[0] if row else None
 
@@ -199,13 +206,15 @@ def _mistakes(cur, match_id: str) -> list[dict]:
     return [dict(r) for r in cur.fetchall()]
 
 
-def load_arf(match_id: str) -> dict:
-    """Full ARF document, reconstructed from the DB. MatchNotFound if absent."""
+def load_arf(match_id: str, user_id: str) -> dict:
+    """Full ARF document, reconstructed from the DB. MatchNotFound if absent
+    or not owned by `user_id` (identical error either way - avoids leaking
+    existence of another user's match)."""
     with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             "SELECT arf_version, metadata, coaching_context FROM matches "
-            "WHERE id = %s",
-            (match_id,),
+            "WHERE id = %s AND user_id = %s",
+            (match_id, user_id),
         )
         head = cur.fetchone()
         if head is None:
@@ -224,7 +233,8 @@ def load_arf(match_id: str) -> dict:
 
 
 def load_replay(
-    match_id: str, t_from: float | None = None, t_to: float | None = None
+    match_id: str, user_id: str,
+    t_from: float | None = None, t_to: float | None = None
 ) -> dict:
     """Replay-scrubber payload (state snapshots/arena events/cast timeline plus
     the small cooldown/purge timelines), optionally windowed to [t_from, t_to]
@@ -245,8 +255,8 @@ def load_replay(
     with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             "SELECT arf_version, metadata, coaching_context FROM matches "
-            "WHERE id = %s",
-            (match_id,),
+            "WHERE id = %s AND user_id = %s",
+            (match_id, user_id),
         )
         head = cur.fetchone()
         if head is None:
@@ -266,22 +276,26 @@ def load_replay(
         }
 
 
-def load_prompt(match_id: str) -> str | None:
+def load_prompt(match_id: str, user_id: str) -> str | None:
     """The Stage-6 LLM prompt stored with the match, if any."""
     with connection.connect() as conn, conn.cursor() as cur:
-        cur.execute("SELECT prompt FROM matches WHERE id = %s", (match_id,))
+        cur.execute(
+            "SELECT prompt FROM matches WHERE id = %s AND user_id = %s",
+            (match_id, user_id),
+        )
         row = cur.fetchone()
         return row[0] if row else None
 
 
-def save(match_id: str, doc: dict, prompt: str | None = None) -> None:
+def save(match_id: str, doc: dict, user_id: str, prompt: str | None = None) -> None:
     """Ingest an ARF document into the DB (idempotent, replaces the match)."""
     with connection.connect() as conn:
-        _ingest.load(conn, match_id, doc, prompt)
+        _ingest.load(conn, match_id, doc, prompt=prompt, user_id=user_id)
 
 
-def delete(match_id: str) -> None:
-    """Remove a match from every table. Raises MatchNotFound if absent.
+def delete(match_id: str, user_id: str) -> None:
+    """Remove a match from every table. Raises MatchNotFound if absent or not
+    owned by `user_id`.
 
     Relational children cascade off the matches row; the hypertables carry
     match_id as a plain column (no FK), so clear those explicitly — same as the
@@ -290,17 +304,29 @@ def delete(match_id: str) -> None:
     with connection.connect() as conn, conn.cursor() as cur:
         for table in ("state_snapshots", "arena_events", "cast_timeline"):
             cur.execute(f"DELETE FROM {table} WHERE match_id = %s", (match_id,))
-        cur.execute("DELETE FROM matches WHERE id = %s", (match_id,))
+        cur.execute(
+            "DELETE FROM matches WHERE id = %s AND user_id = %s",
+            (match_id, user_id),
+        )
         if cur.rowcount == 0:
             raise MatchNotFound(match_id)
 
 
-def save_report(match_id: str, report: dict) -> None:
+def _assert_owned(cur, match_id: str, user_id: str) -> None:
+    cur.execute(
+        "SELECT 1 FROM matches WHERE id = %s AND user_id = %s", (match_id, user_id)
+    )
+    if cur.fetchone() is None:
+        raise MatchNotFound(match_id)
+
+
+def save_report(match_id: str, user_id: str, report: dict) -> None:
     """Cache a coaching report in match_summaries (embedding left NULL until RAG).
 
     kind='coaching_report'; one per match (upsert). Cascades off the match row.
     """
     with connection.connect() as conn, conn.cursor() as cur:
+        _assert_owned(cur, match_id, user_id)
         cur.execute(
             """
             INSERT INTO match_summaries (match_id, kind, content)
@@ -312,9 +338,10 @@ def save_report(match_id: str, report: dict) -> None:
         )
 
 
-def load_report(match_id: str) -> dict | None:
+def load_report(match_id: str, user_id: str) -> dict | None:
     """The cached coaching report for a match, or None if not generated yet."""
     with connection.connect() as conn, conn.cursor() as cur:
+        _assert_owned(cur, match_id, user_id)
         cur.execute(
             "SELECT content FROM match_summaries "
             "WHERE match_id = %s AND kind = 'coaching_report'",
@@ -324,11 +351,14 @@ def load_report(match_id: str) -> dict | None:
     return json.loads(row[0]) if row else None
 
 
-def load_annotation(match_id: str) -> dict:
+def load_annotation(match_id: str, user_id: str) -> dict:
     """The user's review flag/notes for a match (`matches.flagged`/`notes` —
     not ARF-derived, preserved across re-ingest by `db/load_arf.py`)."""
     with connection.connect() as conn, conn.cursor() as cur:
-        cur.execute("SELECT flagged, notes FROM matches WHERE id = %s", (match_id,))
+        cur.execute(
+            "SELECT flagged, notes FROM matches WHERE id = %s AND user_id = %s",
+            (match_id, user_id),
+        )
         row = cur.fetchone()
         if row is None:
             raise MatchNotFound(match_id)
@@ -336,19 +366,20 @@ def load_annotation(match_id: str) -> dict:
 
 
 def save_annotation(
-    match_id: str, flagged: bool | None, notes: str | None
+    match_id: str, user_id: str, flagged: bool | None, notes: str | None
 ) -> dict:
     """Merge-update the review flag/notes for a match. Unset fields keep their
     current value."""
-    current = load_annotation(match_id)  # also validates the match exists
+    current = load_annotation(match_id, user_id)  # also validates ownership
     if flagged is not None:
         current["flagged"] = flagged
     if notes is not None:
         current["notes"] = notes
     with connection.connect() as conn, conn.cursor() as cur:
         cur.execute(
-            "UPDATE matches SET flagged = %s, notes = %s WHERE id = %s",
-            (current["flagged"], current["notes"], match_id),
+            "UPDATE matches SET flagged = %s, notes = %s "
+            "WHERE id = %s AND user_id = %s",
+            (current["flagged"], current["notes"], match_id, user_id),
         )
     return current
 
@@ -378,7 +409,7 @@ def _row_to_summary(match_id: str, row: dict) -> dict:
     }
 
 
-def summary(match_id: str) -> dict:
+def summary(match_id: str, user_id: str) -> dict:
     """Lightweight match summary for list views — from metadata, no snapshots."""
     with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
@@ -386,9 +417,9 @@ def summary(match_id: str) -> dict:
             SELECT m.arf_version, m.metadata, m.flagged, m.notes,
                    (SELECT count(*) FROM match_mistakes mm WHERE mm.match_id = m.id)
                        AS mistake_count
-            FROM matches m WHERE m.id = %s
+            FROM matches m WHERE m.id = %s AND m.user_id = %s
             """,
-            (match_id,),
+            (match_id, user_id),
         )
         row = cur.fetchone()
         if row is None:
@@ -396,7 +427,7 @@ def summary(match_id: str) -> dict:
     return _row_to_summary(match_id, row)
 
 
-def list_summaries(limit: int | None = None) -> list[dict]:
+def list_summaries(user_id: str, limit: int | None = None) -> list[dict]:
     """Every (or the newest `limit`) match summaries in one query, instead of
     one round trip per match — the history/dashboard list endpoints used to
     call `summary()` per id, which made connection-open overhead (see
@@ -418,21 +449,22 @@ def list_summaries(limit: int | None = None) -> list[dict]:
             SELECT match_id, count(*) AS mistake_count
             FROM match_mistakes GROUP BY match_id
         ) mc ON mc.match_id = m.id
+        WHERE m.user_id = %s
         ORDER BY m.played_on DESC NULLS LAST,
                  m.played_at_time DESC NULLS LAST,
                  m.id DESC
     """
-    params: tuple = ()
+    params: tuple = (user_id,)
     if limit is not None:
         query += " LIMIT %s"
-        params = (limit,)
+        params = (user_id, limit)
     with connection.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute(query, params)
         rows = cur.fetchall()
     return [_row_to_summary(row["id"], row) for row in rows]
 
 
-def stats() -> dict:
+def stats(user_id: str) -> dict:
     """Dashboard aggregate: match count, win/loss/unknown, avg mistakes/game.
 
     A single live aggregate query, not a materialized/rollup table — this
@@ -457,7 +489,9 @@ def stats() -> dict:
                 SELECT match_id, count(*) AS mistake_count
                 FROM match_mistakes GROUP BY match_id
             ) mc ON mc.match_id = m.id
-            """
+            WHERE m.user_id = %s
+            """,
+            (user_id,),
         )
         row = cur.fetchone()
     total = row["total"] or 0

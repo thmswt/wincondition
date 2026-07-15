@@ -10,6 +10,13 @@ Both backends expose the identical surface — valid_id, list_ids, load_arf,
 load_prompt, save, summary, stats, MatchNotFound — and serve the same ARF
 payload, so swapping is a single env var with no route/handler changes
 (ARCHITECTURE.md: "only the repository layer behind it swaps").
+
+Every function below now takes a `user_id` parameter (Phase A multi-tenancy,
+remote_client_architecture.md §2): `store_pg` enforces it — every query is
+scoped/ownership-checked, so one user can never read or mutate another's
+match. `store_file` accepts and ignores it — dev/offline-only, never
+multi-tenant, matching `store_file.py`'s own docstring. Hosted deployment
+always runs `ARENACOACH_STORAGE=postgres`.
 """
 
 from __future__ import annotations

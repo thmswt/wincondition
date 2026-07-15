@@ -237,6 +237,20 @@ export interface ArfDocument {
   annotation: MatchAnnotation;
 }
 
+/** GET /health — liveness + where the backend is reading data from. */
+export interface HealthStatus {
+  status: string;
+  version: string;
+  outDir: string;
+  spellsDb: boolean;
+  classesDb: boolean;
+  /** False when ARENACOACH_STORAGE=postgres - the watcher tails a
+   * server-local filesystem path, so hosted/multi-tenant deployment doesn't
+   * mount /watcher/* at all (see backend/app/main.py). The frontend should
+   * hide/disable watcher UI rather than poll a route that 404s. */
+  watcherEnabled: boolean;
+}
+
 /** GET /watcher/status — live combat-log watcher state for the UI badge. */
 export interface WatcherStatus {
   state: "offline" | "online" | "recording";
@@ -429,4 +443,36 @@ export interface AppSettings {
    * if not configured (faction/race/rated-or-skirmish/MMR/rating enrichment
    * is simply off). */
   arenaAnalyticsPath: string | null;
+}
+
+// --- auth (GET /auth/me, POST /auth/signup|login, /auth/api-keys) --------
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  /** Optional - doubles as "your WoW character name" for Comps personalization. */
+  displayName: string | null;
+  /** Both best-effort, inferred from the player's own analyzed matches
+   * (backend/app/comps.py: player_profile) keyed on displayName. Null if
+   * displayName is unset, mistyped, or no matches reference it yet.
+   * characterRealm is the raw "Realm-REGION" form (e.g. "Thunderstrike-EU",
+   * ARF >= 1.7 player.server) - format for display at the call site. */
+  characterClass: string | null;
+  characterRealm: string | null;
+}
+
+export interface ApiKeySummary {
+  id: string;
+  label: string | null;
+  /** First ~12 chars, safe to display - never enough to brute-force. */
+  keyPrefix: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  /** Soft-revoke timestamp; null means still active. */
+  revokedAt: string | null;
+}
+
+/** POST /auth/api-keys response — the raw key is present only here, once. */
+export interface ApiKeyCreated extends ApiKeySummary {
+  key: string;
 }

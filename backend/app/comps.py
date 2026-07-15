@@ -201,28 +201,37 @@ def _friendly_player(summary: dict, target: str) -> dict | None:
     )
 
 
-def player_profile(player: str) -> tuple[bool, str | None]:
-    """Whether `player` is a friendly-team player in any analyzed match, and
-    their most-common observed class (across all brackets)."""
+def player_profile(player: str, user_id: str) -> tuple[bool, str | None, str | None]:
+    """Whether `player` is a friendly-team player in any of `user_id`'s
+    analyzed matches, their most-common observed class, and their
+    most-common observed realm (`player.server`, ARF >= 1.7 - null if every
+    match was same-realm and never carried a realm suffix) - all across all
+    brackets. Scoped to the requesting user's own matches only - a stranger's
+    typed-in name must never scan another user's private match data."""
     target = _short_name(player).strip().lower()
     if not target:
-        return False, None
+        return False, None, None
     found = False
     classes: Counter = Counter()
-    for match_id in store.list_ids():
-        me = _friendly_player(store.summary(match_id), target)
+    realms: Counter = Counter()
+    for match_id in store.list_ids(user_id):
+        me = _friendly_player(store.summary(match_id, user_id), target)
         if me is None:
             continue
         found = True
         if me.get("class"):
             classes[me["class"]] += 1
+        if me.get("server"):
+            realms[me["server"]] += 1
     inferred_class = classes.most_common(1)[0][0] if classes else None
-    return found, inferred_class
+    inferred_realm = realms.most_common(1)[0][0] if realms else None
+    return found, inferred_class, inferred_realm
 
 
-def player_rollups(player: str, bracket: str) -> dict[str, dict]:
-    """comp code -> {"wins", "losses"}, tallied only from matches in `bracket`
-    where `player` is a friendly-team player. Empty if there are none.
+def player_rollups(player: str, bracket: str, user_id: str) -> dict[str, dict]:
+    """comp code -> {"wins", "losses"}, tallied only from `user_id`'s own
+    matches in `bracket` where `player` is a friendly-team player. Empty if
+    there are none.
 
     Note: comp codes are class-only (the analyzer doesn't detect specs), so two
     tier-list rows that share a class pair but differ by spec (e.g. Rogue/Disc
@@ -233,8 +242,8 @@ def player_rollups(player: str, bracket: str) -> dict[str, dict]:
     rollups: dict[str, dict] = {}
     if not target:
         return rollups
-    for match_id in store.list_ids():
-        s = store.summary(match_id)
+    for match_id in store.list_ids(user_id):
+        s = store.summary(match_id, user_id)
         if s.get("bracket") != bracket:
             continue
         if _friendly_player(s, target) is None:

@@ -19,3 +19,8 @@ pgvector==0.3.6
 # tier. coach.py shells out to the Claude Code CLI rather than an SDK, so
 # this is manual instrumentation, not auto-instrumentation.
 langfuse==4.13.2
+
+# Web login + API keys (backend/app/auth.py, routers/auth.py).
+PyJWT==2.10.1          # signs/verifies the web-session cookie
+bcrypt==4.2.1          # password hashing (slow-by-design, unlike API keys)
+email-validator==2.2.0 # pydantic EmailStr validation in signup/login models

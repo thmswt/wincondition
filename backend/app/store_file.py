@@ -7,6 +7,12 @@ module that touches the filesystem for match data; the Postgres backend
 
 Reads are cached by (path, mtime) so repeatedly serving the same large ARF (the
 sample has 1,553 snapshots) doesn't re-parse JSON every request.
+
+**Dev/offline-only. Never multi-tenant** — every function below accepts the
+same `user_id` parameter `store_pg.py`'s versions enforce, purely so
+`store.py` stays a bare passthrough regardless of backend; here it's simply
+ignored (every match is visible regardless of who's asking). Hosted
+deployment always runs `ARENACOACH_STORAGE=postgres`.
 """
 
 from __future__ import annotations
@@ -58,7 +64,7 @@ def _load_cached(path_str: str, mtime: float) -> dict:
         return json.load(fh)
 
 
-def list_ids() -> list[str]:
+def list_ids(user_id: str) -> list[str]:
     """All known match ids, newest first by file modification time."""
     paths = sorted(
         config.OUT_DIR.glob(f"*{_ARF_SUFFIX}"),
@@ -68,7 +74,7 @@ def list_ids() -> list[str]:
     return [p.name[: -len(_ARF_SUFFIX)] for p in paths]
 
 
-def load_arf(match_id: str) -> dict:
+def load_arf(match_id: str, user_id: str) -> dict:
     """Full ARF document for a match. Raises MatchNotFound if absent."""
     path = _arf_path(match_id)
     if not path.is_file():
@@ -77,13 +83,14 @@ def load_arf(match_id: str) -> dict:
 
 
 def load_replay(
-    match_id: str, t_from: float | None = None, t_to: float | None = None
+    match_id: str, user_id: str,
+    t_from: float | None = None, t_to: float | None = None
 ) -> dict:
     """Replay-scrubber payload, optionally windowed to [t_from, t_to] ARF
     seconds (mirrors store_pg.py's Timescale-backed version). The file backend
     already holds the whole cached ARF in memory, so the window is just a
     Python-side filter here rather than a pushed-down SQL range."""
-    doc = load_arf(match_id)
+    doc = load_arf(match_id, user_id)
     ctx = doc.get("coachingContext") or {}
 
     def in_range(entry: dict) -> bool:
@@ -101,7 +108,7 @@ def load_replay(
     }
 
 
-def load_prompt(match_id: str) -> str | None:
+def load_prompt(match_id: str, user_id: str) -> str | None:
     """The Stage-6 LLM prompt text, if it was written alongside the ARF."""
     path = _prompt_path(match_id)
     if not path.is_file():
@@ -109,7 +116,7 @@ def load_prompt(match_id: str) -> str | None:
     return path.read_text(encoding="utf-8")
 
 
-def save(match_id: str, doc: dict, prompt: str | None = None) -> None:
+def save(match_id: str, doc: dict, user_id: str, prompt: str | None = None) -> None:
     """Persist an ARF document (and optional prompt) under the out dir."""
     with open(_arf_path(match_id), "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=2, ensure_ascii=False)
@@ -118,19 +125,19 @@ def save(match_id: str, doc: dict, prompt: str | None = None) -> None:
     match_index.record(doc.get("metadata", {}).get("matchKey"), match_id)
 
 
-def find_by_key(key: str) -> str | None:
+def find_by_key(key: str, user_id: str) -> str | None:
     """Match id already stored under this matchKey (ARF >= 1.6), or None."""
     return match_index.lookup(key)
 
 
-def save_report(match_id: str, report: dict) -> None:
+def save_report(match_id: str, user_id: str, report: dict) -> None:
     """Cache a coaching report next to the ARF (`<id>.coaching.json`)."""
     _report_path(match_id).write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
 
-def load_report(match_id: str) -> dict | None:
+def load_report(match_id: str, user_id: str) -> dict | None:
     """The cached coaching report for a match, or None if not generated yet."""
     path = _report_path(match_id)
     if not path.is_file():
@@ -138,7 +145,7 @@ def load_report(match_id: str) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def delete(match_id: str) -> None:
+def delete(match_id: str, user_id: str) -> None:
     """Remove a match's ARF + prompt + report files. MatchNotFound if absent."""
     path = _arf_path(match_id)
     if not path.is_file():
@@ -151,7 +158,7 @@ def delete(match_id: str) -> None:
     match_index.remove(match_id)
 
 
-def load_annotation(match_id: str) -> dict:
+def load_annotation(match_id: str, user_id: str) -> dict:
     """The user's review flag/notes for a match — not ARF-derived, so kept in
     a sidecar file (`<id>.notes.json`) untouched by re-analysis/re-ingest.
     MatchNotFound if the match itself doesn't exist (mirrors store_pg.py)."""
@@ -168,11 +175,11 @@ def load_annotation(match_id: str) -> dict:
 
 
 def save_annotation(
-    match_id: str, flagged: bool | None, notes: str | None
+    match_id: str, user_id: str, flagged: bool | None, notes: str | None
 ) -> dict:
     """Merge-update the review flag/notes for a match. Unset fields keep their
     current value."""
-    current = load_annotation(match_id)  # also validates the match exists
+    current = load_annotation(match_id, user_id)  # also validates the match exists
     if flagged is not None:
         current["flagged"] = flagged
     if notes is not None:
@@ -183,11 +190,11 @@ def save_annotation(
     return current
 
 
-def summary(match_id: str) -> dict:
+def summary(match_id: str, user_id: str) -> dict:
     """Lightweight match summary for list views — metadata only, no snapshots."""
-    doc = load_arf(match_id)
+    doc = load_arf(match_id, user_id)
     meta = doc.get("metadata", {})
-    ann = load_annotation(match_id)
+    ann = load_annotation(match_id, user_id)
     return {
         "id": match_id,
         "version": doc.get("version"),
@@ -220,7 +227,7 @@ def _played_sort_key(s: dict) -> str:
     return f"{s['date']}T{s.get('time') or '00:00'}"
 
 
-def list_summaries(limit: int | None = None) -> list[dict]:
+def list_summaries(user_id: str, limit: int | None = None) -> list[dict]:
     """Every (or the newest `limit`) match summaries, newest first by the
     match's own date/time (metadata.date/time) — not file mtime/upload
     order, which can differ a lot from play order (a batch-uploaded log, or
@@ -228,14 +235,14 @@ def list_summaries(limit: int | None = None) -> list[dict]:
     needs every file's metadata to sort correctly, so a `limit`-ed call
     still reads the whole match list here — same accepted full-scan
     tradeoff as stats() below on this backend."""
-    summaries = [summary(mid) for mid in list_ids()]
+    summaries = [summary(mid, user_id) for mid in list_ids(user_id)]
     summaries.sort(key=_played_sort_key, reverse=True)
     if limit is not None:
         summaries = summaries[:limit]
     return summaries
 
 
-def stats() -> dict:
+def stats(user_id: str) -> dict:
     """Dashboard aggregate: match count, win/loss/unknown, avg mistakes/game.
 
     No index to push this down to on the file backend (each match is its own
@@ -245,8 +252,8 @@ def stats() -> dict:
     """
     total = wins = losses = unknown = 0
     mistake_sum = 0
-    for match_id in list_ids():
-        s = summary(match_id)
+    for match_id in list_ids(user_id):
+        s = summary(match_id, user_id)
         total += 1
         mistake_sum += s.get("mistakeCount") or 0
         winner = str(s.get("winner") or "").lower()

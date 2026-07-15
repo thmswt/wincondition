@@ -1,24 +1,23 @@
-import { useComps } from "../api/hooks";
+import { useAuth, useComps } from "../api/hooks";
 import type { CompTierEntry } from "../api/types";
 import { ClassGlyph, ErrorNote, PageHeader, Panel, Spinner } from "../components/ui";
-import { useMockLogin } from "../lib/mockAuth";
 
 // Reference library of arena comps: db/files/tier_lists/*.md (default per-bracket lists;
-// a class-specific list is used instead once logged in, if one exists for that
-// class - see backend/app/comps.py). Win/loss rollups only appear once logged
-// in and only cover matches where the detected player is on the friendly side.
-// Login itself is toggled from the sidebar identity, not here.
+// a class-specific list is used instead if one exists for the logged-in user's
+// class - see backend/app/comps.py). Win/loss rollups only appear if the
+// account's character name (set at signup) is found in its own analyzed
+// match history.
 export default function Comps() {
-  const { player, loggedIn } = useMockLogin();
+  const { data: user } = useAuth();
 
   return (
     <div className="h-screen overflow-auto px-8 py-6">
       <PageHeader
         title="Comps"
-        subtitle="Reference tier lists for TBC arena — log in (bottom of the sidebar) to see your own class list and win/loss record."
+        subtitle="Reference tier lists for TBC arena — set your character name at signup to see your own class list and win/loss record."
       />
-      <BracketSection bracket="2v2" player={loggedIn ? player : null} />
-      <BracketSection bracket="3v3" player={loggedIn ? player : null} />
+      <BracketSection bracket="2v2" player={user?.displayName ?? null} />
+      <BracketSection bracket="3v3" player={user?.displayName ?? null} />
     </div>
   );
 }

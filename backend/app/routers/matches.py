@@ -11,27 +11,30 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import (APIRouter, BackgroundTasks, HTTPException, Query,
-                      Response, UploadFile)
+from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
+                      Query, Response, UploadFile)
 from pydantic import BaseModel
 
-from .. import (analysis, brain, chat, coach, config, embeddings, jobs,
+from .. import (analysis, auth, brain, chat, coach, config, embeddings, jobs,
                 observability, rag, store)
 
 router = APIRouter(prefix="/matches", tags=["matches"])
 
 
-def _require_match(match_id: str) -> dict:
+def _require_match(match_id: str, user_id: str) -> dict:
     if not store.valid_id(match_id):
         raise HTTPException(status_code=400, detail="invalid match id")
     try:
-        return store.load_arf(match_id)
+        return store.load_arf(match_id, user_id)
     except store.MatchNotFound:
         raise HTTPException(status_code=404, detail=f"no match '{match_id}'")
 
 
 @router.get("")
-def list_matches(limit: int | None = Query(None, ge=1)) -> list[dict]:
+def list_matches(
+    limit: int | None = Query(None, ge=1),
+    user: auth.User = Depends(auth.get_current_user),
+) -> list[dict]:
     """Match summaries (metadata only) for Dashboard / History views.
 
     One batched query (Postgres) / one file-list pass, not one summary()
@@ -40,12 +43,13 @@ def list_matches(limit: int | None = Query(None, ge=1)) -> list[dict]:
     "recent matches"); omit it for the full list (Matches.tsx's history
     page, which paginates/filters client-side over everything).
     """
-    return store.list_summaries(limit=limit)
+    return store.list_summaries(user.id, limit=limit)
 
 
 @router.post("", status_code=202)
 async def upload_match(
-    file: UploadFile, background: BackgroundTasks
+    file: UploadFile, background: BackgroundTasks,
+    user: auth.User = Depends(auth.get_current_user),
 ) -> dict:
     """Upload a raw WoWCombatLog.txt; analysis runs in the background.
 
@@ -58,25 +62,31 @@ async def upload_match(
     data = await file.read()
     log_path.write_bytes(data)
 
-    jobs.create(job_id)
+    jobs.create(job_id, user.id)
     background.add_task(jobs.run, job_id, str(log_path))
     return {"jobId": job_id, "status": "pending"}
 
 
 @router.get("/jobs/{job_id}")
-def job_status(job_id: str) -> dict:
-    """Poll an ingestion job. 404 once the process restarts (in-memory store)."""
+def job_status(
+    job_id: str, user: auth.User = Depends(auth.get_current_user)
+) -> dict:
+    """Poll an ingestion job. 404 once the process restarts (in-memory store),
+    or if the job belongs to a different user (existence hidden, same as a
+    match id)."""
     job = jobs.get(job_id)
-    if job is None:
+    if job is None or job.user_id != user.id:
         raise HTTPException(status_code=404, detail="unknown job")
     return job.as_dict()
 
 
 @router.get("/{match_id}")
-def get_match(match_id: str) -> dict:
+def get_match(
+    match_id: str, user: auth.User = Depends(auth.get_current_user)
+) -> dict:
     """Full ARF document, plus the user's review flag/notes annotation."""
-    doc = _require_match(match_id)
-    return {**doc, "annotation": store.load_annotation(match_id)}
+    doc = _require_match(match_id, user.id)
+    return {**doc, "annotation": store.load_annotation(match_id, user.id)}
 
 
 class AnnotationUpdate(BaseModel):
@@ -87,19 +97,24 @@ class AnnotationUpdate(BaseModel):
 
 
 @router.patch("/{match_id}")
-def update_annotation(match_id: str, body: AnnotationUpdate) -> dict:
+def update_annotation(
+    match_id: str, body: AnnotationUpdate,
+    user: auth.User = Depends(auth.get_current_user),
+) -> dict:
     """Set the review flag and/or coaching notes for a match (not ARF data —
     preserved across re-ingest of the same match)."""
     if not store.valid_id(match_id):
         raise HTTPException(status_code=400, detail="invalid match id")
     try:
-        return store.save_annotation(match_id, body.flagged, body.notes)
+        return store.save_annotation(match_id, user.id, body.flagged, body.notes)
     except store.MatchNotFound:
         raise HTTPException(status_code=404, detail=f"no match '{match_id}'")
 
 
 @router.delete("/{match_id}", status_code=204)
-def delete_match(match_id: str) -> Response:
+def delete_match(
+    match_id: str, user: auth.User = Depends(auth.get_current_user)
+) -> Response:
     """Remove a match from every backing table/file. 404 if it doesn't exist.
 
     Returns a bodyless 204 — a Response return type tells FastAPI not to declare
@@ -108,7 +123,7 @@ def delete_match(match_id: str) -> Response:
     if not store.valid_id(match_id):
         raise HTTPException(status_code=400, detail="invalid match id")
     try:
-        store.delete(match_id)
+        store.delete(match_id, user.id)
     except store.MatchNotFound:
         raise HTTPException(status_code=404, detail=f"no match '{match_id}'")
     return Response(status_code=204)
@@ -120,6 +135,7 @@ def get_replay(
     from_: float | None = Query(None, alias="from", ge=0,
                                  description="ARF seconds from gate-open"),
     to: float | None = Query(None, ge=0, description="ARF seconds from gate-open"),
+    user: auth.User = Depends(auth.get_current_user),
 ) -> dict:
     """Everything the Replay scrubber needs: snapshots, events, timelines.
 
@@ -134,21 +150,25 @@ def get_replay(
     if from_ is not None and to is not None and from_ > to:
         raise HTTPException(status_code=400, detail="'from' must be <= 'to'")
     try:
-        return store.load_replay(match_id, from_, to)
+        return store.load_replay(match_id, user.id, from_, to)
     except store.MatchNotFound:
         raise HTTPException(status_code=404, detail=f"no match '{match_id}'")
 
 
 @router.get("/{match_id}/mistakes")
-def get_mistakes(match_id: str) -> list[dict]:
+def get_mistakes(
+    match_id: str, user: auth.User = Depends(auth.get_current_user)
+) -> list[dict]:
     """Detected mistakes (severity/confidence/evidence)."""
-    return _require_match(match_id).get("mistakes", [])
+    return _require_match(match_id, user.id).get("mistakes", [])
 
 
 @router.get("/{match_id}/statistics")
-def get_statistics(match_id: str) -> dict:
+def get_statistics(
+    match_id: str, user: auth.User = Depends(auth.get_current_user)
+) -> dict:
     """Stage-5 tallies for the Overview tab."""
-    return _require_match(match_id).get("statistics", {})
+    return _require_match(match_id, user.id).get("statistics", {})
 
 
 def _ctx_with_matchup_knowledge(ctx: dict, doc: dict) -> dict:
@@ -164,7 +184,9 @@ def _ctx_with_matchup_knowledge(ctx: dict, doc: dict) -> dict:
 
 
 @router.get("/{match_id}/coaching")
-def get_coaching(match_id: str) -> dict:
+def get_coaching(
+    match_id: str, user: auth.User = Depends(auth.get_current_user)
+) -> dict:
     """AI Coaching payload: structured context, the Stage-6 prompt, and the
     cached report if one has been generated. Generation is on-demand via POST.
 
@@ -172,13 +194,13 @@ def get_coaching(match_id: str) -> dict:
     matchup when one exists (exact-match lookup); embedding-based semantic
     retrieval is still deferred.
     """
-    doc = _require_match(match_id)
+    doc = _require_match(match_id, user.id)
     ctx = _ctx_with_matchup_knowledge(doc.get("coachingContext", {}), doc)
-    report = store.load_report(match_id)
+    report = store.load_report(match_id, user.id)
     # Build the prompt from the stored context so prompt/guide edits apply to
     # existing matches; fall back to the saved prompt text for legacy docs
     # without context.
-    prompt = analysis.build_prompt(ctx) if ctx else store.load_prompt(match_id)
+    prompt = analysis.build_prompt(ctx) if ctx else store.load_prompt(match_id, user.id)
     return {
         "matchId": match_id,
         "context": ctx,
@@ -192,23 +214,26 @@ def get_coaching(match_id: str) -> dict:
 
 
 @router.post("/{match_id}/coaching")
-def generate_coaching(match_id: str, force: bool = False) -> dict:
+def generate_coaching(
+    match_id: str, force: bool = False,
+    user: auth.User = Depends(auth.get_current_user),
+) -> dict:
     """Generate (and cache) the coaching report via Claude. Cached unless force.
 
     The model never sees the raw log — only the Stage-6 prompt the analyzer
     built. Synchronous: FastAPI runs this in a threadpool so a slow model call
     doesn't block the event loop. (A task queue is a separate Phase 2 item.)
     """
-    doc = _require_match(match_id)  # 404 if the match doesn't exist
+    doc = _require_match(match_id, user.id)  # 404 if the match doesn't exist
 
     if not force:
-        cached = store.load_report(match_id)
+        cached = store.load_report(match_id, user.id)
         if cached is not None:
             return {"matchId": match_id, "report": cached,
                     "generated": True, "cached": True}
 
     ctx = _ctx_with_matchup_knowledge(doc.get("coachingContext") or {}, doc)
-    prompt = analysis.build_prompt(ctx) if ctx else store.load_prompt(match_id)
+    prompt = analysis.build_prompt(ctx) if ctx else store.load_prompt(match_id, user.id)
     if not prompt:
         raise HTTPException(status_code=409,
                             detail="no coaching context for this match")
@@ -230,7 +255,7 @@ def generate_coaching(match_id: str, force: bool = False) -> dict:
             gen.update(output=report["text"], usage_details=report.get("usage"),
                       cost_details={"total": report["costUsd"]} if report.get("costUsd") else None)
 
-    store.save_report(match_id, report)
+    store.save_report(match_id, user.id, report)
     return {"matchId": match_id, "report": report,
             "generated": True, "cached": False}
 
@@ -244,20 +269,25 @@ class ChatMessageInput(BaseModel):
 
 
 @router.get("/{match_id}/chat")
-def get_chat(match_id: str) -> dict:
+def get_chat(
+    match_id: str, user: auth.User = Depends(auth.get_current_user)
+) -> dict:
     """Coach Chat history for this match, plus availability. Chat needs
     `ARENACOACH_STORAGE=postgres` (RAG requires pgvector - no file-mode
     fallback, unlike the rest of this API) and `VOYAGE_API_KEY`
     (`backend/app/chat.py: available()`)."""
-    if not store.valid_id(match_id):
-        raise HTTPException(status_code=400, detail="invalid match id")
+    _require_match(match_id, user.id)  # 404 if absent/not yours - match_chat_messages
+                                        # carries no user_id column of its own
     if not chat.available():
         return {"available": False, "messages": []}
     return {"available": True, "messages": chat.history(match_id)}
 
 
 @router.post("/{match_id}/chat")
-def post_chat(match_id: str, body: ChatMessageInput) -> dict:
+def post_chat(
+    match_id: str, body: ChatMessageInput,
+    user: auth.User = Depends(auth.get_current_user),
+) -> dict:
     """Ask Coach Chat a question about this match.
 
     Grounds the answer in the match's own `coachingContext` (the same
@@ -288,7 +318,7 @@ def post_chat(match_id: str, body: ChatMessageInput) -> dict:
             status_code=503,
             detail="chat unavailable — needs ARENACOACH_STORAGE=postgres "
                    "and VOYAGE_API_KEY")
-    doc = _require_match(match_id)  # 404 if the match doesn't exist
+    doc = _require_match(match_id, user.id)  # 404 if the match doesn't exist
     message = (body.message or "").strip()
     if not message:
         raise HTTPException(status_code=400, detail="empty message")
@@ -317,7 +347,7 @@ def post_chat(match_id: str, body: ChatMessageInput) -> dict:
     moment = None
     if body.atSeconds is not None:
         at = max(0.0, body.atSeconds)
-        window = store.load_replay(match_id, max(0.0, at - 30), at + 30)
+        window = store.load_replay(match_id, user.id, max(0.0, at - 30), at + 30)
         moment = {
             "t": at,
             "clock": f"{int(at) // 60}:{int(at) % 60:02d}",

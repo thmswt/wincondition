@@ -22,6 +22,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
     throw new ApiError(res.status, detail);
   }
+  // 204 (e.g. POST /auth/logout, /auth/change-password) has no body -
+  // res.json() would throw "Unexpected end of JSON input" on the empty
+  // string and reject the whole call.
+  if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
 

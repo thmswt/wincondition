@@ -1,12 +1,7 @@
 import { NavLink } from "react-router-dom";
+import { useAuth, useLogout } from "../api/hooks";
 import { ClassGlyph } from "./ui";
 import { classColor } from "../lib/wow";
-import { useMockLogin } from "../lib/mockAuth";
-
-// Mock logged-in identity: matches "Ålfa", the druid seen across the sample
-// matches (see lib/mockAuth). Real account auth lands later.
-const MOCK_PLAYER = "Ålfa";
-const MOCK_CLASS = "DRUID";
 
 // Mirrors the mockup's left rail. Primary nav + a "MORE" group, with the active
 // route highlighted in gold.
@@ -56,8 +51,9 @@ function Item({
 }
 
 export function Sidebar() {
-  const { loggedIn, login, logout } = useMockLogin();
-  const color = classColor(MOCK_CLASS);
+  const { data: user } = useAuth();
+  const logout = useLogout();
+  const color = classColor(user?.characterClass ?? null);
 
   return (
     <aside className="flex w-[230px] flex-shrink-0 flex-col gap-[3px] border-r border-arena-border bg-arena-panel p-[18px_14px]">
@@ -95,21 +91,21 @@ export function Sidebar() {
 
       <div className="flex-1" />
       <button
-        onClick={() => (loggedIn ? logout() : login(MOCK_PLAYER))}
-        title={loggedIn ? "Click to log out" : "Click to log in"}
+        onClick={() => logout.mutate()}
+        title="Log out"
         className="flex items-center gap-[10px] rounded-[10px] border bg-arena-raised p-[11px] text-left transition-[border-color,box-shadow]"
         style={{
-          borderColor: loggedIn ? color : "rgba(201,168,106,.22)",
-          boxShadow: loggedIn ? `0 0 0 3px ${color}33` : "none",
+          borderColor: user?.characterClass ? color : "rgba(201,168,106,.22)",
+          boxShadow: user?.characterClass ? `0 0 0 3px ${color}33` : "none",
         }}
       >
-        <ClassGlyph cls={MOCK_CLASS} size={34} iconSize="large" />
+        <ClassGlyph cls={user?.characterClass ?? null} size={34} iconSize="large" />
         <div className="min-w-0">
-          <div className="text-[13px] font-bold" style={{ color }}>
-            {MOCK_PLAYER}
+          <div className="truncate text-[13px] font-bold" style={{ color }}>
+            {user?.displayName ?? user?.email}
           </div>
           <div className="font-display text-[11px] text-arena-muted">
-            {loggedIn ? "Logged in" : "Click to log in"}
+            {logout.isPending ? "Logging out…" : "Log out"}
           </div>
         </div>
       </button>

@@ -82,6 +82,18 @@ CORS_ORIGINS = [
     if o.strip()
 ]
 
+# Signs the web-session JWT cookie (backend/app/auth.py). Required whenever
+# the API is Postgres-backed (auth.py's queries are Postgres-only by
+# construction) - fail loudly at import time rather than 500ing on first
+# login, so a misconfigured deployment is caught before it's live.
+JWT_SECRET = os.environ.get("ARENACOACH_JWT_SECRET")
+_STORAGE = os.environ.get("ARENACOACH_STORAGE", "file").strip().lower()
+if _STORAGE in ("pg", "postgres", "postgresql") and not JWT_SECRET:
+    raise RuntimeError(
+        "ARENACOACH_JWT_SECRET must be set when ARENACOACH_STORAGE=postgres "
+        "(backend/app/auth.py signs web-session JWTs with it)"
+    )
+
 # Ensure writable dirs exist so the first upload / analysis doesn't 500.
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

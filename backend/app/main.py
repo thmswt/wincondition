@@ -14,9 +14,9 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import __version__, config, spell_import, spells_repo
-from .routers import (brain, classes, comps, dashboard, matches, settings,
-                      spells, watcher)
+from . import __version__, config, spell_import, spells_repo, store
+from .routers import (auth, brain, classes, comps, dashboard, matches,
+                      settings, spells, watcher)
 
 log = logging.getLogger(__name__)
 
@@ -44,14 +44,21 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(matches.router)
 app.include_router(dashboard.router)
 app.include_router(spells.router)
 app.include_router(classes.router)
 app.include_router(brain.router)
 app.include_router(comps.router)
-app.include_router(watcher.router)
 app.include_router(settings.router)
+
+# The watcher tails a server-local filesystem path - only safe/meaningful for
+# same-machine local dev (file backend). Hosted/multi-tenant deployment
+# (ARENACOACH_STORAGE=postgres) doesn't mount it; the desktop client (Phase C)
+# replaces its job instead.
+if store.backend != "postgres":
+    app.include_router(watcher.router)
 
 
 @app.get("/health", tags=["meta"])
@@ -64,4 +71,7 @@ def health() -> dict:
         "spellsDb": config.SPELLS_JSON.is_file(),
         "classesDb": config.CLASSES_JSON.is_file(),
         "spellImport": spell_import.status(),
+        # Mirrors the gating above - lets the frontend hide/disable the
+        # watcher control instead of polling a route that isn't mounted.
+        "watcherEnabled": store.backend != "postgres",
     }

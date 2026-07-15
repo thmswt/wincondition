@@ -32,6 +32,14 @@ the right (auto-created) chunk, same as `load_arf.load()` already does live.
 Requires the compose Postgres running (`docker compose up -d`) - both to load
 into and to pg_dump the relational tables from.
 
+**Run only against a DB that has NOT yet had
+`db/migrations/0001_users_and_api_keys.sql` applied** (a freshly-bootstrapped
+volume, before `db/migrate.py` runs) - pg_dump dumps whatever columns
+physically exist on `matches` right now, and that migration adds a
+`user_id` column that doesn't exist yet on a fresh volume at this file's
+position in `db/init/*.sql` (05 runs before 11_users.sql), so dumping it in
+would break a from-scratch bootstrap. See db/README.md.
+
 Run from the repo root:  python db/generate_matches_sql.py
 """
 

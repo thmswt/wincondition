@@ -28,6 +28,7 @@ class JobStatus(str, Enum):
 @dataclass
 class Job:
     id: str
+    user_id: str | None = None
     status: JobStatus = JobStatus.PENDING
     error: str | None = None
     match_ids: list[str] = field(default_factory=list)
@@ -50,8 +51,8 @@ _JOBS: dict[str, Job] = {}
 _LOCK = threading.Lock()
 
 
-def create(job_id: str) -> Job:
-    job = Job(id=job_id)
+def create(job_id: str, user_id: str | None = None) -> Job:
+    job = Job(id=job_id, user_id=user_id)
     with _LOCK:
         _JOBS[job_id] = job
     return job
@@ -63,7 +64,13 @@ def get(job_id: str) -> Job | None:
 
 
 def run(job_id: str, log_path: str) -> None:
-    """Background entrypoint: split the log into matches and ingest each."""
+    """Background entrypoint: split the log into matches and ingest each.
+
+    Reads ``user_id`` off the already-created ``Job`` (recorded at upload
+    time by ``create()``) rather than taking it as a parameter here, so a
+    background task's user attribution can never drift from what was
+    recorded when the upload was accepted.
+    """
     job = get(job_id)
     if job is None:
         return
@@ -76,7 +83,7 @@ def run(job_id: str, log_path: str) -> None:
             if not segmenter.plausible(seg):
                 continue
             match_id, _, is_duplicate = ingest.ingest_segment(
-                seg["lines"], seg["start_dt"])
+                seg["lines"], seg["start_dt"], job.user_id)
             (skipped if is_duplicate else ids).append(match_id)
         with _LOCK:
             job.match_ids = ids

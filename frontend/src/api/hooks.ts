@@ -5,11 +5,14 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { api } from "./client";
+import { api, ApiError } from "./client";
 import type {
+  ApiKeyCreated,
+  ApiKeySummary,
   ArenaPrinciplesDoc,
   ArfDocument,
   AppSettings,
+  AuthUser,
   ChatHistory,
   ChatReply,
   ClassGuide,
@@ -18,6 +21,7 @@ import type {
   CoachingReport,
   CompTierList,
   DashboardStats,
+  HealthStatus,
   MatchAnnotation,
   MatchSummary,
   MatchupGuide,
@@ -29,6 +33,99 @@ import type {
   SpellRecord,
   WatcherStatus,
 } from "./types";
+
+// --- auth -------------------------------------------------------------------
+
+/** `null` = confirmed logged-out (401 from /auth/me); `undefined` while
+ * loading. A genuine network/5xx error still surfaces via `isError`, it's
+ * not swallowed here — only 401 is treated as "not authenticated." */
+export function useAuth() {
+  return useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: async (): Promise<AuthUser | null> => {
+      try {
+        return await api.get<AuthUser>("/auth/me");
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return null;
+        throw e;
+      }
+    },
+  });
+}
+
+/** Updates the ["auth","me"] cache entry for both audiences that need it:
+ * components already mounted and subscribed (Sidebar, RequireAuth - must be
+ * set BEFORE clear(), which destroys the query object those subscriptions
+ * point to; setting after clear() would build a disconnected replacement
+ * query that already-mounted observers never learn about) and components
+ * that mount fresh afterward (e.g. LoginPage right after signup - reads
+ * whatever's in the cache at construction time, so needs it set again after
+ * clear() rebuilds an empty cache). clear() itself nukes every other cache
+ * key (["matches"], ["dashboard"], ["comps", ...]) - none carry a user id
+ * today, so switching accounts in the same tab without a hard reload could
+ * otherwise briefly serve the previous user's cached data. */
+function _setAuthUser(qc: ReturnType<typeof useQueryClient>, user: AuthUser | null) {
+  qc.setQueryData(["auth", "me"], user);
+  qc.clear();
+  qc.setQueryData(["auth", "me"], user);
+}
+
+export function useSignup() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { email: string; password: string; displayName?: string }) =>
+      api.post<AuthUser>("/auth/signup", body),
+    onSuccess: (user) => _setAuthUser(qc, user),
+  });
+}
+
+export function useLogin() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { email: string; password: string }) =>
+      api.post<AuthUser>("/auth/login", body),
+    onSuccess: (user) => _setAuthUser(qc, user),
+  });
+}
+
+export function useLogout() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post("/auth/logout"),
+    onSuccess: () => _setAuthUser(qc, null),
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (body: { currentPassword: string; newPassword: string }) =>
+      api.post("/auth/change-password", body),
+  });
+}
+
+export function useApiKeys() {
+  return useQuery({
+    queryKey: ["auth", "api-keys"],
+    queryFn: () => api.get<ApiKeySummary[]>("/auth/api-keys"),
+  });
+}
+
+export function useCreateApiKey() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (label?: string) =>
+      api.post<ApiKeyCreated>("/auth/api-keys", { label }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["auth", "api-keys"] }),
+  });
+}
+
+export function useRevokeApiKey() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.del(`/auth/api-keys/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["auth", "api-keys"] }),
+  });
+}
 
 export function useMatches() {
   return useQuery({
@@ -320,13 +417,26 @@ export function useUpdateAnnotation(id: string | undefined) {
   });
 }
 
+// --- health / meta --------------------------------------------------------
+
+export function useHealth() {
+  return useQuery({
+    queryKey: ["health"],
+    queryFn: () => api.get<HealthStatus>("/health"),
+  });
+}
+
 // --- live combat-log watcher ---------------------------------------------
 
-export function useWatcherStatus() {
+/** `enabled` (default true) should be `health?.watcherEnabled` wherever the
+ * caller has already loaded /health - the watcher router isn't even mounted
+ * when ARENACOACH_STORAGE=postgres, so polling it there just 404s forever. */
+export function useWatcherStatus(enabled = true) {
   const qc = useQueryClient();
   return useQuery({
     queryKey: ["watcher"],
     queryFn: () => api.get<WatcherStatus>("/watcher/status"),
+    enabled,
     // Poll so the badge tracks online/recording transitions; refresh the match
     // list whenever the watcher reports a newly ingested match.
     refetchInterval: 3000,

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   useDeleteMatch,
   useGuides,
+  useHealth,
   useJob,
   useMatches,
   useStartWatcher,
@@ -331,9 +332,18 @@ const WATCHER_UI: Record<
 };
 
 function WatcherControl() {
-  const { data: status } = useWatcherStatus();
+  const { data: health } = useHealth();
+  // Undefined while /health is still loading - defaults the poll off rather
+  // than firing a request that might 404 (ARENACOACH_STORAGE=postgres
+  // doesn't mount /watcher/* at all, see backend/app/main.py's gating).
+  const watcherEnabled = health?.watcherEnabled ?? false;
+  const { data: status } = useWatcherStatus(watcherEnabled);
   const start = useStartWatcher();
   const stop = useStopWatcher();
+
+  // Hosted/multi-tenant deployment has no watcher to control at all - hide
+  // the button entirely rather than show one that always errors.
+  if (health && !watcherEnabled) return null;
 
   const state = status?.state ?? "offline";
   const ui = WATCHER_UI[state];

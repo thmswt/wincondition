@@ -10,9 +10,16 @@ transaction), so re-running after a re-analyze cleanly replaces the data.
 
     python -m backend.app.db.load_arf out/replay.arf.json
     python -m backend.app.db.load_arf out/replay.arf.json --id ladder-2026-06-23
+    python -m backend.app.db.load_arf out/replay.arf.json --user-id <uuid>
 
 The match id defaults to the ARF filename stem (`replay.arf.json` -> `replay`),
 matching the file-backed store's id convention so both phases agree.
+
+Omitting `--user-id` loads an **unowned** match (`matches.user_id IS NULL`) —
+a deliberate dev-only convention (Phase A, remote_client_architecture.md §2):
+inspectable via `psql` but invisible through every real signed-up user's
+scoped API queries (`WHERE user_id = %s` never matches NULL). Pass
+`--user-id` to attribute the match to a real account instead.
 """
 
 from __future__ import annotations
@@ -100,8 +107,13 @@ def cast_rows(match_id: str, doc: dict) -> list[tuple]:
 
 
 def load(conn: psycopg.Connection, match_id: str, doc: dict,
-         prompt: str | None = None) -> dict:
-    """Upsert one ARF document. Returns a row-count summary. Caller commits."""
+         prompt: str | None = None, user_id: str | None = None) -> dict:
+    """Upsert one ARF document. Returns a row-count summary. Caller commits.
+
+    `user_id` is appended last (not inserted earlier) so existing 4-positional-
+    arg callers (db/generate_matches_sql.py) keep working unchanged. None
+    loads an unowned dev-only match - see this module's docstring.
+    """
     meta = doc.get("metadata", {})
     stats = doc.get("statistics", {})
     counts: dict[str, int] = {}
@@ -126,8 +138,8 @@ def load(conn: psycopg.Connection, match_id: str, doc: dict,
             INSERT INTO matches (id, arf_version, map, played_on, played_at_time,
                 duration, bracket, friendly_comp, enemy_comp, winner, match_key,
                 match_type, mmr, enemy_mmr, rating, rating_delta,
-                metadata, coaching_context, prompt, flagged, notes)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                metadata, coaching_context, prompt, flagged, notes, user_id)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 match_id, doc.get("version"), meta.get("map"), meta.get("date"),
@@ -137,7 +149,7 @@ def load(conn: psycopg.Connection, match_id: str, doc: dict,
                 meta.get("matchType"), meta.get("mmr"), meta.get("enemyMmr"),
                 meta.get("rating"), meta.get("ratingDelta"),
                 Jsonb(meta), Jsonb(doc.get("coachingContext")), prompt,
-                flagged, notes,
+                flagged, notes, user_id,
             ),
         )
 
@@ -252,6 +264,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("arf", type=Path, help="path to <match>.arf.json")
     ap.add_argument("--id", dest="match_id", default=None,
                     help="match id (default: ARF filename stem)")
+    ap.add_argument("--user-id", dest="user_id", default=None,
+                    help="owning user's UUID (omit for a dev-only unowned "
+                         "match, invisible via the multi-tenant API)")
     args = ap.parse_args(argv)
 
     if not args.arf.is_file():
@@ -266,7 +281,7 @@ def main(argv: list[str] | None = None) -> int:
     prompt = prompt_path.read_text(encoding="utf-8") if prompt_path.is_file() else None
 
     with connect() as conn:
-        counts = load(conn, match_id, doc, prompt)
+        counts = load(conn, match_id, doc, prompt, user_id=args.user_id)
         # `with connect()` commits on clean exit.
 
     rows = ", ".join(f"{k}={v}" for k, v in counts.items())

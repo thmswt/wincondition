@@ -24,6 +24,7 @@ Postgres with two extensions — one connection, one transaction boundary:
 cp .env.example .env            # from repo root; edit credentials if you like
 docker compose up -d            # starts the db, runs db/init/*.sql once
 docker compose ps               # wait for "healthy"
+python db/migrate.py            # apply any schema changes db/init/*.sql missed
 ```
 
 The `db/init/*.sql` scripts (extensions, then schema) run **only on first
@@ -32,6 +33,15 @@ volume creation**. To re-apply them from scratch:
 ```bash
 docker compose down -v && docker compose up -d   # drops the data volume
 ```
+
+**Most local dev environments already have a populated volume**, so a schema
+change added after your volume was created (e.g. `db/init/11_users.sql`'s
+`users`/`api_keys` tables) never runs against it automatically —
+`python db/migrate.py` is the path for those: it applies any
+`db/migrations/NNNN_*.sql` not yet recorded (via a `schema_migrations`
+bookkeeping table), idempotent and safe to run after every pull even with
+nothing pending. A genuinely fresh volume gets the same schema from
+`db/init/*.sql` already; running the migrator on top is harmless.
 
 ## Load a match
 
@@ -81,6 +91,17 @@ python db/generate_spells_sql.py          # reference/spells.json -> 09_spells.s
 python db/generate_mistakes_sql.py        # db/files/mistakes -> 10_mistakes.sql
 python db/embed_kb.py                     # kb_documents -> Voyage embeddings (needs VOYAGE_API_KEY)
 ```
+
+`db/generate_matches_sql.py` (regenerates `05_matches.sql`) has one extra
+precondition since Phase A's `matches.user_id` column landed: run it only
+against a DB that has **not yet** had `db/migrations/0001_users_and_api_keys.sql`
+applied (i.e. freshly bootstrapped from `db/init/*.sql` alone, before running
+`db/migrate.py`). It works via `pg_dump`, which dumps whatever columns
+physically exist on `matches` at the time — running it against an
+already-migrated dev DB would bake a `user_id` column into `05_matches.sql`'s
+INSERT statements, which don't exist yet on a fresh volume at that init
+file's position (`05` runs before `11_users.sql`/the migration adds the
+column), breaking a from-scratch bootstrap.
 
 `db/embed_kb.py` is different from the others: it runs live against the DB
 (embeddings come from an API call, not a local file), so it isn't a seed

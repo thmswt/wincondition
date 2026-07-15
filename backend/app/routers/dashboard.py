@@ -11,14 +11,14 @@ beats a materialized/rollup table at this data volume).
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from .. import store
+from .. import auth, store
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
 @router.get("")
-def dashboard_stats() -> dict:
-    """Match count, win/loss/unknown, win rate, avg mistakes/game."""
-    return store.stats()
+def dashboard_stats(user: auth.User = Depends(auth.get_current_user)) -> dict:
+    """Match count, win/loss/unknown, win rate, avg mistakes/game — this user's own."""
+    return store.stats(user.id)
