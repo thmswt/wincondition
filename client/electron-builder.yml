@@ -1,0 +1,51 @@
+# Packaging config (remote_client_architecture.md §4 "Packaging").
+# `npm run package:win` -> a signed NSIS installer, once a code-signing cert
+# is wired in via CSC_LINK/CSC_KEY_PASSWORD env vars (unsigned builds work
+# today for local testing but will trip Defender/SmartScreen on another
+# machine — see the architecture doc's "Antivirus false positives" section).
+appId: com.arenamind.watcher
+productName: ArenaMind Watcher
+copyright: Copyright (c) ArenaMind
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - out/**/*
+  - package.json
+
+# Tray-state icons (tray-offline/online/recording.png) are read at runtime
+# from process.resourcesPath/build — see main/tray.ts's iconFor().
+extraResources:
+  - from: build
+    to: build
+    filter: ["*.png"]
+
+# icon: unset on every platform below — electron-builder's default convention
+# (build/icon.png, >=256x256) auto-generates .ico/.icns at package time.
+# build/icon.png here is a flat placeholder; swap it for real branding before
+# a real release.
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  # signAndEditExecutable / certificateFile left unset — CI supplies
+  # CSC_LINK + CSC_KEY_PASSWORD for a real release build.
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+
+mac:
+  target: dmg
+  category: public.app-category.utilities
+
+linux:
+  target: AppImage
+  category: Utility
+
+publish: null

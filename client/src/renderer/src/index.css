@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Mirrors frontend/src/index.css exactly — same brand as the ArenaMind web
+ * app (see client/tailwind.config.js's comment). */
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: #110d0a;
+}
+
+body {
+  color: #ece2cf;
+  font-family: "Spectral", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none; /* this is an app shell, not a document */
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #5a4528;
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5a4a30;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}

@@ -1,0 +1,78 @@
+/** Types shared between main, preload, and renderer processes. */
+
+export type WatcherState = "offline" | "online" | "recording";
+
+export interface AppConfig {
+  apiKey: string;
+  backendUrl: string;
+  wowLogDir: string;
+  pollSeconds: number;
+  autoStart: boolean;
+  minimizeToTray: boolean;
+  notifyOnUpload: boolean;
+  /** Path to the ArenaAnalytics addon's SavedVariables .lua file, or "" if
+   * not configured (faction/race/rated-or-skirmish/MMR/rating enrichment is
+   * simply off — see uploader.ts's postSegment, which attaches this file's
+   * current contents to every match upload when set). */
+  arenaAnalyticsPath: string;
+}
+
+export type UploadStatus = "queued" | "uploading" | "success" | "error";
+
+export interface UploadRecord {
+  id: string;
+  startedAt: string;
+  map: string;
+  reason: string;
+  lineCount: number;
+  status: UploadStatus;
+  error: string | null;
+  matchCount: number | null;
+}
+
+export interface CurrentMatch {
+  map: string;
+  startedAt: string | null;
+}
+
+export interface WatcherStatus {
+  state: WatcherState;
+  logDir: string;
+  logFile: string | null;
+  current: CurrentMatch | null;
+  matchesSeen: number;
+  uploadedCount: number;
+  failedCount: number;
+  queuedCount: number;
+  error: string | null;
+  message: string | null;
+}
+
+export interface DetectedLogDir {
+  path: string;
+  label: string;
+}
+
+/** Renderer-facing bridge exposed by the preload script as `window.arenamind`. */
+export interface ArenaMindBridge {
+  /** `process.platform` ("darwin" | "win32" | "linux" | ...), exposed so the
+   * custom draggable title strip (App.tsx) can reserve space for the OS's
+   * native window controls: left padding for macOS's traffic lights, right
+   * padding for the Windows/Linux titleBarOverlay buttons — see
+   * main/windows.ts. Typed as `string` (not `NodeJS.Platform`) since this
+   * file is also compiled under the renderer's browser-only tsconfig, which
+   * doesn't pull in @types/node's global namespace. */
+  platform: string;
+  getConfig(): Promise<AppConfig>;
+  updateConfig(patch: Partial<AppConfig>): Promise<AppConfig>;
+  detectLogDirs(): Promise<DetectedLogDir[]>;
+  browseForLogDir(): Promise<string | null>;
+  browseForArenaAnalyticsFile(): Promise<string | null>;
+  getStatus(): Promise<WatcherStatus>;
+  getUploads(): Promise<UploadRecord[]>;
+  startWatching(): Promise<WatcherStatus>;
+  stopWatching(): Promise<WatcherStatus>;
+  retryUpload(id: string): Promise<void>;
+  onStatus(cb: (status: WatcherStatus) => void): () => void;
+  onUploads(cb: (uploads: UploadRecord[]) => void): () => void;
+}

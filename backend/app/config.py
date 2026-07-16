@@ -67,11 +67,22 @@ WATCHER_IDLE_FINALIZE_SECONDS = float(
 
 # Optional: the ArenaAnalytics addon's SavedVariables .lua file (faction/
 # race/rated-or-skirmish/MMR/rating enrichment - none of this is in the
-# combat log itself, see analyzer/arena_analytics.py). Unlike WOW_LOG_DIR,
-# this has no sensible universal default (the path is account-name- and
-# character-specific) - unset means the feature is simply off.
+# combat log itself, see analyzer/arena_analytics.py). Local single-machine
+# dev only (backend and WoW client share a filesystem) - the hosted/
+# multi-tenant path is per-user, uploaded by the desktop client alongside
+# each match (see arena_analytics_upload_path() below and
+# routers/matches.py: upload_match's `arena_analytics` field). Unset means
+# the feature is simply off for the in-process watcher.
 _ARENA_ANALYTICS_RAW = os.environ.get("ARENACOACH_ARENA_ANALYTICS_PATH")
 ARENA_ANALYTICS_PATH = Path(_ARENA_ANALYTICS_RAW).resolve() if _ARENA_ANALYTICS_RAW else None
+
+
+def arena_analytics_upload_path(user_id: str) -> Path:
+    """Where a user's desktop-client-uploaded ArenaAnalytics SavedVariables
+    snapshot is cached — one file per user, always overwritten by the latest
+    upload (see ingest.py's `_enrich_from_arena_analytics`, which mtime-keys
+    its parse cache so a newer upload invalidates it automatically)."""
+    return UPLOAD_DIR / f"arena-analytics-{user_id}.lua"
 
 # CORS origins for the Vite dev server (comma-separated env override).
 CORS_ORIGINS = [

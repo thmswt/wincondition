@@ -49,6 +49,7 @@ def list_matches(
 @router.post("", status_code=202)
 async def upload_match(
     file: UploadFile, background: BackgroundTasks,
+    arena_analytics: UploadFile | None = None,
     user: auth.User = Depends(auth.get_current_user),
 ) -> dict:
     """Upload a raw WoWCombatLog.txt; analysis runs in the background.
@@ -56,11 +57,26 @@ async def upload_match(
     The log may contain multiple arena matches — each is segmented and ingested
     separately. Returns 202 + a job id; poll GET /matches/jobs/{jobId} until done
     to get `matchIds`, then fetch each GET /matches/{id}.
+
+    `arena_analytics` is an optional second file: the desktop client's local
+    ArenaAnalytics addon SavedVariables snapshot (faction/race/rated-or-
+    skirmish/MMR/rating — see analyzer/arena_analytics.py), sent alongside
+    every upload since the client is the only thing with filesystem access
+    to it. Cached per-user (always overwritten by the latest upload, read
+    fresh by every ingest job — see config.arena_analytics_upload_path and
+    ingest.py's `_enrich_from_arena_analytics`); this request doesn't wait
+    on the ingest job that uses it, so it's saved synchronously here, before
+    the background task is even queued.
     """
     job_id = uuid.uuid4().hex[:12]
     log_path = config.UPLOAD_DIR / f"upload-{job_id}.txt"
     data = await file.read()
     log_path.write_bytes(data)
+
+    if arena_analytics is not None:
+        aa_data = await arena_analytics.read()
+        if aa_data:
+            config.arena_analytics_upload_path(user.id).write_bytes(aa_data)
 
     jobs.create(job_id, user.id)
     background.add_task(jobs.run, job_id, str(log_path))

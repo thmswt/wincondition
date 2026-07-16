@@ -21,9 +21,13 @@ stages (state engine / events / mistakes / stats / context) are skipped
 entirely rather than run and then discarded.
 
 Also the one shared seam for optional ArenaAnalytics enrichment
-(faction/race/rated-or-skirmish/MMR/rating - see analyzer/arena_analytics.py)
-when `settings.arena_analytics_path()` resolves to a path (Settings UI
-override, else `ARENACOACH_ARENA_ANALYTICS_PATH`).
+(faction/race/rated-or-skirmish/MMR/rating - see analyzer/arena_analytics.py).
+Resolution order: a per-user snapshot uploaded by the desktop client
+(`config.arena_analytics_upload_path(user_id)`, written by
+routers/matches.py: upload_match) if present, else the local single-machine
+fallback `settings.arena_analytics_path()` (Settings-UI override, else
+`ARENACOACH_ARENA_ANALYTICS_PATH`) for the in-process watcher, where there's
+no uploading user to scope a per-user file to.
 """
 
 from __future__ import annotations
@@ -41,19 +45,28 @@ from . import analysis, config, settings, spell_import, store
 log = logging.getLogger(__name__)
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=8)
 def _load_arena_analytics_cached(path_str: str, mtime: float) -> list[dict]:
-    # mtime is part of the cache key so an addon re-save (or pointing the
-    # Settings-UI path at a different file) invalidates the entry - mirrors
-    # store_file.py's _load_cached pattern. maxsize=1 since there's only
-    # ever one configured path per process.
+    # mtime is part of the cache key so an addon re-save (or a fresh
+    # client upload / a Settings-UI path change) invalidates the entry -
+    # mirrors store_file.py's _load_cached pattern. maxsize=8 (not 1): one
+    # entry per uploading user is realistic now that the path is per-user,
+    # not a single global process-wide setting.
     return arena_analytics.load_matches(path_str)
 
 
-def _enrich_from_arena_analytics(replay) -> None:
+def _resolve_arena_analytics_path(user_id: Optional[str]):
+    if user_id:
+        per_user = config.arena_analytics_upload_path(user_id)
+        if per_user.is_file():
+            return per_user
+    return settings.arena_analytics_path()
+
+
+def _enrich_from_arena_analytics(replay, user_id: Optional[str]) -> None:
     """Best-effort: never lets a parse/correlation problem block ingestion -
     the combat log is still the source of truth, this is purely additive."""
-    path = settings.arena_analytics_path()
+    path = _resolve_arena_analytics_path(user_id)
     if not path:
         return
     try:
@@ -89,7 +102,7 @@ def ingest_segment(lines: list[str], start_dt: Optional[datetime] = None,
         log_path.unlink(missing_ok=True)  # don't keep an orphaned raw copy
         return existing_id, store.load_arf(existing_id, user_id), True
 
-    _enrich_from_arena_analytics(replay)
+    _enrich_from_arena_analytics(replay, user_id)
 
     doc, prompt = analysis.analyze_replay(replay)
     store.save(match_id, doc, user_id, prompt)

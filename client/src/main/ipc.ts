@@ -1,0 +1,61 @@
+import { type BrowserWindow, type OpenDialogOptions, dialog, ipcMain } from "electron";
+import { detectLogDirs, saveConfig } from "./config";
+import type { AppConfig } from "@shared/types";
+import type { WatcherRuntime } from "./watcher/runtime";
+
+export function registerIpc(
+  getConfig: () => AppConfig,
+  setConfig: (cfg: AppConfig) => void,
+  watcher: WatcherRuntime,
+  getWindow: () => BrowserWindow | null
+): void {
+  ipcMain.handle("config:get", () => getConfig());
+
+  ipcMain.handle("config:update", (_e, patch: Partial<AppConfig>) => {
+    const next = { ...getConfig(), ...patch };
+    setConfig(next);
+    saveConfig(next);
+    return next;
+  });
+
+  ipcMain.handle("config:detectLogDirs", () => detectLogDirs());
+
+  ipcMain.handle("config:browseLogDir", async () => {
+    const win = getWindow();
+    const result = win
+      ? await dialog.showOpenDialog(win, { properties: ["openDirectory"] })
+      : await dialog.showOpenDialog({ properties: ["openDirectory"] });
+    if (result.canceled || result.filePaths.length === 0) return null;
+    return result.filePaths[0];
+  });
+
+  ipcMain.handle("config:browseArenaAnalyticsFile", async () => {
+    const win = getWindow();
+    const opts: OpenDialogOptions = {
+      properties: ["openFile"],
+      filters: [{ name: "Lua SavedVariables", extensions: ["lua"] }],
+    };
+    const result = win
+      ? await dialog.showOpenDialog(win, opts)
+      : await dialog.showOpenDialog(opts);
+    if (result.canceled || result.filePaths.length === 0) return null;
+    return result.filePaths[0];
+  });
+
+  ipcMain.handle("watcher:status", () => watcher.status());
+  ipcMain.handle("watcher:uploads", () => watcher.uploadHistory());
+
+  ipcMain.handle("watcher:start", () => {
+    watcher.start();
+    return watcher.status();
+  });
+
+  ipcMain.handle("watcher:stop", () => {
+    watcher.stop();
+    return watcher.status();
+  });
+
+  ipcMain.handle("watcher:retry", (_e, id: string) => {
+    watcher.retryUpload(id);
+  });
+}
