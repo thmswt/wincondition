@@ -11,7 +11,6 @@ import type {
   ApiKeySummary,
   ArenaPrinciplesDoc,
   ArfDocument,
-  AppSettings,
   AuthUser,
   ChatHistory,
   ChatReply,
@@ -470,20 +469,3 @@ export function useStopWatcher() {
   });
 }
 
-// --- app settings ----------------------------------------------------------
-
-export function useSettings() {
-  return useQuery({
-    queryKey: ["settings"],
-    queryFn: () => api.get<AppSettings>("/settings"),
-  });
-}
-
-export function useUpdateSettings() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (arenaAnalyticsPath: string | null) =>
-      api.put<AppSettings>("/settings", { arenaAnalyticsPath }),
-    onSuccess: (data) => qc.setQueryData(["settings"], data),
-  });
-}

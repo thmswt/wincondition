@@ -435,16 +435,6 @@ export interface SpellIndex {
   byName: Map<string, SpellRecord>;
 }
 
-/** Runtime-editable app settings (GET/PUT /settings) — see
- * backend/app/settings.py. A saved value here wins over the matching
- * ARENACOACH_* env var (backend/app/config.py) without needing a restart. */
-export interface AppSettings {
-  /** Path to the ArenaAnalytics addon's SavedVariables .lua file, or null
-   * if not configured (faction/race/rated-or-skirmish/MMR/rating enrichment
-   * is simply off). */
-  arenaAnalyticsPath: string | null;
-}
-
 // --- auth (GET /auth/me, POST /auth/signup|login, /auth/api-keys) --------
 
 export interface AuthUser {
