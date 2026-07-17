@@ -75,7 +75,7 @@ export default function Settings() {
   };
 
   return (
-    <div className="h-screen overflow-auto px-8 py-6">
+    <div className="h-full overflow-auto px-8 pb-6">
       <PageHeader title="Settings" subtitle="Configure the watcher and your account." />
 
       <Panel className="max-w-[680px] p-5">

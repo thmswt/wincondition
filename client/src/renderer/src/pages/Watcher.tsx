@@ -38,7 +38,7 @@ export default function Watcher() {
   const state = status?.state ?? "offline";
 
   return (
-    <div className="h-screen overflow-auto px-8 py-6">
+    <div className="h-full overflow-auto px-8 pb-6">
       <PageHeader
         title="Combat Log Watcher"
         subtitle="Watching for arena matches in your WoW Logs folder."
