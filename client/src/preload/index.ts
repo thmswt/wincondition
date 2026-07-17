@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { ArenaMindBridge, UploadRecord, WatcherStatus } from "@shared/types";
+import type { ArenaMindBridge, ClaimSession, UploadRecord, WatcherStatus } from "@shared/types";
 
 const bridge: ArenaMindBridge = {
   platform: process.platform,
@@ -26,6 +26,18 @@ const bridge: ArenaMindBridge = {
     ipcRenderer.on("watcher:uploads-changed", listener);
     return () => ipcRenderer.removeListener("watcher:uploads-changed", listener);
   },
+
+  getClaimStatus: () => ipcRenderer.invoke("claim:status"),
+  startClaim: () => ipcRenderer.invoke("claim:start"),
+  cancelClaim: () => ipcRenderer.invoke("claim:cancel"),
+  onClaimStatus: (cb) => {
+    const listener = (_event: Electron.IpcRendererEvent, session: ClaimSession | null) => cb(session);
+    ipcRenderer.on("claim:status-changed", listener);
+    return () => ipcRenderer.removeListener("claim:status-changed", listener);
+  },
+  listCharacters: () => ipcRenderer.invoke("characters:list"),
+  setActiveCharacter: (characterId) => ipcRenderer.invoke("characters:setActive", characterId),
+  unclaimCharacter: (characterId) => ipcRenderer.invoke("characters:unclaim", characterId),
 };
 
 contextBridge.exposeInMainWorld("arenamind", bridge);

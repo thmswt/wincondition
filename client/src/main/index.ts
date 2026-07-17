@@ -4,7 +4,7 @@ import { registerIpc } from "./ipc";
 import { AppTray } from "./tray";
 import { createMainWindow } from "./windows";
 import { WatcherRuntime } from "./watcher/runtime";
-import type { AppConfig, UploadRecord, WatcherStatus } from "@shared/types";
+import type { AppConfig, ClaimSession, UploadRecord, WatcherStatus } from "@shared/types";
 
 // Electron's default unhandled-rejection/exception behavior can terminate the
 // whole process with no visible message in some terminal setups — print the
@@ -49,6 +49,10 @@ function broadcastUploads(uploads: UploadRecord[]): void {
   mainWindow?.webContents.send("watcher:uploads-changed", uploads);
 }
 
+function broadcastClaim(session: ClaimSession | null): void {
+  mainWindow?.webContents.send("claim:status-changed", session);
+}
+
 function notifyUploadResult(record: UploadRecord): void {
   if (!getConfig().notifyOnUpload || !Notification.isSupported()) return;
   const ok = record.status === "success";
@@ -83,6 +87,7 @@ app.whenReady().then(() => {
   watcher.on("status", broadcastStatus);
   watcher.on("uploads", broadcastUploads);
   watcher.on("upload-result", notifyUploadResult);
+  watcher.on("claim", broadcastClaim);
 
   registerIpc(getConfig, setConfig, watcher, () => mainWindow);
 

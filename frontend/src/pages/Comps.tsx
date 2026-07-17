@@ -1,35 +1,27 @@
-import { useAuth, useComps } from "../api/hooks";
+import { useComps } from "../api/hooks";
 import type { CompTierEntry } from "../api/types";
 import { ClassGlyph, ErrorNote, PageHeader, Panel, Spinner } from "../components/ui";
 
 // Reference library of arena comps: db/files/tier_lists/*.md (default per-bracket lists;
 // a class-specific list is used instead if one exists for the logged-in user's
-// class - see backend/app/comps.py). Win/loss rollups only appear if the
-// account's character name (set at signup) is found in its own analyzed
-// match history.
+// class - see backend/app/comps.py). Win/loss rollups only appear once a
+// claimed character (see Settings) is found in its own analyzed match
+// history.
 export default function Comps() {
-  const { data: user } = useAuth();
-
   return (
     <div className="h-screen overflow-auto px-8 py-6">
       <PageHeader
         title="Comps"
-        subtitle="Reference tier lists for TBC arena — set your character name at signup to see your own class list and win/loss record."
+        subtitle="Reference tier lists for TBC arena — claim a character (desktop watcher app) to see your own class list and win/loss record."
       />
-      <BracketSection bracket="2v2" player={user?.displayName ?? null} />
-      <BracketSection bracket="3v3" player={user?.displayName ?? null} />
+      <BracketSection bracket="2v2" />
+      <BracketSection bracket="3v3" />
     </div>
   );
 }
 
-function BracketSection({
-  bracket,
-  player,
-}: {
-  bracket: string;
-  player: string | null;
-}) {
-  const { data, isLoading, error } = useComps(bracket, player);
+function BracketSection({ bracket }: { bracket: string }) {
+  const { data, isLoading, error } = useComps(bracket);
 
   return (
     <div className="mb-8">
@@ -43,10 +35,10 @@ function BracketSection({
           </div>
         )}
       </div>
-      {player && data && !data.playerFound && (
+      {data && !data.playerFound && (
         <div className="mb-3 text-[12px] text-arena-faint">
-          No analyzed matches found for "{player}" yet — showing the default
-          list.
+          No claimed character found in your analyzed matches yet — showing
+          the default list.
         </div>
       )}
       {isLoading && <Spinner />}

@@ -15,8 +15,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__, config, spell_import, spells_repo, store
-from .routers import (auth, brain, classes, client, comps, dashboard,
-                      matches, settings, spells, watcher)
+from .routers import (auth, brain, characters, classes, client, comps,
+                      dashboard, matches, settings, spells, watcher)
 
 log = logging.getLogger(__name__)
 
@@ -53,6 +53,7 @@ app.include_router(brain.router)
 app.include_router(comps.router)
 app.include_router(settings.router)
 app.include_router(client.router)
+app.include_router(characters.router)
 
 # The watcher tails a server-local filesystem path - only safe/meaningful for
 # same-machine local dev (file backend). Hosted/multi-tenant deployment

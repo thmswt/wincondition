@@ -53,6 +53,28 @@ export interface DetectedLogDir {
   label: string;
 }
 
+export interface ClaimedCharacter {
+  id: string;
+  guid: string;
+  name: string;
+  class: string | null;
+  realm: string | null;
+  claimedAt: string;
+  isActive: boolean;
+}
+
+// "error" is client-local only (a failed confirm request, e.g. offline) -
+// the backend itself only ever reports pending/confirmed/expired.
+export type ClaimSessionStatus = "pending" | "confirmed" | "expired" | "error";
+
+export interface ClaimSession {
+  claimId: string;
+  status: ClaimSessionStatus;
+  expiresAt: string;
+  character: ClaimedCharacter | null;
+  error?: string;
+}
+
 /** Renderer-facing bridge exposed by the preload script as `window.arenamind`. */
 export interface ArenaMindBridge {
   /** `process.platform` ("darwin" | "win32" | "linux" | ...), exposed so the
@@ -75,4 +97,12 @@ export interface ArenaMindBridge {
   retryUpload(id: string): Promise<void>;
   onStatus(cb: (status: WatcherStatus) => void): () => void;
   onUploads(cb: (uploads: UploadRecord[]) => void): () => void;
+
+  getClaimStatus(): Promise<ClaimSession | null>;
+  startClaim(): Promise<ClaimSession>;
+  cancelClaim(): Promise<void>;
+  onClaimStatus(cb: (session: ClaimSession | null) => void): () => void;
+  listCharacters(): Promise<ClaimedCharacter[]>;
+  setActiveCharacter(characterId: string): Promise<void>;
+  unclaimCharacter(characterId: string): Promise<void>;
 }

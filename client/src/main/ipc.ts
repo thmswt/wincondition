@@ -1,5 +1,6 @@
 import { type BrowserWindow, type OpenDialogOptions, dialog, ipcMain } from "electron";
 import { detectLogDirs, saveConfig } from "./config";
+import * as claimsApi from "./watcher/claims-api";
 import type { AppConfig } from "@shared/types";
 import type { WatcherRuntime } from "./watcher/runtime";
 
@@ -58,4 +59,16 @@ export function registerIpc(
   ipcMain.handle("watcher:retry", (_e, id: string) => {
     watcher.retryUpload(id);
   });
+
+  ipcMain.handle("claim:status", () => watcher.claimStatus());
+  ipcMain.handle("claim:start", () => watcher.startClaim());
+  ipcMain.handle("claim:cancel", () => watcher.cancelClaim());
+
+  ipcMain.handle("characters:list", () => claimsApi.listCharacters(getConfig()));
+  ipcMain.handle("characters:setActive", (_e, characterId: string) =>
+    claimsApi.setActiveCharacter(getConfig(), characterId)
+  );
+  ipcMain.handle("characters:unclaim", (_e, characterId: string) =>
+    claimsApi.unclaimCharacter(getConfig(), characterId)
+  );
 }

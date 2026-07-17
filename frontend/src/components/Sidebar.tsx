@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { useAuth, useLogout } from "../api/hooks";
+import { useAuth, useCharacters, useLogout, useSetActiveCharacter } from "../api/hooks";
 import { ClassGlyph } from "./ui";
 import { classColor } from "../lib/wow";
 
@@ -52,8 +53,13 @@ function Item({
 
 export function Sidebar() {
   const { data: user } = useAuth();
+  const { data: characters } = useCharacters();
+  const setActive = useSetActiveCharacter();
   const logout = useLogout();
-  const color = classColor(user?.characterClass ?? null);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+
+  const active = characters?.find((c) => c.isActive) ?? null;
+  const color = classColor(active?.class ?? null);
 
   return (
     <aside className="flex w-[230px] flex-shrink-0 flex-col gap-[3px] border-r border-arena-border bg-arena-panel p-[18px_14px]">
@@ -90,25 +96,67 @@ export function Sidebar() {
       ))}
 
       <div className="flex-1" />
-      <button
-        onClick={() => logout.mutate()}
-        title="Log out"
-        className="flex items-center gap-[10px] rounded-[10px] border bg-arena-raised p-[11px] text-left transition-[border-color,box-shadow]"
-        style={{
-          borderColor: user?.characterClass ? color : "rgba(201,168,106,.22)",
-          boxShadow: user?.characterClass ? `0 0 0 3px ${color}33` : "none",
-        }}
-      >
-        <ClassGlyph cls={user?.characterClass ?? null} size={34} iconSize="large" />
-        <div className="min-w-0">
-          <div className="truncate text-[13px] font-bold" style={{ color }}>
-            {user?.displayName ?? user?.email}
+      <div className="relative">
+        {switcherOpen && (
+          <div className="absolute bottom-full left-0 mb-2 w-full overflow-hidden rounded-[10px] border border-arena-border2/40 bg-arena-panel2 shadow-lg">
+            {characters && characters.length > 0 ? (
+              characters.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => {
+                    setSwitcherOpen(false);
+                    if (!c.isActive) setActive.mutate(c.id);
+                  }}
+                  className={[
+                    "flex w-full items-center gap-2 px-3 py-2 text-left text-[12.5px]",
+                    c.isActive
+                      ? "bg-arena-gold/10 text-arena-text"
+                      : "text-arena-faint hover:bg-arena-raised hover:text-arena-dim",
+                  ].join(" ")}
+                >
+                  <ClassGlyph cls={c.class} size={16} />
+                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                  {c.isActive && <span className="text-arena-gold">✓</span>}
+                </button>
+              ))
+            ) : (
+              <div className="px-3 py-2 text-[12px] text-arena-faint">
+                No characters claimed — claim one in the desktop watcher app.
+              </div>
+            )}
+            <div className="border-t border-arena-border2/40" />
+            <button
+              onClick={() => {
+                setSwitcherOpen(false);
+                logout.mutate();
+              }}
+              className="flex w-full items-center px-3 py-2 text-left text-[12.5px] text-arena-faint hover:bg-arena-raised hover:text-arena-dim"
+            >
+              {logout.isPending ? "Logging out…" : "Log out"}
+            </button>
           </div>
-          <div className="font-display text-[11px] text-arena-muted">
-            {logout.isPending ? "Logging out…" : "Log out"}
+        )}
+
+        <button
+          onClick={() => setSwitcherOpen((o) => !o)}
+          title="Switch character / log out"
+          className="flex w-full items-center gap-[10px] rounded-[10px] border bg-arena-raised p-[11px] text-left transition-[border-color,box-shadow]"
+          style={{
+            borderColor: active ? color : "rgba(201,168,106,.22)",
+            boxShadow: active ? `0 0 0 3px ${color}33` : "none",
+          }}
+        >
+          <ClassGlyph cls={active?.class ?? null} size={34} iconSize="large" />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[13px] font-bold" style={{ color }}>
+              {active?.name ?? user?.displayName ?? user?.email}
+            </div>
+            <div className="font-display text-[11px] text-arena-muted">
+              {characters && characters.length > 1 ? "Switch character" : "Account"}
+            </div>
           </div>
-        </div>
-      </button>
+        </button>
+      </div>
     </aside>
   );
 }

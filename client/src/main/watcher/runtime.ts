@@ -16,10 +16,13 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 
 import { MatchSegmenter, plausible, type Segment } from "./segmenter";
+import { ClaimDetector, type DetectedCharacter } from "./claim";
 import * as uploader from "./uploader";
+import * as claimsApi from "./claims-api";
 import * as queue from "./queue";
 import type {
   AppConfig,
+  ClaimSession,
   CurrentMatch,
   UploadRecord,
   WatcherState,
@@ -86,6 +89,9 @@ export class WatcherRuntime extends EventEmitter {
   private failedCount = 0;
   private draining = false;
 
+  private claimSession: ClaimSession | null = null;
+  private claimDetector: ClaimDetector | null = null;
+
   constructor(private getConfig: () => AppConfig) {
     super();
   }
@@ -107,6 +113,35 @@ export class WatcherRuntime extends EventEmitter {
 
   uploadHistory(): UploadRecord[] {
     return this.uploads;
+  }
+
+  claimStatus(): ClaimSession | null {
+    return this.claimSession;
+  }
+
+  /** Starts a character-claim session (backend/app/claims.py) and arms the
+   * live-line detector (claim.ts). Auto-starts the tail loop if it isn't
+   * already running - a claim needs fresh combat-log activity to detect
+   * anything. */
+  async startClaim(): Promise<ClaimSession> {
+    const cfg = this.getConfig();
+    if (!cfg.apiKey) {
+      throw new Error("Set your API key in Settings before claiming a character.");
+    }
+    const session = await claimsApi.startClaim(cfg);
+    this.claimSession = session;
+    this.claimDetector = new ClaimDetector();
+    if (this.state === "offline") this.start();
+    this.emitClaim();
+    return session;
+  }
+
+  /** Clears the in-progress claim (the "Cancel" button) - does not touch the
+   * server-side session, which simply expires on its own. */
+  cancelClaim(): void {
+    this.claimSession = null;
+    this.claimDetector = null;
+    this.emitClaim();
   }
 
   /** Retry one failed, spooled upload immediately (the "Retry" button),
@@ -216,7 +251,19 @@ export class WatcherRuntime extends EventEmitter {
     } catch (err) {
       this.errorMsg = `watcher error: ${err instanceof Error ? err.message : String(err)}`;
     }
+    this.checkClaimExpiry();
     this.emitStatus();
+  }
+
+  /** No server poll needed to notice a claim timed out - the client already
+   * knows `expiresAt` from `startClaim()`'s response, so it just compares
+   * against the clock on every tick. */
+  private checkClaimExpiry(): void {
+    if (this.claimSession?.status !== "pending") return;
+    if (Date.now() < new Date(this.claimSession.expiresAt).getTime()) return;
+    this.claimSession = { ...this.claimSession, status: "expired" };
+    this.claimDetector = null;
+    this.emitClaim();
   }
 
   private readNew(filePath: string): void {
@@ -263,6 +310,33 @@ export class WatcherRuntime extends EventEmitter {
     const seg = this.seg.feed(line);
     this.syncStatus();
     if (seg !== null) void this.completeSegment(seg);
+
+    if (this.claimDetector && this.claimSession?.status === "pending") {
+      const detected = this.claimDetector.feed(line);
+      if (detected) void this.confirmClaim(detected);
+    }
+  }
+
+  private async confirmClaim(detected: DetectedCharacter): Promise<void> {
+    const session = this.claimSession;
+    if (!session) return;
+    // Stop feeding further lines the moment we've found a candidate - a
+    // second MINE-flagged unit later in the same session (there shouldn't
+    // be one) must never overwrite an in-flight confirmation.
+    this.claimDetector = null;
+    try {
+      const cfg = this.getConfig();
+      this.claimSession = await claimsApi.confirmClaim(
+        cfg, session.claimId, detected.guid, detected.name
+      );
+    } catch (err) {
+      this.claimSession = {
+        ...session,
+        status: "error",
+        error: err instanceof Error ? err.message : String(err),
+      };
+    }
+    this.emitClaim();
   }
 
   private finalizeOpen(reason: string): void {
@@ -390,5 +464,9 @@ export class WatcherRuntime extends EventEmitter {
   private emitUploadResult(recordId: string): void {
     const record = this.uploads.find((u) => u.id === recordId);
     if (record) this.emit("upload-result", record);
+  }
+
+  private emitClaim(): void {
+    this.emit("claim", this.claimSession);
   }
 }

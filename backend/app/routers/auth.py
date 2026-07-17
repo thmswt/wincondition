@@ -10,7 +10,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, EmailStr, field_validator
 
-from .. import auth, comps
+from .. import auth
 from ..db import connection
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -49,30 +49,14 @@ class LoginRequest(BaseModel):
 class MeResponse(BaseModel):
     id: str
     email: str
+    # A plain cosmetic nickname now - no longer used to infer a WoW
+    # character (see GET /characters for the real, claimed-character-backed
+    # identity: class icon, realm, etc. come from there instead).
     displayName: str | None
-    # Both best-effort, from the player's own analyzed matches
-    # (comps.player_profile) keyed on displayName-as-WoW-character-name -
-    # null if unset, mistyped, or no matches reference it yet.
-    # characterClass (not `class`, a Python keyword) lets the Sidebar show
-    # the right class icon without a second request; characterRealm
-    # (player.server, ARF >= 1.7) lets Settings show "name (realm)".
-    characterClass: str | None
-    characterRealm: str | None
 
 
 def _me(user: auth.User) -> MeResponse:
-    character_class = None
-    character_realm = None
-    if user.display_name:
-        found, character_class, character_realm = comps.player_profile(
-            user.display_name, user.id)
-        if not found:
-            character_class = None
-            character_realm = None
-    return MeResponse(
-        id=user.id, email=user.email, displayName=user.display_name,
-        characterClass=character_class, characterRealm=character_realm,
-    )
+    return MeResponse(id=user.id, email=user.email, displayName=user.display_name)
 
 
 def _set_session_cookie(response: Response, user: auth.User) -> None:

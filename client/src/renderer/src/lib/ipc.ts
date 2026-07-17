@@ -4,7 +4,14 @@
  * library for a handful of IPC calls. */
 
 import { useCallback, useEffect, useState } from "react";
-import type { AppConfig, DetectedLogDir, UploadRecord, WatcherStatus } from "@shared/types";
+import type {
+  AppConfig,
+  ClaimedCharacter,
+  ClaimSession,
+  DetectedLogDir,
+  UploadRecord,
+  WatcherStatus,
+} from "@shared/types";
 
 const bridge = () => window.arenamind;
 
@@ -79,10 +86,49 @@ export function useDetectedLogDirs(): DetectedLogDir[] {
   return dirs;
 }
 
+export function useClaimStatus(): ClaimSession | null {
+  const [session, setSession] = useState<ClaimSession | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    bridge()
+      .getClaimStatus()
+      .then((s) => !cancelled && setSession(s));
+    const unsubscribe = bridge().onClaimStatus((s) => !cancelled && setSession(s));
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, []);
+
+  return session;
+}
+
+/** Not push-updated like the watcher/upload hooks above (no server-side
+ * event source to subscribe to) - callers refetch explicitly, e.g. after
+ * `actions.setActiveCharacter`/`unclaimCharacter` settle. */
+export function useCharacters(): [ClaimedCharacter[], () => Promise<void>] {
+  const [characters, setCharacters] = useState<ClaimedCharacter[]>([]);
+
+  const refresh = useCallback(async () => {
+    setCharacters(await bridge().listCharacters());
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  return [characters, refresh];
+}
+
 export const actions = {
   browseForLogDir: () => bridge().browseForLogDir(),
   browseForArenaAnalyticsFile: () => bridge().browseForArenaAnalyticsFile(),
   startWatching: () => bridge().startWatching(),
   stopWatching: () => bridge().stopWatching(),
   retryUpload: (id: string) => bridge().retryUpload(id),
+  startClaim: () => bridge().startClaim(),
+  cancelClaim: () => bridge().cancelClaim(),
+  setActiveCharacter: (characterId: string) => bridge().setActiveCharacter(characterId),
+  unclaimCharacter: (characterId: string) => bridge().unclaimCharacter(characterId),
 };

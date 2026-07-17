@@ -18,13 +18,12 @@ export default function SignupPage() {
   const signup = useSignup();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
 
   if (!isLoading && user) return <Navigate to="/" replace />;
 
   const submit = () => {
     signup.mutate(
-      { email, password, displayName: displayName.trim() || undefined },
+      { email, password },
       { onSuccess: () => navigate("/", { replace: true }) }
     );
   };
@@ -73,20 +72,6 @@ export default function SignupPage() {
               className={inputCls}
             />
           </label>
-          <label className="flex flex-col gap-[6px]">
-            <span className={labelCls}>
-              Character name
-              <span className="ml-2 font-normal tracking-normal text-arena-faint/70">
-                optional — shows your win/loss record in Comps
-              </span>
-            </span>
-            <input
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              className={inputCls}
-            />
-          </label>
-
           {signup.error && <ErrorNote error={signup.error} />}
 
           <button

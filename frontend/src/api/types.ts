@@ -307,7 +307,6 @@ export interface CompTierEntry {
 export interface CompTierList {
   bracket: string;
   scope: string;
-  player: string | null;
   playerFound: boolean;
   playerClass: string | null;
   entries: CompTierEntry[];
@@ -440,15 +439,9 @@ export interface SpellIndex {
 export interface AuthUser {
   id: string;
   email: string;
-  /** Optional - doubles as "your WoW character name" for Comps personalization. */
+  /** Optional, cosmetic nickname only - not tied to any WoW character (see
+   * GET /characters for that: a real, claimed-character-backed identity). */
   displayName: string | null;
-  /** Both best-effort, inferred from the player's own analyzed matches
-   * (backend/app/comps.py: player_profile) keyed on displayName. Null if
-   * displayName is unset, mistyped, or no matches reference it yet.
-   * characterRealm is the raw "Realm-REGION" form (e.g. "Thunderstrike-EU",
-   * ARF >= 1.7 player.server) - format for display at the call site. */
-  characterClass: string | null;
-  characterRealm: string | null;
 }
 
 export interface ApiKeySummary {
@@ -465,4 +458,20 @@ export interface ApiKeySummary {
 /** POST /auth/api-keys response — the raw key is present only here, once. */
 export interface ApiKeyCreated extends ApiKeySummary {
   key: string;
+}
+
+// --- characters (GET/POST /characters*) -----------------------------------
+
+/** A character claimed via the desktop watcher client (backend/app/routers/
+ * characters.py) - real, GUID-backed ownership, not a typed-in name. */
+export interface ClaimedCharacter {
+  id: string;
+  guid: string;
+  name: string;
+  class: string | null;
+  /** Raw "Realm-REGION" form (e.g. "Thunderstrike-EU") - null until at
+   * least one of this character's matches has been ingested. */
+  realm: string | null;
+  claimedAt: string;
+  isActive: boolean;
 }

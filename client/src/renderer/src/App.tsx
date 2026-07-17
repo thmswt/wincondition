@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useWatcherStatus } from "./lib/ipc";
 import { StatusDot } from "./components/ui";
 import Watcher from "./pages/Watcher";
+import Characters from "./pages/Characters";
 import Settings from "./pages/Settings";
 
-type Tab = "watcher" | "settings";
+type Tab = "watcher" | "characters" | "settings";
 
 const NAV: Array<{ id: Tab; label: string; icon: string }> = [
   { id: "watcher", label: "Watcher", icon: "▣" },
+  { id: "characters", label: "Characters", icon: "⚔" },
   { id: "settings", label: "Settings", icon: "⚙" },
 ];
 
@@ -84,7 +86,13 @@ export default function App() {
       <main className="flex flex-1 flex-col overflow-hidden">
         <div className="h-8 flex-none" style={{ WebkitAppRegion: "drag" }} />
         <div className="min-h-0 flex-1">
-          {tab === "watcher" ? <Watcher /> : <Settings />}
+          {tab === "watcher" ? (
+            <Watcher />
+          ) : tab === "characters" ? (
+            <Characters />
+          ) : (
+            <Settings />
+          )}
         </div>
       </main>
     </div>

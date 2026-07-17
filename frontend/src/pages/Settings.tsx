@@ -5,11 +5,14 @@ import {
   useApiKeys,
   useAuth,
   useChangePassword,
+  useCharacters,
   useCreateApiKey,
   useHealth,
   useRevokeApiKey,
+  useSetActiveCharacter,
+  useUnclaimCharacter,
 } from "../api/hooks";
-import type { ApiKeyCreated } from "../api/types";
+import type { ApiKeyCreated, ClaimedCharacter } from "../api/types";
 import { ClassGlyph, ErrorNote, PageHeader, Panel } from "../components/ui";
 import { classColor } from "../lib/wow";
 
@@ -52,6 +55,18 @@ export default function Settings() {
         </div>
         <AccountRows />
         <ChangePasswordForm />
+      </Panel>
+
+      <Panel className="mt-5 max-w-[720px] p-5">
+        <div className="mb-3 font-display text-[10px] tracking-[1.5px] text-arena-gold">
+          CLAIMED CHARACTERS
+        </div>
+        <div className="mb-3 text-[12px] leading-[1.4] text-arena-faint">
+          Claiming happens from the desktop watcher app (Characters tab) —
+          it verifies ownership from your live combat log, no typing
+          required. Switch your active character here or from the sidebar.
+        </div>
+        <ClaimedCharactersPanel />
       </Panel>
 
       <Panel className="mt-5 max-w-[720px] p-5">
@@ -242,40 +257,100 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Email (read-only) + the claimed character (name · realm, read-only — set
- * at signup, no edit UI yet) with its inferred class glyph. */
+/** Email + display name (read-only — set at signup, no edit UI yet).
+ * displayName is a plain cosmetic nickname now, not a WoW character
+ * identity — see ClaimedCharactersPanel below for that. */
 function AccountRows() {
   const { data: user } = useAuth();
-  const realm = formatRealm(user?.characterRealm ?? null);
 
   return (
     <>
       <Row label="Email" value={user?.email ?? "…"} />
-      <div className="flex items-center justify-between border-t border-arena-rowline py-[10px] text-[13px]">
-        <div>
-          <div className="text-arena-muted">Character</div>
-          <div className="mt-[2px] text-[11px] text-arena-faint">
-            Set at signup — used to show your win/loss record in Comps
+      <Row label="Display name" value={user?.displayName ?? "not set"} />
+    </>
+  );
+}
+
+function ClaimedCharactersPanel() {
+  const { data: characters } = useCharacters();
+  const setActive = useSetActiveCharacter();
+  const unclaim = useUnclaimCharacter();
+
+  return (
+    <div>
+      {characters && characters.length === 0 && (
+        <div className="py-2 text-[13px] text-arena-muted">
+          No characters claimed yet.
+        </div>
+      )}
+      {characters?.map((c) => (
+        <CharacterRow
+          key={c.id}
+          character={c}
+          onSetActive={() => setActive.mutate(c.id)}
+          onUnclaim={() => unclaim.mutate(c.id)}
+          busy={setActive.isPending || unclaim.isPending}
+        />
+      ))}
+      {setActive.error && <ErrorNote error={setActive.error} />}
+      {unclaim.error && <ErrorNote error={unclaim.error} />}
+    </div>
+  );
+}
+
+function CharacterRow({
+  character,
+  onSetActive,
+  onUnclaim,
+  busy,
+}: {
+  character: ClaimedCharacter;
+  onSetActive: () => void;
+  onUnclaim: () => void;
+  busy: boolean;
+}) {
+  const realm = formatRealm(character.realm);
+
+  return (
+    <div className="border-t border-arena-rowline py-[10px] text-[13px]">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <ClassGlyph cls={character.class} size={18} />
+          <div className="min-w-0">
+            <div
+              className="truncate font-display"
+              style={{ color: classColor(character.class) }}
+            >
+              {character.name}
+              {realm && <span className="text-arena-faint"> · {realm}</span>}
+            </div>
+            <div className="mt-[2px] text-[11px] text-arena-faint">
+              claimed {new Date(character.claimedAt).toLocaleDateString()}
+            </div>
           </div>
         </div>
-        {user?.displayName ? (
-          <div className="flex items-center gap-2">
-            <ClassGlyph cls={user.characterClass} size={18} />
-            <span
-              className="font-display"
-              style={{ color: classColor(user.characterClass) }}
+        <div className="flex flex-shrink-0 items-center gap-2">
+          {character.isActive ? (
+            <span className="text-[11px] font-semibold text-arena-gold">Active</span>
+          ) : (
+            <button
+              onClick={onSetActive}
+              disabled={busy}
+              className="rounded-md border border-arena-border2 px-[9px] py-[3px] text-[11px] text-arena-muted hover:text-arena-dim disabled:opacity-50"
             >
-              {user.displayName}
-              {realm && (
-                <span className="text-arena-faint"> · {realm}</span>
-              )}
-            </span>
-          </div>
-        ) : (
-          <span className="font-display text-arena-dim">not set</span>
-        )}
+              Set active
+            </button>
+          )}
+          <button
+            onClick={onUnclaim}
+            disabled={busy}
+            className="rounded-md border border-arena-bad/40 px-[9px] py-[3px] text-[11px] text-arena-bad hover:bg-arena-bad/10 disabled:opacity-50"
+          >
+            Unclaim
+          </button>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 

@@ -42,7 +42,8 @@ from pathlib import Path
 from analyzer import classes as classes_mod
 from analyzer import replay as analyzer_replay
 
-from . import config, store
+from . import config
+from .db import connection
 
 TIER_LISTS_DIR = config.REPO_ROOT / "db" / "files" / "tier_lists"
 _META_PATH = TIER_LISTS_DIR / "comp_meta.json"
@@ -188,71 +189,112 @@ def list_tiers(bracket: str, player_class: str | None = None) -> tuple[str, list
     return "default", _load(_default_file(bracket), bracket)
 
 
-def _short_name(name: str) -> str:
-    return name.split("-", 1)[0]
+def _claimed_guids(user_id: str) -> list[str]:
+    """All of `user_id`'s claimed character GUIDs (every alt) - see
+    `claimed_characters` (db/init/12_character_claims.sql) and
+    `routers/characters.py`. Claiming is Postgres-only (same as
+    users/api_keys - see backend/app/auth.py, which has no file-storage
+    fallback either), so this - and therefore `player_profile`/
+    `player_rollups` - only finds anything under `ARENACOACH_STORAGE=postgres`."""
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT player_guid FROM claimed_characters WHERE user_id = %s", (user_id,))
+        return [row[0] for row in cur.fetchall()]
 
 
-def _friendly_player(summary: dict, target: str) -> dict | None:
-    return next(
-        (p for p in summary.get("players", [])
-         if p.get("team") == "friendly"
-         and _short_name(p.get("name") or "").lower() == target),
-        None,
-    )
+def _active_character_guid(user_id: str) -> str | None:
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT cc.player_guid FROM users u
+            JOIN claimed_characters cc ON cc.id = u.active_claimed_character_id
+            WHERE u.id = %s
+            """,
+            (user_id,),
+        )
+        row = cur.fetchone()
+    return row[0] if row else None
 
 
-def player_profile(player: str, user_id: str) -> tuple[bool, str | None, str | None]:
-    """Whether `player` is a friendly-team player in any of `user_id`'s
-    analyzed matches, their most-common observed class, and their
+def player_profile(user_id: str) -> tuple[bool, str | None, str | None]:
+    """Whether `user_id` has any claimed character appearing as a friendly-
+    team player in any of their own analyzed matches, that player's class
+    (the *active* claimed character's, falling back to a majority vote across
+    all claimed alts if the active one's class is unknown), and their
     most-common observed realm (`player.server`, ARF >= 1.7 - null if every
     match was same-realm and never carried a realm suffix) - all across all
-    brackets. Scoped to the requesting user's own matches only - a stranger's
-    typed-in name must never scan another user's private match data."""
-    target = _short_name(player).strip().lower()
-    if not target:
+    brackets. Matching is exact-GUID (via `claimed_characters`), not name
+    matching - see this module's docstring / db/init/12_character_claims.sql
+    for why the old free-text version was unsafe."""
+    guids = _claimed_guids(user_id)
+    if not guids:
         return False, None, None
-    found = False
+
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT mp.player_guid, mp.class, mp.server
+              FROM match_players mp JOIN matches m ON m.id = mp.match_id
+             WHERE m.user_id = %s AND mp.team = 'friendly' AND mp.player_guid = ANY(%s)
+            """,
+            (user_id, guids),
+        )
+        rows = cur.fetchall()
+    if not rows:
+        return False, None, None
+
+    active_guid = _active_character_guid(user_id)
     classes: Counter = Counter()
+    active_classes: Counter = Counter()
     realms: Counter = Counter()
-    for match_id in store.list_ids(user_id):
-        me = _friendly_player(store.summary(match_id, user_id), target)
-        if me is None:
-            continue
-        found = True
-        if me.get("class"):
-            classes[me["class"]] += 1
-        if me.get("server"):
-            realms[me["server"]] += 1
-    inferred_class = classes.most_common(1)[0][0] if classes else None
+    for guid, cls, realm in rows:
+        if cls:
+            classes[cls] += 1
+            if guid == active_guid:
+                active_classes[cls] += 1
+        if realm:
+            realms[realm] += 1
+    inferred_class = (
+        active_classes.most_common(1)[0][0] if active_classes
+        else classes.most_common(1)[0][0] if classes else None
+    )
     inferred_realm = realms.most_common(1)[0][0] if realms else None
-    return found, inferred_class, inferred_realm
+    return True, inferred_class, inferred_realm
 
 
-def player_rollups(player: str, bracket: str, user_id: str) -> dict[str, dict]:
-    """comp code -> {"wins", "losses"}, tallied only from `user_id`'s own
-    matches in `bracket` where `player` is a friendly-team player. Empty if
-    there are none.
+def player_rollups(bracket: str, user_id: str) -> dict[str, dict]:
+    """comp code -> {"wins", "losses"}, tallied from `user_id`'s own matches
+    in `bracket` where any claimed character is a friendly-team player
+    (union across all alts - matches aren't filtered to a single "active"
+    character, by design). Empty if the user has no claimed characters or no
+    matches feature one of them.
 
     Note: comp codes are class-only (the analyzer doesn't detect specs), so two
     tier-list rows that share a class pair but differ by spec (e.g. Rogue/Disc
     Priest vs Rogue/Shadow Priest are both "RP") will show identical rollups —
     an inherent data-granularity limit, not a bug.
     """
-    target = _short_name(player).strip().lower()
+    guids = _claimed_guids(user_id)
     rollups: dict[str, dict] = {}
-    if not target:
+    if not guids:
         return rollups
-    for match_id in store.list_ids(user_id):
-        s = store.summary(match_id, user_id)
-        if s.get("bracket") != bracket:
-            continue
-        if _friendly_player(s, target) is None:
-            continue
-        comp = s.get("friendlyComp")
+
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT DISTINCT m.id, m.friendly_comp, m.winner
+              FROM match_players mp JOIN matches m ON m.id = mp.match_id
+             WHERE m.user_id = %s AND m.bracket = %s
+               AND mp.team = 'friendly' AND mp.player_guid = ANY(%s)
+            """,
+            (user_id, bracket, guids),
+        )
+        rows = cur.fetchall()
+
+    for _match_id, comp, winner in rows:
         if not comp:
             continue
         bucket = rollups.setdefault(comp, {"wins": 0, "losses": 0})
-        winner = str(s.get("winner") or "").lower()
+        winner = str(winner or "").lower()
         if winner == "friendly":
             bucket["wins"] += 1
         elif winner == "enemy":

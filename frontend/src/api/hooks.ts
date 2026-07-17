@@ -14,6 +14,7 @@ import type {
   AuthUser,
   ChatHistory,
   ChatReply,
+  ClaimedCharacter,
   ClassGuide,
   ClassGuideSummary,
   CoachingPayload,
@@ -123,6 +124,38 @@ export function useRevokeApiKey() {
   return useMutation({
     mutationFn: (id: string) => api.del(`/auth/api-keys/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["auth", "api-keys"] }),
+  });
+}
+
+// --- characters (claimed via the desktop watcher client) ------------------
+
+export function useCharacters() {
+  return useQuery({
+    queryKey: ["characters"],
+    queryFn: () => api.get<ClaimedCharacter[]>("/characters"),
+  });
+}
+
+export function useSetActiveCharacter() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (characterId: string) =>
+      api.post("/characters/active", { characterId }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["characters"] });
+      qc.invalidateQueries({ queryKey: ["comps"] });
+    },
+  });
+}
+
+export function useUnclaimCharacter() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.del(`/characters/${id}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["characters"] });
+      qc.invalidateQueries({ queryKey: ["comps"] });
+    },
   });
 }
 
@@ -323,14 +356,12 @@ export function useMistakeTaxonomy() {
 
 // --- Comps: tier lists + per-player rollups ------------------------------
 
-export function useComps(bracket: string, player: string | null) {
+/** Personalized server-side from the authenticated user's claimed
+ * characters (backend/app/comps.py) - no player name to pass. */
+export function useComps(bracket: string) {
   return useQuery({
-    queryKey: ["comps", bracket, player],
-    queryFn: () => {
-      const qs = new URLSearchParams({ bracket });
-      if (player) qs.set("player", player);
-      return api.get<CompTierList>(`/comps?${qs.toString()}`);
-    },
+    queryKey: ["comps", bracket],
+    queryFn: () => api.get<CompTierList>(`/comps?bracket=${bracket}`),
   });
 }
 
