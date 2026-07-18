@@ -9,6 +9,7 @@ import type {
   ClaimedCharacter,
   ClaimSession,
   DetectedLogDir,
+  ResolvedTheme,
   UploadRecord,
   WatcherStatus,
 } from "@shared/types";
@@ -70,6 +71,35 @@ export function useConfig(): [AppConfig | null, (patch: Partial<AppConfig>) => P
   }, []);
 
   return [config, update];
+}
+
+/** Resolved (never "system") theme, driven by the main process's
+ * `nativeTheme` (main/theme.ts) — also applies `data-theme` on <html> as a
+ * side effect, since this is the only consumer and every arena-* Tailwind
+ * color/CSS variable reacts to that attribute (index.css). */
+export function useResolvedTheme(): ResolvedTheme {
+  const [resolved, setResolved] = useState<ResolvedTheme>(
+    () => (document.documentElement.dataset.theme as ResolvedTheme | undefined) ?? "dark"
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    const apply = (r: ResolvedTheme) => {
+      if (cancelled) return;
+      setResolved(r);
+      document.documentElement.dataset.theme = r;
+    };
+    bridge()
+      .getResolvedTheme()
+      .then(apply);
+    const unsubscribe = bridge().onThemeResolved(apply);
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, []);
+
+  return resolved;
 }
 
 export function useDetectedLogDirs(): DetectedLogDir[] {

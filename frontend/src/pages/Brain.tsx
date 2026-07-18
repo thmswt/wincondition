@@ -28,16 +28,16 @@ function isAny(comp: string): boolean {
 
 const SPECIFIC_ONLY = "Specific comps only";
 
-function diffColor(d: string): string {
+function diffColorVar(d: string): string {
   switch (d.toLowerCase()) {
     case "easy":
-      return "#6fae4f";
+      return "--arena-good";
     case "medium":
-      return "#d8b24a";
+      return "--arena-warn";
     case "hard":
-      return "#c0392b";
+      return "--arena-bad";
     default:
-      return "#ad9670";
+      return "--arena-muted";
   }
 }
 
@@ -66,9 +66,9 @@ function FilterRow({
               onClick={() => onChange(o)}
               className="rounded-[7px] border px-[11px] py-[5px] text-[12px] font-semibold"
               style={{
-                background: active ? "rgba(217,177,90,0.12)" : "#241c14",
-                borderColor: active ? "rgba(217,177,90,0.35)" : "#3a2e1c",
-                color: active ? "#d9b15a" : "#ad9670",
+                background: active ? "rgb(var(--arena-gold) / 0.12)" : "rgb(var(--arena-raised))",
+                borderColor: active ? "rgb(var(--arena-gold) / 0.35)" : "rgb(var(--arena-border))",
+                color: active ? "rgb(var(--arena-gold))" : "rgb(var(--arena-muted))",
               }}
             >
               {o}
@@ -110,14 +110,14 @@ function ClassFilterRow({
               onClick={() => onToggle(letter)}
               className="flex items-center gap-[7px] rounded-[9px] border px-[10px] py-[7px]"
               style={{
-                background: active ? `${color}1f` : "#1c1712",
-                borderColor: active ? `${color}80` : "rgba(201,168,106,.16)",
+                background: active ? `${color}1f` : "rgb(var(--arena-panel))",
+                borderColor: active ? `${color}80` : "rgb(var(--arena-gold) / 0.16)",
               }}
             >
               <ClassGlyph cls={clsId} size={18} />
               <span
                 className="text-[12px] font-semibold"
-                style={{ color: active ? color : "#c8bfa9" }}
+                style={{ color: active ? color : "rgb(var(--arena-dim))" }}
               >
                 {titleCase(clsId)}
               </span>
@@ -151,8 +151,8 @@ function GuideRow({ g }: { g: MatchupGuide }) {
           <span
             className="inline-block rounded px-[7px] py-[2px] text-[11px] font-bold"
             style={{
-              background: `${diffColor(g.difficulty)}22`,
-              color: diffColor(g.difficulty),
+              background: `rgb(var(${diffColorVar(g.difficulty)}) / 0.13)`,
+              color: `rgb(var(${diffColorVar(g.difficulty)}))`,
             }}
           >
             {g.difficulty}
@@ -216,7 +216,7 @@ export default function Brain() {
               onClick={exportMarkdown}
               disabled={visible.length === 0}
               title="Export the filtered guides as Markdown"
-              className="rounded-lg border border-arena-border2 bg-[#241c14] px-[12px] py-2 text-[13px] font-semibold text-arena-dim transition hover:text-arena-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-arena-dim"
+              className="rounded-lg border border-arena-border2 bg-arena-raised px-[12px] py-2 text-[13px] font-semibold text-arena-dim transition hover:text-arena-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-arena-dim"
             >
               Export .md
             </button>
@@ -224,7 +224,7 @@ export default function Brain() {
               onClick={exportLua}
               disabled={visible.length === 0}
               title="Export the filtered guides as the addon's Lua strategy DB"
-              className="rounded-lg border border-arena-border2 bg-[#241c14] px-[12px] py-2 text-[13px] font-semibold text-arena-dim transition hover:text-arena-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-arena-dim"
+              className="rounded-lg border border-arena-border2 bg-arena-raised px-[12px] py-2 text-[13px] font-semibold text-arena-dim transition hover:text-arena-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-arena-dim"
             >
               Export .lua
             </button>

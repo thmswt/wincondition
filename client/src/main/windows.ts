@@ -1,6 +1,7 @@
 import { BrowserWindow, session, shell } from "electron";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { backgroundColorFor, titleBarOverlayFor, type ResolvedTheme } from "./theme";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -19,7 +20,7 @@ const PROD_CSP =
 // regardless of what height we pick here.
 const TITLEBAR_HEIGHT = 32;
 
-export function createMainWindow(): BrowserWindow {
+export function createMainWindow(resolvedTheme: ResolvedTheme): BrowserWindow {
   const win = new BrowserWindow({
     width: 1180,
     height: 760,
@@ -27,7 +28,7 @@ export function createMainWindow(): BrowserWindow {
     minHeight: 600,
     show: false,
     autoHideMenuBar: true,
-    backgroundColor: "#110d0a",
+    backgroundColor: backgroundColorFor(resolvedTheme),
     title: "ArenaMind Watcher",
     // No native title bar — App.tsx marks its sidebar header row draggable
     // via `-webkit-app-region: drag` instead; the OS still independently
@@ -39,12 +40,12 @@ export function createMainWindow(): BrowserWindow {
     titleBarStyle: "hidden",
     trafficLightPosition: { x: 14, y: (TITLEBAR_HEIGHT - 12) / 2 },
     ...(process.platform !== "darwin" && {
-      // Colored to match arena-bg (#110d0a) — this cluster renders in the
-      // window's top-right corner, over the main-content column rather than
-      // the sidebar.
+      // Colored to match arena-bg — this cluster renders in the window's
+      // top-right corner, over the main-content column rather than the
+      // sidebar. Re-applied at runtime via win.setTitleBarOverlay() when the
+      // theme changes (see main/index.ts's applyTheme()).
       titleBarOverlay: {
-        color: "#110d0a",
-        symbolColor: "#d8cbb0",
+        ...titleBarOverlayFor(resolvedTheme),
         height: TITLEBAR_HEIGHT,
       },
     }),

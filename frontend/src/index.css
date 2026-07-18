@@ -2,16 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Theme palette. RGB triplets (not hex) so Tailwind's slash-opacity syntax
+ * (bg-arena-gold/10, border-arena-bad/40, ...) keeps working — see
+ * tailwind.config.js's withOpacity(). :root is the dark (default, unchanged
+ * branding) palette; [data-theme="light"] overrides it. The `<html>` element
+ * gets data-theme set by an inline script in index.html (before first paint)
+ * and by lib/theme.tsx's ThemeProvider thereafter. Mirrors
+ * client/src/renderer/src/index.css exactly — keep both in sync. */
+:root {
+  --arena-bg: 17 13 10;
+  --arena-panel: 26 21 16;
+  --arena-panel2: 21 15 11;
+  --arena-raised: 36 28 20;
+  --arena-black: 11 9 7;
+  --arena-border: 58 46 28;
+  --arena-border2: 90 69 40;
+  --arena-rowline: 34 26 17;
+  --arena-gold: 217 177 90;
+  --arena-text: 236 226 207;
+  --arena-dim: 216 203 176;
+  --arena-muted: 173 150 112;
+  --arena-faint: 122 102 71;
+  --arena-good: 111 174 79;
+  --arena-bad: 192 57 43;
+  --arena-warn: 216 178 74;
+  --arena-tier-b: 91 155 213;
+  --arena-shell-gradient: radial-gradient(
+    125% 120% at 50% -10%,
+    #211810 0%,
+    #140e09 52%,
+    #0a0705 100%
+  );
+}
+
+[data-theme="light"] {
+  --arena-bg: 243 234 212;
+  --arena-panel: 250 245 232;
+  --arena-panel2: 236 224 196;
+  --arena-raised: 255 255 255;
+  --arena-black: 255 253 247;
+  --arena-border: 216 201 160;
+  --arena-border2: 156 127 69;
+  --arena-rowline: 228 215 184;
+  --arena-gold: 138 90 30;
+  --arena-text: 44 34 19;
+  --arena-dim: 74 59 34;
+  --arena-muted: 107 87 56;
+  --arena-faint: 125 104 65;
+  --arena-good: 47 96 33;
+  --arena-bad: 192 57 43;
+  --arena-warn: 143 95 28;
+  --arena-tier-b: 47 95 138;
+  --arena-shell-gradient: radial-gradient(
+    125% 120% at 50% -10%,
+    #fdf8ec 0%,
+    #f3ead4 52%,
+    #e9dcc0 100%
+  );
+}
+
 html,
 body,
 #root {
   margin: 0;
   height: 100%;
-  background: #110d0a;
+  background: rgb(var(--arena-bg));
 }
 
 body {
-  color: #ece2cf;
+  color: rgb(var(--arena-text));
   font-family: "Spectral", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -21,18 +80,18 @@ body {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #5a4528;
+  background: rgb(var(--arena-border2));
   border-radius: 5px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #5a4a30;
+  background: rgb(var(--arena-border2) / 0.8);
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 
 input[type="range"] {
-  accent-color: #d9b15a;
+  accent-color: rgb(var(--arena-gold));
 }
 
 @keyframes blink {

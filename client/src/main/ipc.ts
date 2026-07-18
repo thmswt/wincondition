@@ -1,5 +1,6 @@
 import { type BrowserWindow, type OpenDialogOptions, dialog, ipcMain } from "electron";
 import { detectLogDirs, saveConfig } from "./config";
+import { resolveTheme } from "./theme";
 import * as claimsApi from "./watcher/claims-api";
 import type { AppConfig } from "@shared/types";
 import type { WatcherRuntime } from "./watcher/runtime";
@@ -20,6 +21,8 @@ export function registerIpc(
   });
 
   ipcMain.handle("config:detectLogDirs", () => detectLogDirs());
+
+  ipcMain.handle("theme:getResolved", () => resolveTheme(getConfig()));
 
   ipcMain.handle("config:browseLogDir", async () => {
     const win = getWindow();

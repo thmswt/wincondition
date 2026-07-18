@@ -94,7 +94,7 @@ export default function MatchDetail() {
                 ? "cursor-pointer text-arena-dim hover:text-arena-gold"
                 : "pointer-events-none cursor-not-allowed opacity-40 text-arena-dim"
             }`}
-            style={{ background: "#241c14", borderColor: "#3a2e1c" }}
+            style={{ background: "rgb(var(--arena-raised))", borderColor: "rgb(var(--arena-border))" }}
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
@@ -108,9 +108,9 @@ export default function MatchDetail() {
             title={ann.flagged ? "Unflag for review" : "Flag for review"}
             className="flex items-center gap-[6px] rounded-md border px-[11px] py-[7px] text-[12px] font-semibold transition disabled:opacity-60"
             style={{
-              background: ann.flagged ? "rgba(217,177,90,0.12)" : "#241c14",
-              borderColor: ann.flagged ? "rgba(217,177,90,0.35)" : "#3a2e1c",
-              color: ann.flagged ? "#d9b15a" : "#ad9670",
+              background: ann.flagged ? "rgb(var(--arena-gold) / 0.12)" : "rgb(var(--arena-raised))",
+              borderColor: ann.flagged ? "rgb(var(--arena-gold) / 0.35)" : "rgb(var(--arena-border))",
+              color: ann.flagged ? "rgb(var(--arena-gold))" : "rgb(var(--arena-muted))",
             }}
           >
             <svg
@@ -131,8 +131,8 @@ export default function MatchDetail() {
             onClick={() => setNotesOpen((v) => !v)}
             className="flex items-center gap-[6px] rounded-md border px-[11px] py-[7px] text-[12px] font-semibold text-arena-dim transition"
             style={{
-              background: notesOpen ? "rgba(217,177,90,0.12)" : "#241c14",
-              borderColor: notesOpen ? "rgba(217,177,90,0.35)" : "#3a2e1c",
+              background: notesOpen ? "rgb(var(--arena-gold) / 0.12)" : "rgb(var(--arena-raised))",
+              borderColor: notesOpen ? "rgb(var(--arena-gold) / 0.35)" : "rgb(var(--arena-border))",
             }}
           >
             Notes{ann.notes && !notesOpen ? " •" : ""}
@@ -152,8 +152,8 @@ export default function MatchDetail() {
               onClick={() => navigate(`/matches/${id}/${t.id}`)}
               className="-mb-px flex items-center gap-[7px] border-b-2 px-4 py-3 text-[13px] font-semibold"
               style={{
-                color: active ? "#ece2cf" : "#7a6647",
-                borderColor: active ? "#d9b15a" : "transparent",
+                color: active ? "rgb(var(--arena-text))" : "rgb(var(--arena-faint))",
+                borderColor: active ? "rgb(var(--arena-gold))" : "transparent",
               }}
             >
               {t.label}

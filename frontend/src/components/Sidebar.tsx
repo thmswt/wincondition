@@ -142,7 +142,7 @@ export function Sidebar() {
           title="Switch character / log out"
           className="flex w-full items-center gap-[10px] rounded-[10px] border bg-arena-raised p-[11px] text-left transition-[border-color,box-shadow]"
           style={{
-            borderColor: active ? color : "rgba(201,168,106,.22)",
+            borderColor: active ? color : "rgb(var(--arena-gold) / 0.22)",
             boxShadow: active ? `0 0 0 3px ${color}33` : "none",
           }}
         >

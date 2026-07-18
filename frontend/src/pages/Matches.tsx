@@ -55,9 +55,9 @@ function FilterRow({
               onClick={() => onChange(o)}
               className="rounded-[7px] border px-[11px] py-[5px] text-[12px] font-semibold"
               style={{
-                background: active ? "rgba(217,177,90,0.12)" : "#241c14",
-                borderColor: active ? "rgba(217,177,90,0.35)" : "#3a2e1c",
-                color: active ? "#d9b15a" : "#ad9670",
+                background: active ? "rgb(var(--arena-gold) / 0.12)" : "rgb(var(--arena-raised))",
+                borderColor: active ? "rgb(var(--arena-gold) / 0.35)" : "rgb(var(--arena-border))",
+                color: active ? "rgb(var(--arena-gold))" : "rgb(var(--arena-muted))",
               }}
             >
               {o}
@@ -100,9 +100,9 @@ function CompFilterDropdown({
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-[6px] rounded-[7px] border px-[9px] py-[5px] text-[12px] font-semibold"
         style={{
-          background: active ? "rgba(217,177,90,0.12)" : "#241c14",
-          borderColor: active ? "rgba(217,177,90,0.35)" : "#3a2e1c",
-          color: active ? "#d9b15a" : "#ad9670",
+          background: active ? "rgb(var(--arena-gold) / 0.12)" : "rgb(var(--arena-raised))",
+          borderColor: active ? "rgb(var(--arena-gold) / 0.35)" : "rgb(var(--arena-border))",
+          color: active ? "rgb(var(--arena-gold))" : "rgb(var(--arena-muted))",
         }}
       >
         {active ? (
@@ -121,12 +121,12 @@ function CompFilterDropdown({
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
           <div
             className="absolute left-0 top-[calc(100%+6px)] z-20 max-h-[300px] w-[170px] overflow-y-auto rounded-xl border p-1 shadow-xl"
-            style={{ background: "#1c1712", borderColor: "rgba(201,168,106,.2)" }}
+            style={{ background: "rgb(var(--arena-panel))", borderColor: "rgb(var(--arena-gold) / 0.2)" }}
           >
             <button
               onClick={() => pick(ALL)}
               className="flex w-full items-center rounded-lg px-2 py-[6px] text-left text-[12px] hover:bg-arena-raised"
-              style={{ color: value === ALL ? "#d9b15a" : "#c8bfa9" }}
+              style={{ color: value === ALL ? "rgb(var(--arena-gold))" : "rgb(var(--arena-dim))" }}
             >
               All
             </button>
@@ -135,7 +135,7 @@ function CompFilterDropdown({
                 key={o.value}
                 onClick={() => pick(o.value)}
                 className="flex w-full items-center gap-[6px] rounded-lg px-2 py-[6px] text-left text-[12px] hover:bg-arena-raised"
-                style={{ color: value === o.value ? "#d9b15a" : "#c8bfa9" }}
+                style={{ color: value === o.value ? "rgb(var(--arena-gold))" : "rgb(var(--arena-dim))" }}
               >
                 <span className="flex flex-shrink-0 gap-[2px]">
                   {classesFromComp(o.value).map((cls, i) => (
@@ -241,7 +241,11 @@ function DateRangePicker({
       <button
         onClick={() => setOpen((v) => !v)}
         className="rounded-[7px] border px-[11px] py-[5px] text-[12px] font-semibold"
-        style={{ background: "#241c14", borderColor: "#3a2e1c", color: "#d9b15a" }}
+        style={{
+          background: "rgb(var(--arena-raised))",
+          borderColor: "rgb(var(--arena-border))",
+          color: "rgb(var(--arena-gold))",
+        }}
       >
         {label}
       </button>
@@ -262,7 +266,7 @@ function DateRangePicker({
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
           <div
             className="absolute left-0 top-[calc(100%+6px)] z-20 w-[260px] rounded-xl border p-3 shadow-xl"
-            style={{ background: "#1c1712", borderColor: "rgba(201,168,106,.2)" }}
+            style={{ background: "rgb(var(--arena-panel))", borderColor: "rgb(var(--arena-gold) / 0.2)" }}
           >
             <div className="mb-2 flex items-center justify-between">
               <button
@@ -302,11 +306,11 @@ function DateRangePicker({
                     className="flex h-[26px] items-center justify-center rounded-full text-[12px]"
                     style={{
                       background: isEnd
-                        ? "#d9b15a"
+                        ? "rgb(var(--arena-gold))"
                         : inRange
-                        ? "rgba(217,177,90,0.18)"
+                        ? "rgb(var(--arena-gold) / 0.18)"
                         : "transparent",
-                      color: isEnd ? "#1c1206" : "#c8bfa9",
+                      color: isEnd ? "#1c1206" : "rgb(var(--arena-dim))",
                       fontWeight: isEnd ? 700 : 400,
                     }}
                   >
@@ -326,9 +330,9 @@ const WATCHER_UI: Record<
   WatcherStatus["state"],
   { label: string; dot: string; pulse: boolean }
 > = {
-  offline: { label: "Watcher off", dot: "#6b5a3e", pulse: false },
-  online: { label: "Watching", dot: "#6fae4f", pulse: false },
-  recording: { label: "Recording", dot: "#c0392b", pulse: true },
+  offline: { label: "Watcher off", dot: "rgb(var(--arena-faint))", pulse: false },
+  online: { label: "Watching", dot: "rgb(var(--arena-good))", pulse: false },
+  recording: { label: "Recording", dot: "rgb(var(--arena-bad))", pulse: true },
 };
 
 function WatcherControl() {
@@ -361,7 +365,7 @@ function WatcherControl() {
     <div className="flex items-center gap-2">
       <div
         className="flex items-center gap-2 rounded-lg border px-[11px] py-[7px]"
-        style={{ background: "#241c14", borderColor: "#3a2e1c" }}
+        style={{ background: "rgb(var(--arena-raised))", borderColor: "rgb(var(--arena-border))" }}
         title={status?.logDir}
       >
         <span
@@ -384,9 +388,9 @@ function WatcherControl() {
         disabled={busy}
         className="rounded-lg border px-[12px] py-2 text-[12px] font-bold disabled:opacity-60"
         style={{
-          background: running ? "#241c14" : "rgba(217,177,90,0.12)",
-          borderColor: running ? "#3a2e1c" : "rgba(217,177,90,0.35)",
-          color: running ? "#ad9670" : "#d9b15a",
+          background: running ? "rgb(var(--arena-raised))" : "rgb(var(--arena-gold) / 0.12)",
+          borderColor: running ? "rgb(var(--arena-border))" : "rgb(var(--arena-gold) / 0.35)",
+          color: running ? "rgb(var(--arena-muted))" : "rgb(var(--arena-gold))",
         }}
       >
         {busy ? "…" : running ? "Stop" : "Start watcher"}
@@ -488,7 +492,7 @@ function MatchRow({ m }: { m: MatchSummary }) {
           <>
             {m.rating}{" "}
             {m.ratingDelta != null && (
-              <span style={{ color: m.ratingDelta >= 0 ? "#6fae4f" : "#c0392b" }}>
+              <span style={{ color: m.ratingDelta >= 0 ? "rgb(var(--arena-good))" : "rgb(var(--arena-bad))" }}>
                 {m.ratingDelta >= 0 ? "+" : ""}
                 {m.ratingDelta}
               </span>
@@ -812,9 +816,9 @@ export default function Matches() {
                     onClick={() => onPageSizeChange(n)}
                     className="rounded-[7px] border px-[11px] py-[5px] text-[12px] font-semibold"
                     style={{
-                      background: active ? "rgba(217,177,90,0.12)" : "#241c14",
-                      borderColor: active ? "rgba(217,177,90,0.35)" : "#3a2e1c",
-                      color: active ? "#d9b15a" : "#ad9670",
+                      background: active ? "rgb(var(--arena-gold) / 0.12)" : "rgb(var(--arena-raised))",
+                      borderColor: active ? "rgb(var(--arena-gold) / 0.35)" : "rgb(var(--arena-border))",
+                      color: active ? "rgb(var(--arena-gold))" : "rgb(var(--arena-muted))",
                     }}
                   >
                     {n}
@@ -834,7 +838,11 @@ export default function Matches() {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={safePage <= 1}
                 className="rounded-[7px] border px-[11px] py-[5px] text-[12px] font-semibold disabled:opacity-40"
-                style={{ background: "#241c14", borderColor: "#3a2e1c", color: "#ad9670" }}
+                style={{
+                  background: "rgb(var(--arena-raised))",
+                  borderColor: "rgb(var(--arena-border))",
+                  color: "rgb(var(--arena-muted))",
+                }}
               >
                 ‹ Prev
               </button>
@@ -845,7 +853,11 @@ export default function Matches() {
                 onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
                 disabled={safePage >= pageCount}
                 className="rounded-[7px] border px-[11px] py-[5px] text-[12px] font-semibold disabled:opacity-40"
-                style={{ background: "#241c14", borderColor: "#3a2e1c", color: "#ad9670" }}
+                style={{
+                  background: "rgb(var(--arena-raised))",
+                  borderColor: "rgb(var(--arena-border))",
+                  color: "rgb(var(--arena-muted))",
+                }}
               >
                 Next ›
               </button>

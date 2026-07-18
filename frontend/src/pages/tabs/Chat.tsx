@@ -76,7 +76,7 @@ export default function ChatPanel({
   return (
     <div className="flex w-[404px] flex-shrink-0 flex-col bg-arena-panel2">
       <div className="flex flex-shrink-0 items-center gap-2 border-b border-arena-border px-4 py-[13px]">
-        <span className="h-[7px] w-[7px] rounded-full bg-arena-gold shadow-[0_0_8px_#d9b15a]" />
+        <span className="h-[7px] w-[7px] rounded-full bg-arena-gold shadow-[0_0_8px_rgb(var(--arena-gold))]" />
         <span className="text-[14px] font-semibold">Coach Chat</span>
         <span className="text-[11px] text-arena-faint">
           · this match in context

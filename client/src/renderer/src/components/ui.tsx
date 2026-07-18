@@ -46,6 +46,46 @@ export function Label({ children }: { children: ReactNode }) {
   );
 }
 
+/** Dark/Light/System (or any small mutually-exclusive option set) picker —
+ * a pill of buttons, mirroring the existing solid-gold "primary action"
+ * button style for the selected option. Generic so it isn't tied to the
+ * Theme type specifically. Mirrors frontend's copy of this component
+ * exactly (no shared package between the two apps — see
+ * tailwind.config.js's header comment). */
+export function ThemeSegmented<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T;
+  onChange: (next: T) => void;
+  options: Array<{ value: T; label: string }>;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      className="inline-flex gap-[2px] rounded-lg border border-arena-border2 bg-arena-black p-[3px]"
+    >
+      {options.map((opt) => (
+        <button
+          key={opt.value}
+          type="button"
+          role="radio"
+          aria-checked={value === opt.value}
+          onClick={() => onChange(opt.value)}
+          className={`rounded-md px-3 py-[6px] text-[12px] font-semibold transition-colors ${
+            value === opt.value
+              ? "bg-arena-gold text-[#1c1206]"
+              : "text-arena-faint hover:text-arena-dim"
+          }`}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function Toggle({
   on,
   onChange,
@@ -59,8 +99,9 @@ export function Toggle({
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className="relative h-[22px] w-[38px] flex-none rounded-full transition-colors"
-      style={{ background: on ? "#c9a86a" : "#3a2e1c" }}
+      className={`relative h-[22px] w-[38px] flex-none rounded-full transition-colors ${
+        on ? "bg-arena-gold" : "bg-arena-border"
+      }`}
     >
       <span
         className="absolute top-[3px] h-4 w-4 rounded-full bg-white transition-all"
@@ -70,14 +111,17 @@ export function Toggle({
   );
 }
 
+// CSS variable names (index.css), not hex — so status colors theme-switch
+// along with everything else. `color`/`dot` differ for offline/queued
+// (muted vs. faint) but match for the rest.
 const STATUS_STYLE: Record<string, { color: string; dot: string }> = {
-  offline: { color: "#ad9670", dot: "#7a6647" },
-  online: { color: "#d9b15a", dot: "#d9b15a" },
-  recording: { color: "#c0392b", dot: "#c0392b" },
-  success: { color: "#6fae4f", dot: "#6fae4f" },
-  uploading: { color: "#d9b15a", dot: "#d9b15a" },
-  error: { color: "#c0392b", dot: "#c0392b" },
-  queued: { color: "#ad9670", dot: "#7a6647" },
+  offline: { color: "--arena-muted", dot: "--arena-faint" },
+  online: { color: "--arena-gold", dot: "--arena-gold" },
+  recording: { color: "--arena-bad", dot: "--arena-bad" },
+  success: { color: "--arena-good", dot: "--arena-good" },
+  uploading: { color: "--arena-gold", dot: "--arena-gold" },
+  error: { color: "--arena-bad", dot: "--arena-bad" },
+  queued: { color: "--arena-muted", dot: "--arena-faint" },
 };
 
 export function StatusDot({ kind, pulse = false }: { kind: string; pulse?: boolean }) {
@@ -85,7 +129,10 @@ export function StatusDot({ kind, pulse = false }: { kind: string; pulse?: boole
   return (
     <span
       className="inline-block h-[9px] w-[9px] flex-none rounded-full"
-      style={{ background: style.dot, animation: pulse ? "pulse 1.1s ease-in-out infinite" : undefined }}
+      style={{
+        background: `rgb(var(${style.dot}))`,
+        animation: pulse ? "pulse 1.1s ease-in-out infinite" : undefined,
+      }}
     />
   );
 }
@@ -95,7 +142,7 @@ export function Badge({ kind, children }: { kind: string; children: ReactNode })
   return (
     <span
       className="rounded px-2 py-[3px] text-[11px] font-semibold"
-      style={{ color: style.color, background: `${style.color}26` }}
+      style={{ color: `rgb(var(${style.color}))`, background: `rgb(var(${style.color}) / 0.15)` }}
     >
       {children}
     </span>

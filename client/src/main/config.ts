@@ -39,6 +39,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   minimizeToTray: true,
   notifyOnUpload: true,
   arenaAnalyticsPath: "",
+  theme: "system",
 };
 
 // On-disk shape differs from AppConfig: apiKey is split out and encrypted

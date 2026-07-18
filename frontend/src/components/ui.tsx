@@ -102,6 +102,46 @@ export function ClassGlyph({
   );
 }
 
+/** Dark/Light/System (or any small mutually-exclusive option set) picker —
+ * a pill of buttons, mirroring the existing solid-gold "primary action"
+ * button style for the selected option. Generic so it isn't tied to the
+ * Theme type specifically. Mirrors client's copy of this component exactly
+ * (no shared package between the two apps — see tailwind.config.js's
+ * header comment). */
+export function ThemeSegmented<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T;
+  onChange: (next: T) => void;
+  options: Array<{ value: T; label: string }>;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      className="inline-flex gap-[2px] rounded-lg border border-arena-border2 bg-arena-black p-[3px]"
+    >
+      {options.map((opt) => (
+        <button
+          key={opt.value}
+          type="button"
+          role="radio"
+          aria-checked={value === opt.value}
+          onClick={() => onChange(opt.value)}
+          className={`rounded-md px-3 py-[6px] text-[12px] font-semibold transition-colors ${
+            value === opt.value
+              ? "bg-arena-gold text-[#1c1206]"
+              : "text-arena-faint hover:text-arena-dim"
+          }`}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function Spinner({ label = "Loading…" }: { label?: string }) {
   return (
     <div className="p-8 font-display text-[12px] tracking-wide text-arena-faint">

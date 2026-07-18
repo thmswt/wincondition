@@ -142,11 +142,15 @@ export default function Overview({ doc }: { doc: ArfDocument }) {
 
         <div className="flex flex-col gap-4">
           <div
-            className="rounded-xl border border-[#6b5226] p-[18px]"
-            style={{ background: "linear-gradient(150deg,#2a2012,#1a1510)" }}
+            className="rounded-xl border p-[18px]"
+            style={{
+              borderColor: "rgb(var(--arena-gold) / 0.35)",
+              background:
+                "linear-gradient(150deg, rgb(var(--arena-raised)), rgb(var(--arena-panel)))",
+            }}
           >
             <div className="mb-2 flex items-center gap-2">
-              <span className="h-[7px] w-[7px] rounded-full bg-arena-gold shadow-[0_0_8px_#d9b15a]" />
+              <span className="h-[7px] w-[7px] rounded-full bg-arena-gold shadow-[0_0_8px_rgb(var(--arena-gold))]" />
               <span className="font-display text-[11px] tracking-[1px] text-arena-gold">
                 AI COACH
               </span>

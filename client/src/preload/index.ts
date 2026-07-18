@@ -1,5 +1,11 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { ArenaMindBridge, ClaimSession, UploadRecord, WatcherStatus } from "@shared/types";
+import type {
+  ArenaMindBridge,
+  ClaimSession,
+  ResolvedTheme,
+  UploadRecord,
+  WatcherStatus,
+} from "@shared/types";
 
 const bridge: ArenaMindBridge = {
   platform: process.platform,
@@ -9,6 +15,13 @@ const bridge: ArenaMindBridge = {
   detectLogDirs: () => ipcRenderer.invoke("config:detectLogDirs"),
   browseForLogDir: () => ipcRenderer.invoke("config:browseLogDir"),
   browseForArenaAnalyticsFile: () => ipcRenderer.invoke("config:browseArenaAnalyticsFile"),
+
+  getResolvedTheme: () => ipcRenderer.invoke("theme:getResolved"),
+  onThemeResolved: (cb) => {
+    const listener = (_event: Electron.IpcRendererEvent, resolved: ResolvedTheme) => cb(resolved);
+    ipcRenderer.on("theme:resolved-changed", listener);
+    return () => ipcRenderer.removeListener("theme:resolved-changed", listener);
+  },
 
   getStatus: () => ipcRenderer.invoke("watcher:status"),
   getUploads: () => ipcRenderer.invoke("watcher:uploads"),

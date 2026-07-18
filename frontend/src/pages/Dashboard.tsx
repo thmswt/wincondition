@@ -71,7 +71,7 @@ export default function Dashboard() {
             <Stat
               label="MISTAKES / GAME"
               value={avgMistakes}
-              accent="#d8b24a"
+              accent="rgb(var(--arena-warn))"
               sub="rule-based"
             />
             <Stat label="LAST MAP" value={last?.bracket ?? "—"} sub={last?.map} />

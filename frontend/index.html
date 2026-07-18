@@ -10,6 +10,25 @@
       href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Spectral:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Sets data-theme before first paint so light/system users don't see a
+      // dark flash (index.css's :root defaults are dark). Mirrors
+      // src/lib/theme.tsx's resolution logic exactly — keep both in sync.
+      (function () {
+        var stored = localStorage.getItem("arenamind-theme");
+        var theme =
+          stored === "dark" || stored === "light" || stored === "system"
+            ? stored
+            : "dark";
+        var resolved =
+          theme === "system"
+            ? window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : theme;
+        document.documentElement.dataset.theme = resolved;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

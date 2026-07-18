@@ -1,0 +1,31 @@
+/** Resolves the user's dark/light/system preference to an actual dark/light
+ * value using Electron's `nativeTheme` (not the renderer's `matchMedia`) —
+ * the main process needs this anyway for the native Windows/Linux
+ * `titleBarOverlay`, which is drawn by the OS and can't be styled via CSS, so
+ * it's the single source of truth both processes defer to. */
+import { nativeTheme } from "electron";
+import type { AppConfig } from "@shared/types";
+
+export type ResolvedTheme = "dark" | "light";
+
+export function resolveTheme(cfg: AppConfig): ResolvedTheme {
+  if (cfg.theme === "system") {
+    return nativeTheme.shouldUseDarkColors ? "dark" : "light";
+  }
+  return cfg.theme;
+}
+
+// Mirrors the arena-bg / arena-text CSS variables (src/renderer/src/index.css)
+// — kept in sync manually, same convention as that file mirroring
+// frontend/src/index.css.
+export function backgroundColorFor(resolved: ResolvedTheme): string {
+  return resolved === "dark" ? "#110d0a" : "#f3ead4";
+}
+
+export function titleBarOverlayFor(
+  resolved: ResolvedTheme
+): { color: string; symbolColor: string } {
+  return resolved === "dark"
+    ? { color: "#110d0a", symbolColor: "#d8cbb0" }
+    : { color: "#f3ead4", symbolColor: "#4a3b22" };
+}

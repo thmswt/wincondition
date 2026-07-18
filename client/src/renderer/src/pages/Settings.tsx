@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { actions, useConfig, useDetectedLogDirs } from "../lib/ipc";
-import { ErrorNote, Label, Panel, PageHeader, Toggle } from "../components/ui";
+import { ErrorNote, Label, Panel, PageHeader, Toggle, ThemeSegmented } from "../components/ui";
+import type { Theme } from "@shared/types";
+
+const THEME_OPTIONS: Array<{ value: Theme; label: string }> = [
+  { value: "dark", label: "Dark" },
+  { value: "light", label: "Light" },
+  { value: "system", label: "System" },
+];
 
 type ConnectionState = {
   checking: boolean;
@@ -79,6 +86,23 @@ export default function Settings() {
       <PageHeader title="Settings" subtitle="Configure the watcher and your account." />
 
       <Panel className="max-w-[680px] p-5">
+        <Label>Appearance</Label>
+        <div className="mt-3 flex items-center justify-between">
+          <div>
+            <div className="text-[12.5px] font-semibold">Theme</div>
+            <div className="text-[11px] text-arena-faint">
+              "System" follows your OS's light/dark setting.
+            </div>
+          </div>
+          <ThemeSegmented
+            value={config.theme}
+            onChange={(theme) => updateConfig({ theme })}
+            options={THEME_OPTIONS}
+          />
+        </div>
+      </Panel>
+
+      <Panel className="mt-5 max-w-[680px] p-5">
         <Label>API &amp; Backend</Label>
         <div className="mt-3 flex flex-col gap-3">
           <div>

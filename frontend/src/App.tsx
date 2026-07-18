@@ -37,10 +37,7 @@ function Shell() {
   return (
     <div
       className="flex h-screen w-full overflow-hidden text-arena-text"
-      style={{
-        background:
-          "radial-gradient(125% 120% at 50% -10%,#211810 0%,#140e09 52%,#0a0705 100%)",
-      }}
+      style={{ background: "var(--arena-shell-gradient)" }}
     >
       <Sidebar />
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">

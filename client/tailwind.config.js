@@ -2,30 +2,41 @@
 // Mirrors frontend/tailwind.config.js exactly — the client is a companion app
 // to the ArenaMind web app and shares its visual identity, not the
 // design_desktop_app/ mockup's colors (see docs/history/remote_client_architecture.md
-// Phase C — same brand, different surface).
+// Phase C — same brand, different surface). Values are CSS custom properties
+// (RGB triplets, not hex) defined in src/renderer/src/index.css (:root = dark
+// default, [data-theme="light"] override) so dark/light/system theming can
+// swap them at runtime without touching any call site — keep the key list
+// here and in that index.css in sync.
+function withOpacity(cssVar) {
+  return ({ opacityValue }) =>
+    opacityValue === undefined
+      ? `rgb(var(${cssVar}))`
+      : `rgb(var(${cssVar}) / ${opacityValue})`;
+}
+
 export default {
   content: ["./src/renderer/index.html", "./src/renderer/src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
         arena: {
-          bg: "#110d0a",
-          panel: "#1a1510",
-          panel2: "#150f0b",
-          raised: "#241c14",
-          black: "#0b0907",
-          border: "#3a2e1c",
-          border2: "#5a4528",
-          rowline: "#221a11",
-          gold: "#d9b15a",
-          text: "#ece2cf",
-          dim: "#d8cbb0",
-          muted: "#ad9670",
-          faint: "#7a6647",
-          good: "#6fae4f",
-          bad: "#c0392b",
-          warn: "#d8b24a",
-          tierB: "#5b9bd5",
+          bg: withOpacity("--arena-bg"),
+          panel: withOpacity("--arena-panel"),
+          panel2: withOpacity("--arena-panel2"),
+          raised: withOpacity("--arena-raised"),
+          black: withOpacity("--arena-black"),
+          border: withOpacity("--arena-border"),
+          border2: withOpacity("--arena-border2"),
+          rowline: withOpacity("--arena-rowline"),
+          gold: withOpacity("--arena-gold"),
+          text: withOpacity("--arena-text"),
+          dim: withOpacity("--arena-dim"),
+          muted: withOpacity("--arena-muted"),
+          faint: withOpacity("--arena-faint"),
+          good: withOpacity("--arena-good"),
+          bad: withOpacity("--arena-bad"),
+          warn: withOpacity("--arena-warn"),
+          tierB: withOpacity("--arena-tier-b"),
         },
       },
       fontFamily: {

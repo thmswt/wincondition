@@ -100,14 +100,14 @@ function ClassPicker({
               onClick={() => onPick(c.class)}
               className="flex items-center gap-[8px] rounded-[9px] border px-[12px] py-[9px]"
               style={{
-                background: active ? `${color}1f` : "#1c1712",
-                borderColor: active ? `${color}80` : "rgba(201,168,106,.16)",
+                background: active ? `${color}1f` : "rgb(var(--arena-panel))",
+                borderColor: active ? `${color}80` : "rgb(var(--arena-gold) / 0.16)",
               }}
             >
               <ClassGlyph cls={c.class} size={22} />
               <span
                 className="text-[13px] font-semibold"
-                style={{ color: active ? color : "#c8bfa9" }}
+                style={{ color: active ? color : "rgb(var(--arena-dim))" }}
               >
                 {titleCase(c.class)}
               </span>
@@ -145,9 +145,9 @@ function SpecPicker({
               onClick={() => onPick(s.spec)}
               className="flex items-center gap-[7px] rounded-[7px] border px-[13px] py-[7px] text-[13px] font-semibold"
               style={{
-                background: active ? "rgba(217,177,90,0.14)" : "#1c1712",
-                borderColor: active ? "rgba(217,177,90,0.4)" : "rgba(201,168,106,.16)",
-                color: active ? "#d9b15a" : "#ad9670",
+                background: active ? "rgb(var(--arena-gold) / 0.14)" : "rgb(var(--arena-panel))",
+                borderColor: active ? "rgb(var(--arena-gold) / 0.4)" : "rgb(var(--arena-gold) / 0.16)",
+                color: active ? "rgb(var(--arena-gold))" : "rgb(var(--arena-muted))",
               }}
             >
               {icon && (
@@ -179,7 +179,7 @@ function GuideBody({ cls, spec }: { cls: string; spec: string }) {
       <div>
         <div
           className="font-display text-[20px] font-bold"
-          style={{ color: "#ecdcae" }}
+          style={{ color: "rgb(var(--arena-text))" }}
         >
           {guide.title}
         </div>
@@ -198,15 +198,15 @@ function GuideBody({ cls, spec }: { cls: string; spec: string }) {
       <MetaPosition guide={guide} color={color} />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <BulletCard title="Strengths" items={guide.strengths} accent="#6fae4f" />
-        <BulletCard title="Weaknesses" items={guide.weaknesses} accent="#c0392b" />
+        <BulletCard title="Strengths" items={guide.strengths} accent="rgb(var(--arena-good))" />
+        <BulletCard title="Weaknesses" items={guide.weaknesses} accent="rgb(var(--arena-bad))" />
       </div>
 
       <CoreAbilities guide={guide} />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <StatPriority guide={guide} />
-        <BulletCard title="Race Choice" items={guide.raceChoice} accent="#d9b15a" />
+        <BulletCard title="Race Choice" items={guide.raceChoice} accent="rgb(var(--arena-gold))" />
       </div>
 
       <BestComps tierList={guide.tierList} />
@@ -231,7 +231,7 @@ function MetaPosition({ guide, color }: { guide: ClassGuide; color: string }) {
           <div
             key={f.label}
             className="rounded-[7px] border px-[11px] py-[7px]"
-            style={{ borderColor: "rgba(201,168,106,.2)", background: "#1c1712" }}
+            style={{ borderColor: "rgb(var(--arena-gold) / 0.2)", background: "rgb(var(--arena-panel))" }}
           >
             <div className="font-display text-[9px] tracking-[1px] text-arena-faint">
               {f.label.toUpperCase()}

@@ -13,8 +13,15 @@ import {
   useUnclaimCharacter,
 } from "../api/hooks";
 import type { ApiKeyCreated, ClaimedCharacter } from "../api/types";
-import { ClassGlyph, ErrorNote, PageHeader, Panel } from "../components/ui";
+import { ClassGlyph, ErrorNote, PageHeader, Panel, ThemeSegmented } from "../components/ui";
 import { classColor } from "../lib/wow";
+import { useTheme, type Theme } from "../lib/theme";
+
+const THEME_OPTIONS: Array<{ value: Theme; label: string }> = [
+  { value: "dark", label: "Dark" },
+  { value: "light", label: "Light" },
+  { value: "system", label: "System" },
+];
 
 /** "Thunderstrike-EU" -> "Thunderstrike (EU)" (ARF >= 1.7 player.server's
  * raw "Realm-REGION" form). Returns the raw string unchanged if it doesn't
@@ -36,6 +43,7 @@ interface UncuratedSpell {
 
 export default function Settings() {
   const { data } = useHealth();
+  const { theme, setTheme } = useTheme();
 
   const { data: uncurated } = useQuery({
     queryKey: ["spells", "uncurated"],
@@ -50,6 +58,16 @@ export default function Settings() {
         subtitle="Account, data import and coaching preferences."
       />
       <Panel className="max-w-[720px] p-5">
+        <div className="mb-3 font-display text-[10px] tracking-[1.5px] text-arena-gold">
+          APPEARANCE
+        </div>
+        <div className="flex items-center justify-between border-t border-arena-rowline py-[10px] text-[13px]">
+          <span className="text-arena-muted">Theme</span>
+          <ThemeSegmented value={theme} onChange={setTheme} options={THEME_OPTIONS} />
+        </div>
+      </Panel>
+
+      <Panel className="mt-5 max-w-[720px] p-5">
         <div className="mb-3 font-display text-[10px] tracking-[1.5px] text-arena-gold">
           ACCOUNT
         </div>

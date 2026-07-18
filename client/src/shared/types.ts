@@ -2,6 +2,9 @@
 
 export type WatcherState = "offline" | "online" | "recording";
 
+export type Theme = "dark" | "light" | "system";
+export type ResolvedTheme = "dark" | "light";
+
 export interface AppConfig {
   apiKey: string;
   backendUrl: string;
@@ -15,6 +18,10 @@ export interface AppConfig {
    * simply off — see uploader.ts's postSegment, which attaches this file's
    * current contents to every match upload when set). */
   arenaAnalyticsPath: string;
+  /** "system" resolves via the main process's `nativeTheme` (main/theme.ts)
+   * — the single source of truth, since the native titleBarOverlay can't be
+   * driven by the renderer's own matchMedia. */
+  theme: Theme;
 }
 
 export type UploadStatus = "queued" | "uploading" | "success" | "error";
@@ -87,6 +94,8 @@ export interface ArenaMindBridge {
   platform: string;
   getConfig(): Promise<AppConfig>;
   updateConfig(patch: Partial<AppConfig>): Promise<AppConfig>;
+  getResolvedTheme(): Promise<ResolvedTheme>;
+  onThemeResolved(cb: (resolved: ResolvedTheme) => void): () => void;
   detectLogDirs(): Promise<DetectedLogDir[]>;
   browseForLogDir(): Promise<string | null>;
   browseForArenaAnalyticsFile(): Promise<string | null>;

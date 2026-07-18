@@ -66,7 +66,7 @@ function CoachingReport({
   return (
     <div className="min-h-0 flex-1 overflow-auto px-7 py-6">
       <div className="mb-[14px] flex items-center gap-[9px]">
-        <span className="h-2 w-2 rounded-full bg-arena-gold shadow-[0_0_9px_#d9b15a]" />
+        <span className="h-2 w-2 rounded-full bg-arena-gold shadow-[0_0_9px_rgb(var(--arena-gold))]" />
         <span className="font-display text-[11px] tracking-[1.5px] text-arena-gold">
           AI COACHING REPORT
         </span>
@@ -133,8 +133,12 @@ function CoachingReport({
       ) : (
         !generate.isPending && (
           <div
-            className="mb-5 rounded-xl border border-[#6b5226] p-[18px]"
-            style={{ background: "linear-gradient(150deg,#2a2012,#1a1510)" }}
+            className="mb-5 rounded-xl border p-[18px]"
+            style={{
+              borderColor: "rgb(var(--arena-gold) / 0.35)",
+              background:
+                "linear-gradient(150deg, rgb(var(--arena-raised)), rgb(var(--arena-panel)))",
+            }}
           >
             <div className="text-[15px] font-semibold">No report yet.</div>
             <div className="mt-2 text-[13px] leading-[1.55] text-arena-dim">

@@ -1,7 +1,8 @@
-import { app, BrowserWindow, Notification } from "electron";
+import { app, BrowserWindow, Notification, nativeTheme } from "electron";
 import { DEFAULT_CONFIG, loadConfig, saveConfig } from "./config";
 import { registerIpc } from "./ipc";
 import { AppTray } from "./tray";
+import { backgroundColorFor, resolveTheme, titleBarOverlayFor } from "./theme";
 import { createMainWindow } from "./windows";
 import { WatcherRuntime } from "./watcher/runtime";
 import type { AppConfig, ClaimSession, UploadRecord, WatcherStatus } from "@shared/types";
@@ -32,7 +33,23 @@ let currentConfig: AppConfig = DEFAULT_CONFIG;
 const getConfig = (): AppConfig => currentConfig;
 const setConfig = (cfg: AppConfig): void => {
   currentConfig = cfg;
+  applyTheme();
 };
+
+// Pushes the resolved (dark/light, never "system") theme to the native
+// titlebar overlay and to the renderer — called after any config change
+// (Settings) and on OS theme changes while theme === "system" (see
+// nativeTheme.on("updated", ...) below). Idempotent/cheap, so it's fine to
+// call even when the resolved theme hasn't actually changed.
+function applyTheme(): void {
+  const resolved = resolveTheme(getConfig());
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.setBackgroundColor(backgroundColorFor(resolved));
+  if (process.platform !== "darwin") {
+    mainWindow.setTitleBarOverlay(titleBarOverlayFor(resolved));
+  }
+  mainWindow.webContents.send("theme:resolved-changed", resolved);
+}
 
 const watcher = new WatcherRuntime(getConfig);
 
@@ -67,7 +84,7 @@ function notifyUploadResult(record: UploadRecord): void {
 
 function showMainWindow(): void {
   if (!mainWindow || mainWindow.isDestroyed()) {
-    mainWindow = createMainWindow();
+    mainWindow = createMainWindow(resolveTheme(getConfig()));
     mainWindow.on("close", (event) => {
       if (isQuitting || !getConfig().minimizeToTray) return;
       event.preventDefault();
@@ -90,6 +107,14 @@ app.whenReady().then(() => {
   watcher.on("claim", broadcastClaim);
 
   registerIpc(getConfig, setConfig, watcher, () => mainWindow);
+
+  // OS-level theme flips while theme === "system" don't go through
+  // config:update (the user didn't touch Settings) — nativeTheme is the only
+  // signal for that case, and it's also what main/theme.ts's resolveTheme()
+  // reads, so both stay in sync automatically.
+  nativeTheme.on("updated", () => {
+    if (currentConfig.theme === "system") applyTheme();
+  });
 
   tray = new AppTray({
     onOpen: showMainWindow,

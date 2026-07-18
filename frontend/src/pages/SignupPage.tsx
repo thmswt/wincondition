@@ -7,10 +7,7 @@ const labelCls = "font-display text-[10px] tracking-[1.5px] text-arena-faint";
 const inputCls =
   "w-full rounded-lg border border-arena-border2 bg-arena-panel px-3 py-2 text-[13px] text-arena-text outline-none focus:border-arena-gold/50";
 
-const PAGE_BACKGROUND = {
-  background:
-    "radial-gradient(125% 120% at 50% -10%,#211810 0%,#140e09 52%,#0a0705 100%)",
-};
+const PAGE_BACKGROUND = { background: "var(--arena-shell-gradient)" };
 
 export default function SignupPage() {
   const { data: user, isLoading } = useAuth();

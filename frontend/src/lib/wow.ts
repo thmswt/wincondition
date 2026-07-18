@@ -98,11 +98,11 @@ export function powerColor(type: string | undefined): string {
 export function severityColor(sev: string): string {
   switch (sev) {
     case "high":
-      return "#c0392b";
+      return "rgb(var(--arena-bad))";
     case "medium":
-      return "#d8b24a";
+      return "rgb(var(--arena-warn))";
     default:
-      return "#ad9670";
+      return "rgb(var(--arena-muted))";
   }
 }
 

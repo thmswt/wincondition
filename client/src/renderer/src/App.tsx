@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useWatcherStatus } from "./lib/ipc";
+import { useResolvedTheme, useWatcherStatus } from "./lib/ipc";
 import { StatusDot } from "./components/ui";
 import Watcher from "./pages/Watcher";
 import Characters from "./pages/Characters";
@@ -16,6 +16,7 @@ const NAV: Array<{ id: Tab; label: string; icon: string }> = [
 export default function App() {
   const [tab, setTab] = useState<Tab>("watcher");
   const status = useWatcherStatus();
+  useResolvedTheme(); // applies data-theme on <html> as a side effect
 
   return (
     <div className="flex h-screen overflow-hidden bg-arena-bg text-arena-text">

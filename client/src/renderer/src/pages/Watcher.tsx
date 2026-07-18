@@ -58,12 +58,11 @@ export default function Watcher() {
           </div>
           <button
             onClick={() => (state === "offline" ? actions.startWatching() : actions.stopWatching())}
-            className="flex-none rounded-lg px-5 py-3 text-[13px] font-bold"
-            style={
+            className={`flex-none rounded-lg px-5 py-3 text-[13px] font-bold ${
               state === "offline"
-                ? { background: "#d9b15a", color: "#1c1206" }
-                : { background: "#241c14", color: "#d8cbb0", border: "1px solid #3a2e1c" }
-            }
+                ? "bg-arena-gold text-[#1c1206]"
+                : "border border-arena-border bg-arena-raised text-arena-dim"
+            }`}
           >
             {state === "offline" ? "Start watcher" : "Stop watcher"}
           </button>

@@ -199,7 +199,7 @@ function ReplayInner({
         </button>
         <button
           onClick={() => setPlaying((p) => !p)}
-          className="flex h-10 w-10 items-center justify-center rounded-[9px] bg-arena-gold text-[15px] text-[#1c1206] shadow-[0_0_16px_rgba(217,177,90,0.4)]"
+          className="flex h-10 w-10 items-center justify-center rounded-[9px] bg-arena-gold text-[15px] text-[#1c1206] shadow-[0_0_16px_rgb(var(--arena-gold)/0.4)]"
         >
           {playing ? "⏸" : "▶"}
         </button>
@@ -336,7 +336,9 @@ function PlayerHeader({
   const mana = state?.manaPct ?? 0;
   const alive = state?.alive ?? true;
   const tint =
-    p.team === "friendly" ? "rgba(217,177,90,0.04)" : "rgba(192,57,43,0.04)";
+    p.team === "friendly"
+      ? "rgb(var(--arena-gold) / 0.04)"
+      : "rgb(var(--arena-bad) / 0.04)";
   return (
     <div
       className="min-w-0 border-l border-arena-border px-2 pb-2 pt-[7px]"
@@ -369,7 +371,7 @@ function PlayerHeader({
             name="PvP Trinket"
             size="small"
             px={20}
-            ring={trinketOnCd ? undefined : "#d9b15a"}
+            ring={trinketOnCd ? undefined : "rgb(var(--arena-gold))"}
             dimmed={trinketOnCd}
             sub={trinketOnCd ? "On cooldown" : "Ready"}
           />
@@ -379,7 +381,7 @@ function PlayerHeader({
               name={racialName}
               size="small"
               px={20}
-              ring={racialOnCd ? undefined : "#d9b15a"}
+              ring={racialOnCd ? undefined : "rgb(var(--arena-gold))"}
               dimmed={racialOnCd}
               sub={racialOnCd ? "On cooldown" : "Ready"}
             />
@@ -434,7 +436,7 @@ function PlayerHeader({
             name={b}
             size="small"
             px={17}
-            ring="#6fae4f"
+            ring="rgb(var(--arena-good))"
             sub="Buff"
             stacks={state?.stacks?.[b]}
           />
@@ -449,7 +451,7 @@ function PlayerHeader({
               name={d}
               size="small"
               px={17}
-              ring="#c0392b"
+              ring="rgb(var(--arena-bad))"
               sub="Debuff"
               stacks={state?.stacks?.[d]}
             />
@@ -484,7 +486,7 @@ const MatrixBody = memo(function MatrixBody({
       {rows.map((row) => (
         <div
           key={row.t}
-          className="grid border-b border-[#1f170e]"
+          className="grid border-b border-arena-rowline"
           style={{ gridTemplateColumns: cols, minHeight: ROW_H }}
         >
           <button
@@ -497,12 +499,12 @@ const MatrixBody = memo(function MatrixBody({
           {players.map((p) => {
             const tint =
               p.team === "friendly"
-                ? "rgba(217,177,90,0.025)"
-                : "rgba(192,57,43,0.025)";
+                ? "rgb(var(--arena-gold) / 0.025)"
+                : "rgb(var(--arena-bad) / 0.025)";
             return (
               <div
                 key={p.guid}
-                className="flex items-center gap-1 overflow-hidden border-l border-[#1f170e] px-[5px] py-[2px]"
+                className="flex items-center gap-1 overflow-hidden border-l border-arena-rowline px-[5px] py-[2px]"
                 style={{ background: tint }}
               >
                 {(row.byPlayer[p.name] ?? []).map((c, i) => {
@@ -744,10 +746,10 @@ function PositioningPanel({
         className="relative aspect-square w-full overflow-hidden rounded-xl border border-arena-border2"
         style={{
           background:
-            "repeating-linear-gradient(45deg,#1c150d,#1c150d 10px,#14100a 10px,#14100a 20px)",
+            "repeating-linear-gradient(45deg, rgb(var(--arena-panel2)), rgb(var(--arena-panel2)) 10px, rgb(var(--arena-black)) 10px, rgb(var(--arena-black)) 20px)",
         }}
       >
-        <div className="absolute left-[10px] top-[8px] font-display text-[9px] tracking-[1px] text-[#5a4a30]">
+        <div className="absolute left-[10px] top-[8px] font-display text-[9px] tracking-[1px] text-arena-border2">
           ARENA MAP · art placeholder
         </div>
 
@@ -777,10 +779,10 @@ function PositioningPanel({
           const dead = !st.alive;
           const [nx, ny] = norm(st.pos, bounds);
           const ring = dead
-            ? "#5a4a30"
+            ? "rgb(var(--arena-border2))"
             : p.team === "friendly"
-              ? "#d9b15a"
-              : "#c0392b";
+              ? "rgb(var(--arena-gold))"
+              : "rgb(var(--arena-bad))";
           return (
             <div
               key={p.guid}
@@ -792,7 +794,7 @@ function PositioningPanel({
                 left: `${nx}%`,
                 top: `${ny}%`,
                 transform: "translate(-50%,-50%)",
-                background: dead ? "#2a2014" : classColor(p.class),
+                background: dead ? "rgb(var(--arena-raised))" : classColor(p.class),
                 border: `2px solid ${ring}`,
                 boxShadow: `0 0 9px ${ring}`,
                 transition: "left .12s linear, top .12s linear",
@@ -837,7 +839,7 @@ function PositioningPanel({
               <span className="text-arena-faint">{p.class}</span>
               <span
                 className="ml-auto font-display text-[10px]"
-                style={{ color: on ? "#d9b15a" : "#7a6647" }}
+                style={{ color: on ? "rgb(var(--arena-gold))" : "rgb(var(--arena-faint))" }}
               >
                 {on ? "● trail" : "○"}
               </span>
@@ -852,9 +854,9 @@ function PositioningPanel({
 // A handful of high-signal event types become scrubber ticks.
 function keyTicks(events: ArenaEvent[], duration: number) {
   const colorFor: Record<string, string> = {
-    DEATH: "#c0392b",
-    KILL_WINDOW: "#d8b24a",
-    COOLDOWN_USED: "#d9b15a",
+    DEATH: "rgb(var(--arena-bad))",
+    KILL_WINDOW: "rgb(var(--arena-warn))",
+    COOLDOWN_USED: "rgb(var(--arena-gold))",
   };
   return events
     .filter((e) => e.type in colorFor)
