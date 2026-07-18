@@ -10,9 +10,9 @@ module is a thin cached reader over both — no hardcoded comp tables (mirrors
 `spells.py`'s "thin accessor" design).
 
 `db/init/03_comps.sql` is the generated Postgres migration target for the
-same data (`db/generate_comp_tiers_sql.py`). By default (`ARENACOACH_STORAGE`
+same data (`db/generate_comp_tiers_sql.py`). By default (`WINCONDITION_STORAGE`
 unset or `file`) this module reads the curated files directly, same as
-before — no Postgres required. With `ARENACOACH_STORAGE=postgres`, tier-list
+before — no Postgres required. With `WINCONDITION_STORAGE=postgres`, tier-list
 reads dispatch to `comps_pg.py` instead, mirroring `store.py`'s file/postgres
 backend switch, so a live DB update reaches the running app without a
 redeploy and there's exactly one thing to keep in sync per deployment mode.
@@ -54,7 +54,7 @@ _HEADER_RE = re.compile(r"^#+\s*([SABCD])\s*Tier\s*$", re.IGNORECASE)
 # postgres (live DB read via comps_pg.py). Read independently here rather
 # than sharing store.py's private `_BACKEND`, matching how every other
 # dispatch point in this codebase (store.py itself) resolves its own env var.
-_PG_BACKEND = os.environ.get("ARENACOACH_STORAGE", "file").strip().lower() in (
+_PG_BACKEND = os.environ.get("WINCONDITION_STORAGE", "file").strip().lower() in (
     "pg", "postgres", "postgresql")
 if _PG_BACKEND:
     from . import comps_pg as _pg
@@ -195,7 +195,7 @@ def _claimed_guids(user_id: str) -> list[str]:
     `routers/characters.py`. Claiming is Postgres-only (same as
     users/api_keys - see backend/app/auth.py, which has no file-storage
     fallback either), so this - and therefore `player_profile`/
-    `player_rollups` - only finds anything under `ARENACOACH_STORAGE=postgres`."""
+    `player_rollups` - only finds anything under `WINCONDITION_STORAGE=postgres`."""
     with connection.connect() as conn, conn.cursor() as cur:
         cur.execute("SELECT player_guid FROM claimed_characters WHERE user_id = %s", (user_id,))
         return [row[0] for row in cur.fetchall()]

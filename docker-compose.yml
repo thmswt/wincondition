@@ -1,4 +1,4 @@
-# ArenaCoach Phase 2 storage — a single Postgres instance with TimescaleDB and
+# WinCondition Phase 2 storage — a single Postgres instance with TimescaleDB and
 # pgvector, exactly as IMPLEMENTATION.md › Storage Architecture describes ("All
 # three are the same Postgres instance with extensions").
 #
@@ -13,28 +13,32 @@
 #                docker compose down -v          (also drops the volume)
 #
 # Credentials and the host port come from .env (copy .env.example -> .env).
+# Note: an already-running container from before this rename keeps its
+# existing name/volume/credentials (docker-compose.yml changes don't
+# retroactively rename a live container) — these defaults only apply to a
+# fresh `docker compose up` against an empty volume.
 
 services:
   db:
     image: timescale/timescaledb-ha:pg17
-    container_name: arenacoach-db
+    container_name: wincondition-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-arenacoach}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-arenacoach}
-      POSTGRES_DB: ${POSTGRES_DB:-arenacoach}
+      POSTGRES_USER: ${POSTGRES_USER:-wincondition}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wincondition}
+      POSTGRES_DB: ${POSTGRES_DB:-wincondition}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - arenacoach_pgdata:/home/postgres/pgdata/data
+      - wincondition_pgdata:/home/postgres/pgdata/data
       # init/*.sql runs once, in filename order, on first cluster creation only
       # (i.e. when the volume is empty). Re-run by recreating the volume.
       - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-arenacoach} -d ${POSTGRES_DB:-arenacoach}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wincondition} -d ${POSTGRES_DB:-wincondition}"]
       interval: 5s
       timeout: 5s
       retries: 10
 
 volumes:
-  arenacoach_pgdata:
+  wincondition_pgdata:

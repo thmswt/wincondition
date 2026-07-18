@@ -1,7 +1,7 @@
 """Spell lookups for the frontend (tooltips).
 
 File-backed: a thin wrapper over analyzer/spells.py, the canonical reader of
-spells.json (the source of truth). Postgres-backed (`ARENACOACH_STORAGE=
+spells.json (the source of truth). Postgres-backed (`WINCONDITION_STORAGE=
 postgres`): queries the `spells` table (db/init/09_spells.sql), row-mapped
 back to the exact spells.json camelCase shape so responses are byte-identical
 between backends - the web app never needs to know which one is serving it,
@@ -18,7 +18,7 @@ from analyzer import spells as spells_mod
 
 
 def _use_pg() -> bool:
-    return os.environ.get("ARENACOACH_STORAGE", "file").strip().lower() in (
+    return os.environ.get("WINCONDITION_STORAGE", "file").strip().lower() in (
         "pg", "postgres", "postgresql")
 
 

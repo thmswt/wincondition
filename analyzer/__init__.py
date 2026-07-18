@@ -1,4 +1,4 @@
-"""ArenaCoach analyzer — the deterministic offline pipeline.
+"""WinCondition analyzer — the deterministic offline pipeline.
 
 Converts a raw WoW (TBC Classic, advanced logging) combat log into the
 versioned Arena Replay Format (ARF). The pipeline mirrors IMPLEMENTATION.md:

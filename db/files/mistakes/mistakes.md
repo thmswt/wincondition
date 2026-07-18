@@ -1,4 +1,4 @@
-# ArenaCoach — Canonical TBC Arena Mistake Taxonomy
+# WinCondition — Canonical TBC Arena Mistake Taxonomy
 
 Each detected mistake should contain:
 

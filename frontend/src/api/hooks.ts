@@ -519,7 +519,7 @@ export function useHealth() {
 
 /** `enabled` (default true) should be `health?.watcherEnabled` wherever the
  * caller has already loaded /health - the watcher router isn't even mounted
- * when ARENACOACH_STORAGE=postgres, so polling it there just 404s forever. */
+ * when WINCONDITION_STORAGE=postgres, so polling it there just 404s forever. */
 export function useWatcherStatus(enabled = true) {
   const qc = useQueryClient();
   return useQuery({

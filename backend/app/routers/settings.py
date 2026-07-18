@@ -18,7 +18,7 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 
 
 class SettingsPayload(BaseModel):
-    # None clears the setting (falls back to ARENACOACH_ARENA_ANALYTICS_PATH
+    # None clears the setting (falls back to WINCONDITION_ARENA_ANALYTICS_PATH
     # if that env var happens to be set, else the feature is simply off).
     arenaAnalyticsPath: str | None = None
 

@@ -43,11 +43,11 @@ export default function App() {
                 boxShadow: "0 0 18px rgba(252,163,17,0.35)",
               }}
             >
-              A
+              W
             </div>
             <div>
               <div className="text-[15px] font-extrabold tracking-[0.5px]">
-                ARENA<span className="text-arena-gold">MIND</span>
+                WIN<span className="text-arena-gold">CONDITION</span>
               </div>
               <div className="font-display text-[10px] tracking-[2px] text-arena-faint">
                 WATCHER

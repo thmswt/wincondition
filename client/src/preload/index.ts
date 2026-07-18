@@ -1,13 +1,13 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type {
-  ArenaMindBridge,
+  WinConditionBridge,
   ClaimSession,
   ResolvedTheme,
   UploadRecord,
   WatcherStatus,
 } from "@shared/types";
 
-const bridge: ArenaMindBridge = {
+const bridge: WinConditionBridge = {
   platform: process.platform,
 
   getConfig: () => ipcRenderer.invoke("config:get"),
@@ -53,4 +53,4 @@ const bridge: ArenaMindBridge = {
   unclaimCharacter: (characterId) => ipcRenderer.invoke("characters:unclaim", characterId),
 };
 
-contextBridge.exposeInMainWorld("arenamind", bridge);
+contextBridge.exposeInMainWorld("wincondition", bridge);

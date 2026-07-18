@@ -20,8 +20,8 @@ export default function LegalStub({ title }: { title: string }) {
         <div className="mt-2 text-[13px] leading-[1.5] text-arena-muted">
           We're still drafting this. Check back before the beta opens, or
           reach out at{" "}
-          <a href="mailto:support@arenamind.gg" className="text-arena-gold hover:underline">
-            support@arenamind.gg
+          <a href="mailto:support@wincondition.gg" className="text-arena-gold hover:underline">
+            support@wincondition.gg
           </a>{" "}
           with questions.
         </div>

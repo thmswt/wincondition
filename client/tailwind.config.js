@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 // Mirrors frontend/tailwind.config.js exactly — the client is a companion app
-// to the ArenaMind web app and shares its visual identity, not the
+// to the WinCondition web app and shares its visual identity, not the
 // design_desktop_app/ mockup's colors (see docs/history/remote_client_architecture.md
 // Phase C — same brand, different surface). Values are CSS custom properties
 // (RGB triplets, not hex) defined in src/renderer/src/index.css (:root = dark

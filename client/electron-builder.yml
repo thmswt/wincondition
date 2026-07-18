@@ -3,9 +3,9 @@
 # is wired in via CSC_LINK/CSC_KEY_PASSWORD env vars (unsigned builds work
 # today for local testing but will trip Defender/SmartScreen on another
 # machine — see the architecture doc's "Antivirus false positives" section).
-appId: com.arenamind.watcher
-productName: ArenaMind Watcher
-copyright: Copyright (c) ArenaMind
+appId: com.wincondition.watcher
+productName: WinCondition Watcher
+copyright: Copyright (c) WinCondition
 
 directories:
   output: dist

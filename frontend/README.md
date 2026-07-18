@@ -1,6 +1,6 @@
-# ArenaCoach frontend (Phase 1)
+# WinCondition frontend (Phase 1)
 
-React port of the `frontend_mockup/` design ("ArenaMind"), wired to the FastAPI
+React port of the `frontend_mockup/` design ("WinCondition"), wired to the FastAPI
 backend. Vite + React + TypeScript + Tailwind + TanStack Query + React Router —
 the stack from `../ARCHITECTURE.md`.
 

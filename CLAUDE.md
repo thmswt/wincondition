@@ -1,4 +1,4 @@
-# CLAUDE.md — ArenaCoach analyzer
+# CLAUDE.md — WinCondition analyzer
 
 Guidance for working in this repo. Read this before touching the analysis pipeline.
 
@@ -6,7 +6,7 @@ Guidance for working in this repo. Read this before touching the analysis pipeli
 
 Two largely independent things:
 
-1. **`ArenaCoach/`** — the in-game WoW addon (Lua): matchup detection, briefing
+1. **`WinCondition/`** — the in-game WoW addon (Lua): matchup detection, briefing
    UI, strategy DB. Phase 1 of `PLAN.md`. Not touched by the analyzer.
 2. **`analyzer/` + `analyze.py`** — the offline **AI Coach pipeline** that
    turns a raw combat log into structured arena knowledge, implementing
@@ -54,7 +54,7 @@ Pure standard library; no dependencies.
 ## Spell database (reference/spells.json / reference/spell_metadata.json)
 
 **`reference/spells.json` is the source of truth.** It holds, per spell, both *factual*
-fields (from Wowhead) and *classification* fields (ArenaCoach's curated coaching
+fields (from Wowhead) and *classification* fields (WinCondition's curated coaching
 knowledge: `cc`/`ccKind`/`drCategory`/`ccSchool`, `immunityScope`,
 `cooldownCategory`, `dispel`, `trinket`, `interrupt`, `burst`, `cooldownBuff`,
 `noise`, `classSignature`, `category`, `important`). It's hand-curated and
@@ -181,7 +181,7 @@ reconstruction, state engine, event/mistake detection, ARF output. Deferred:
   and `backend/app/db/load_arf.py` ingests an ARF doc into it (relational +
   hypertables + vector tables). The API repository layer is swappable:
   `backend/app/store.py` dispatches to `store_file` (out/*.arf.json) or
-  `store_pg` (Postgres) by `ARENACOACH_STORAGE`; `store_pg.load_arf` reconstructs
+  `store_pg` (Postgres) by `WINCONDITION_STORAGE`; `store_pg.load_arf` reconstructs
   an ARF that deep-equals the file one, so both serve identical payloads. See
   `db/README.md`. Still pending: populating the (empty) pgvector RAG tables. The
   ARF JSON remains the migration source; keep everything ARF-derivable.

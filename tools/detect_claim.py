@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ArenaCoach - character-claim detector (standalone, offline test of the
+WinCondition - character-claim detector (standalone, offline test of the
 claim mechanism without starting the desktop watcher client).
 
 Every combat-log event's unit-flags field carries a

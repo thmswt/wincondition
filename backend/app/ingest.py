@@ -26,7 +26,7 @@ Resolution order: a per-user snapshot uploaded by the desktop client
 (`config.arena_analytics_upload_path(user_id)`, written by
 routers/matches.py: upload_match) if present, else the local single-machine
 fallback `settings.arena_analytics_path()` (Settings-UI override, else
-`ARENACOACH_ARENA_ANALYTICS_PATH`) for the in-process watcher, where there's
+`WINCONDITION_ARENA_ANALYTICS_PATH`) for the in-process watcher, where there's
 no uploading user to scope a per-user file to.
 """
 

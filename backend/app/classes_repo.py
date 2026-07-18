@@ -1,7 +1,7 @@
 """Class/spec lookups for the frontend.
 
 File-backed: a thin wrapper over analyzer/classes.py, the canonical reader of
-classes.json (the source of truth). Postgres-backed (`ARENACOACH_STORAGE=
+classes.json (the source of truth). Postgres-backed (`WINCONDITION_STORAGE=
 postgres`): queries the `classes`/`specs` tables (db/init/08_wow_classes.sql),
 row-mapped back to the same shape - mirrors backend/app/spells_repo.py's
 file/pg dispatch exactly.
@@ -17,7 +17,7 @@ from analyzer import classes as classes_mod
 
 
 def _use_pg() -> bool:
-    return os.environ.get("ARENACOACH_STORAGE", "file").strip().lower() in (
+    return os.environ.get("WINCONDITION_STORAGE", "file").strip().lower() in (
         "pg", "postgres", "postgresql")
 
 

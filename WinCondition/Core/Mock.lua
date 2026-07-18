@@ -1,5 +1,5 @@
 --[[
-    ArenaCoach - Core/Mock.lua
+    WinCondition - Core/Mock.lua
 
     Test / Demo mode. Runs the whole pipeline on fake data so you can preview
     settings changes live and debug without queueing for a real arena -- the

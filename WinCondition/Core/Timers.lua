@@ -1,5 +1,5 @@
 --[[
-    ArenaCoach - Core/Timers.lua
+    WinCondition - Core/Timers.lua
 
     Small timer/throttle helpers. Built on C_Timer where available (Classic and
     Retail both ship it) with a manual OnUpdate fallback just in case.

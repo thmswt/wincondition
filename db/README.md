@@ -1,4 +1,4 @@
-# ArenaCoach storage (Phase 2)
+# WinCondition storage (Phase 2)
 
 PostgreSQL + **TimescaleDB** + **pgvector**, one instance, run via Docker. This
 implements `IMPLEMENTATION.md` › Storage Architecture and is the Phase 2 target
@@ -57,7 +57,7 @@ python -m backend.app.db.load_arf out/replay.arf.json
 ## Inspect
 
 ```bash
-docker compose exec db psql -U arenacoach -d arenacoach
+docker compose exec db psql -U wincondition -d wincondition
 
 \dx                                  -- extensions: timescaledb, vector
 \dt                                  -- tables
@@ -141,6 +141,6 @@ reset as any other schema change here.
   `backend/app/brain.py: matchup_knowledge_for()`. Embedding curated guides and
   generated coaching reports for semantic (fuzzy/nearby-comp) retrieval is the
   next Phase 2 step; the schema and indexes are ready for it.
-- The API can read from this DB: set `ARENACOACH_STORAGE=postgres` and the
+- The API can read from this DB: set `WINCONDITION_STORAGE=postgres` and the
   repository dispatcher (`backend/app/store.py`) serves from Postgres via
   `store_pg.py` instead of files — same endpoints, same ARF payload.

@@ -1,9 +1,9 @@
 {
-  "name": "arenacoach-frontend",
+  "name": "wincondition-frontend",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "ArenaCoach web app (Phase 1) — React port of the ArenaMind mockup over the FastAPI backend.",
+  "description": "WinCondition web app (Phase 1) — React port of the original design mockup over the FastAPI backend.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

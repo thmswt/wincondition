@@ -76,7 +76,7 @@ function notifyUploadResult(record: UploadRecord): void {
   new Notification({
     title: ok ? "Match uploaded" : "Match upload failed",
     body: ok
-      ? `${record.map} — sent to ArenaMind`
+      ? `${record.map} — sent to WinCondition`
       : `${record.map} — ${record.error ?? "will retry automatically"}`,
     silent: !ok,
   }).show();

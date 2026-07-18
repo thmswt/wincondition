@@ -62,7 +62,7 @@ def arena_analytics_path() -> Path | None:
     """The configured ArenaAnalytics SavedVariables path, resolved fresh on
     every call (cheap — a JSON read) so a Settings-UI change is picked up by
     the very next ingest without a backend restart. A saved setting wins
-    over `ARENACOACH_ARENA_ANALYTICS_PATH` (`config.ARENA_ANALYTICS_PATH`)
+    over `WINCONDITION_ARENA_ANALYTICS_PATH` (`config.ARENA_ANALYTICS_PATH`)
     when both are set."""
     raw = get("arenaAnalyticsPath")
     if raw:

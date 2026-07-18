@@ -15,7 +15,7 @@ router = APIRouter(prefix="/client", tags=["client"])
 # Bump alongside client/package.json's version on every client release.
 _LATEST = {
     "version": "0.1.0",
-    "downloadUrl": "https://github.com/arenacoach/arenacoach/releases/latest",
+    "downloadUrl": "https://github.com/wincondition/wincondition/releases/latest",
 }
 
 

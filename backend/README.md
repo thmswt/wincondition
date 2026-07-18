@@ -1,4 +1,4 @@
-# ArenaCoach backend (Phase 1)
+# WinCondition backend (Phase 1)
 
 A thin **FastAPI** layer over the `analyzer/` pipeline. It reads the versioned
 **ARF** documents the analyzer writes to `out/` (and the spell DB) and serves
@@ -52,7 +52,7 @@ backend/app/
   ingest.py        segment -> ARF -> persisted match (shared ingest helper)
   watcher.py       live log watcher (tails the game folder, auto-ingests matches)
   coach.py         LLM coaching report via the local Claude Code CLI
-  store.py         repository dispatcher: picks file vs postgres by ARENACOACH_STORAGE
+  store.py         repository dispatcher: picks file vs postgres by WINCONDITION_STORAGE
   store_file.py    file-backed backend (mtime-cached ARF reads from out/)
   store_pg.py      Postgres backend: reconstructs the ARF from the DB (Phase 2)
   db/              connection + ARF->DB loader (load_arf.py) + seed_guides.py
@@ -65,13 +65,13 @@ backend/app/
 
 ## Storage backend (file vs Postgres)
 
-The API reads through `store.py`, which selects a backend from `ARENACOACH_STORAGE`:
+The API reads through `store.py`, which selects a backend from `WINCONDITION_STORAGE`:
 
 - `file` (default) — serves `out/*.arf.json` directly. No DB needed.
 - `postgres` — serves from the Phase 2 Postgres + TimescaleDB instance (see
   `../db/README.md`). Bring the DB up (`docker compose up -d`), load a match
   (`python -m backend.app.db.load_arf out/replay.arf.json`), then run the API
-  with `ARENACOACH_STORAGE=postgres`.
+  with `WINCONDITION_STORAGE=postgres`.
 
 Both backends serve the **same ARF payload** — `store_pg.load_arf` reconstructs a
 document that deep-equals the file one — so endpoints and the frontend are
@@ -82,19 +82,19 @@ active.
 
 | Var | Default |
 |---|---|
-| `ARENACOACH_OUT_DIR` | `<repo>/out` |
-| `ARENACOACH_UPLOAD_DIR` | `<repo>/backend/uploads` |
-| `ARENACOACH_SPELLS_JSON` | `<repo>/reference/spells.json` |
-| `ARENACOACH_CLASSES_JSON` | `<repo>/reference/classes.json` |
-| `ARENACOACH_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` |
-| `ARENACOACH_STORAGE` | `file` (or `postgres`) |
-| `ARENACOACH_DATABASE_URL` | `postgresql://arenacoach:arenacoach@localhost:5432/arenacoach` |
+| `WINCONDITION_OUT_DIR` | `<repo>/out` |
+| `WINCONDITION_UPLOAD_DIR` | `<repo>/backend/uploads` |
+| `WINCONDITION_SPELLS_JSON` | `<repo>/reference/spells.json` |
+| `WINCONDITION_CLASSES_JSON` | `<repo>/reference/classes.json` |
+| `WINCONDITION_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` |
+| `WINCONDITION_STORAGE` | `file` (or `postgres`) |
+| `WINCONDITION_DATABASE_URL` | `postgresql://wincondition:wincondition@localhost:5432/wincondition` |
 
 ## Phase 1 limits (intentional)
 
 - **Single worker.** Job state is in-memory (`jobs.py`); it's lost on restart and
   not shared across workers. Phase 2 uses a real task queue.
-- **No auth.** Storage can be files (default) or Postgres (`ARENACOACH_STORAGE`).
+- **No auth.** Storage can be files (default) or Postgres (`WINCONDITION_STORAGE`).
 - **LLM coaching** runs through the local **Claude Code CLI** (`claude -p`), which
   authenticates with the user's Claude Pro/Max subscription — no API key. The
   call is headless (prompt on stdin, all tools disabled) and the report is cached
@@ -107,7 +107,7 @@ active.
 
 | Var | Default | Purpose |
 |---|---|---|
-| `ARENACOACH_LLM_PROVIDER` | `claude_cli` | coaching backend (only `claude_cli` for now) |
-| `ARENACOACH_CLAUDE_BIN` | `claude` on PATH | path to the Claude Code CLI |
+| `WINCONDITION_LLM_PROVIDER` | `claude_cli` | coaching backend (only `claude_cli` for now) |
+| `WINCONDITION_CLAUDE_BIN` | `claude` on PATH | path to the Claude Code CLI |
 
 The model is `claude-sonnet-5` (`coach.DEFAULT_MODEL`).

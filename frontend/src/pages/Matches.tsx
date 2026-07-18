@@ -338,7 +338,7 @@ const WATCHER_UI: Record<
 function WatcherControl() {
   const { data: health } = useHealth();
   // Undefined while /health is still loading - defaults the poll off rather
-  // than firing a request that might 404 (ARENACOACH_STORAGE=postgres
+  // than firing a request that might 404 (WINCONDITION_STORAGE=postgres
   // doesn't mount /watcher/* at all, see backend/app/main.py's gating).
   const watcherEnabled = health?.watcherEnabled ?? false;
   const { data: status } = useWatcherStatus(watcherEnabled);

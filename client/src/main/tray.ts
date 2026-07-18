@@ -39,7 +39,7 @@ export class AppTray {
 
   constructor(private cb: TrayCallbacks) {
     this.tray = new Tray(iconFor("offline"));
-    this.tray.setToolTip("ArenaMind Watcher — stopped");
+    this.tray.setToolTip("WinCondition Watcher — stopped");
     this.tray.on("click", () => this.cb.onOpen());
     this.render();
   }
@@ -47,7 +47,7 @@ export class AppTray {
   update(state: WatcherState): void {
     this.state = state;
     this.tray.setImage(iconFor(state));
-    this.tray.setToolTip(`ArenaMind Watcher — ${LABELS[state]}`);
+    this.tray.setToolTip(`WinCondition Watcher — ${LABELS[state]}`);
     this.render();
   }
 

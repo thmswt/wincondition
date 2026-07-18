@@ -53,7 +53,7 @@ def use_records(records: list[dict]) -> None:
     Lets a caller make Postgres the source of truth for this process without
     analyzer/ ever depending on a database: backend/app/spells_repo.py calls
     this (with rows read from the `spells` table) when
-    ``ARENACOACH_STORAGE=postgres``, so the analysis pipeline sees the same
+    ``WINCONDITION_STORAGE=postgres``, so the analysis pipeline sees the same
     live data the web app's API serves. The standalone `analyze.py` CLI never
     calls this, so reference/spells.json keeps working exactly as before.
     """

@@ -2,7 +2,7 @@
 
 Curated TBC matchup guides keyed by (bracket, friendly comp, enemy comp). Stored
 in Postgres `kb_documents` (doc_type='matchup_guide') when
-ARENACOACH_STORAGE=postgres, else a JSON file (`out/brain_guides.json`) for the
+WINCONDITION_STORAGE=postgres, else a JSON file (`out/brain_guides.json`) for the
 file backend — mirroring the matches repository's file/pg split.
 
 Embeddings (vector RAG retrieval) are intentionally deferred: these are
@@ -33,7 +33,7 @@ class GuideNotFound(Exception):
 
 
 def _use_pg() -> bool:
-    return os.environ.get("ARENACOACH_STORAGE", "file").strip().lower() in (
+    return os.environ.get("WINCONDITION_STORAGE", "file").strip().lower() in (
         "pg", "postgres", "postgresql")
 
 

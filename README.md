@@ -1,4 +1,4 @@
-# ArenaCoach
+# WinCondition
 
 An AI coaching system for World of Warcraft (TBC Classic) arena — turns a raw
 combat log into structured, versioned replay data, runs deterministic
@@ -7,7 +7,7 @@ report grounded in a curated knowledge base of matchup/class guides and
 arena principles.
 
 The project ships under two brands depending on where you're standing:
-**ArenaCoach** is the repo/backend/in-game-addon name; **ArenaMind** is the
+**WinCondition** is the repo/backend/in-game-addon name; **WinCondition** is the
 consumer-facing brand for the web app and desktop client.
 
 ## What's in here
@@ -15,7 +15,7 @@ consumer-facing brand for the web app and desktop client.
 Three largely independent pieces, tied together by one artifact — the
 **ARF (Arena Replay Format) document** — and one knowledge base:
 
-1. **`ArenaCoach/`** — the in-game WoW addon (Lua): matchup detection, a
+1. **`WinCondition/`** — the in-game WoW addon (Lua): matchup detection, a
    pre-pull briefing UI, and a local strategy DB. Runs standalone inside the
    WoW client; not touched by the analyzer at runtime.
 2. **`analyzer/` + `analyze.py`** — the offline pipeline that turns a raw
@@ -35,7 +35,7 @@ Three largely independent pieces, tied together by one artifact — the
 flowchart TD
     subgraph Game["In-game (WoW client)"]
         WoW["WoW Combat Log<br/>WoWCombatLog.txt"]
-        Addon["ArenaCoach addon<br/>matchup detection + briefing UI"]
+        Addon["WinCondition addon<br/>matchup detection + briefing UI"]
     end
 
     subgraph Local["Player's machine"]
@@ -64,7 +64,7 @@ flowchart TD
 
     Frontend["Web app<br/>frontend/ (React)"]
 
-    LuaKB["ArenaCoach/Matchups/Data<br/>curated matchup Lua"]
+    LuaKB["WinCondition/Matchups/Data<br/>curated matchup Lua"]
     MdKB["db/files/*.md<br/>guides, principles, tier lists"]
 
     WoW -->|"tails live"| Watcher
@@ -86,7 +86,7 @@ flowchart TD
 ```
 
 The addon and the hosted service share one knowledge source (the matchup
-guides start as curated Lua in `ArenaCoach/Matchups/Data/`, are converted to
+guides start as curated Lua in `WinCondition/Matchups/Data/`, are converted to
 Markdown, and seed the same `kb_documents` table the LLM coach retrieves
 from) but otherwise run independently — the addon never calls the backend,
 and the backend never touches WoW's live game API.
@@ -95,7 +95,7 @@ and the backend never touches WoW's live game API.
 
 | Path | What | More detail |
 |---|---|---|
-| `ArenaCoach/` | In-game addon (Lua) | — |
+| `WinCondition/` | In-game addon (Lua) | — |
 | `analyzer/`, `analyze.py` | Deterministic combat-log → ARF pipeline | `CLAUDE.md` |
 | `backend/` | FastAPI service: ingest, auth, Brain/RAG, chat | `db/README.md` (storage layer) |
 | `frontend/` | React web app (Dashboard, Matches, Replay, Chat, Brain, Comps) | — |
@@ -139,4 +139,4 @@ For the hosted service (backend + Postgres + frontend, optionally the
 desktop watcher), see `db/README.md` for bringing up the database
 (`docker-compose up -d`) and `client/README.md` for the desktop client.
 `.env.example` lists every environment variable the backend reads
-(`ARENACOACH_STORAGE`, `ARENACOACH_DATABASE_URL`, `ARENACOACH_JWT_SECRET`, …).
+(`WINCONDITION_STORAGE`, `WINCONDITION_DATABASE_URL`, `WINCONDITION_JWT_SECRET`, …).

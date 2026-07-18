@@ -3,7 +3,7 @@
 
 Adds faction/race/rated-or-skirmish/MMR/rating (analyzer/arena_analytics.py)
 to matches ingested before this feature existed, or ingested without
-`ARENACOACH_ARENA_ANALYTICS_PATH` configured.
+`WINCONDITION_ARENA_ANALYTICS_PATH` configured.
 
 Unlike `ingest.py`'s going-forward wiring, this re-derives each match's
 full-precision `Replay` from its preserved raw log segment
@@ -15,7 +15,7 @@ live on `metadata.players[]`, the rest are new top-level metadata fields) —
 `mistakes`/`statistics`/`coachingContext`/the hypertable sections are
 untouched, just re-saved verbatim alongside the patched metadata.
 
-Run (from the repo root, with ARENACOACH_STORAGE=postgres):
+Run (from the repo root, with WINCONDITION_STORAGE=postgres):
     python tools/backfill_arena_analytics.py "<path to ArenaAnalytics.lua>"
     python tools/backfill_arena_analytics.py "<path>" --dry-run
 """

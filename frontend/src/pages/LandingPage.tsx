@@ -33,10 +33,10 @@ function BrandMark({ size = 32, textSize = 15 }: { size?: number; textSize?: num
           boxShadow: "0 0 18px rgba(252,163,17,0.35)",
         }}
       >
-        A
+        W
       </div>
       <div className="font-extrabold tracking-[0.5px]" style={{ fontSize: textSize }}>
-        ARENA<span className="text-arena-gold">MIND</span>
+        WIN<span className="text-arena-gold">CONDITION</span>
       </div>
     </div>
   );
@@ -318,7 +318,7 @@ function Footer() {
         <div>
           <BrandMark size={24} textSize={13} />
           <div className="mt-3 max-w-[320px] text-[11.5px] leading-[1.6] text-arena-faint">
-            ArenaMind is not affiliated with or endorsed by Blizzard
+            WinCondition is not affiliated with or endorsed by Blizzard
             Entertainment, Inc. World of Warcraft and related marks are
             trademarks of Blizzard Entertainment, Inc.
           </div>
@@ -351,8 +351,8 @@ function Footer() {
               </a>
             </li>
             <li>
-              <a href="mailto:support@arenamind.gg" className="hover:text-arena-dim">
-                support@arenamind.gg
+              <a href="mailto:support@wincondition.gg" className="hover:text-arena-dim">
+                support@wincondition.gg
               </a>
             </li>
           </ul>
@@ -360,7 +360,7 @@ function Footer() {
       </div>
 
       <div className="mx-auto mt-10 max-w-[1000px] border-t border-arena-border/60 pt-6 text-center text-[11px] text-arena-faint">
-        © {new Date().getFullYear()} ArenaMind
+        © {new Date().getFullYear()} WinCondition
       </div>
     </footer>
   );

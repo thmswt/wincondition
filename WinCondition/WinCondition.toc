@@ -1,9 +1,9 @@
 ## Interface: 20505
-## Title: ArenaCoach
+## Title: WinCondition
 ## Notes: Matchup detection, rule-based coaching, and arena replay recording.
-## Author: ArenaCoach
+## Author: WinCondition
 ## Version: 0.1.0
-## SavedVariables: ArenaCoachDB
+## SavedVariables: WinConditionDB
 ## X-Compatible-Clients: TBC Classic / Anniversary
 ## IconTexture: Interface\Icons\Achievement_Arena_2v2_7
 

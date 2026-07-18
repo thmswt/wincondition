@@ -106,7 +106,7 @@ function CoachingReport({
           The server can't reach an LLM. Coaching runs through the local{" "}
           <code className="text-arena-gold">claude</code> CLI (Claude Pro/Max
           subscription) — install Claude Code and sign in, or set{" "}
-          <code>ARENACOACH_CLAUDE_BIN</code>.
+          <code>WINCONDITION_CLAUDE_BIN</code>.
         </div>
       )}
 

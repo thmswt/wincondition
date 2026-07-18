@@ -29,7 +29,7 @@ export interface Player {
 }
 
 /** ArenaAnalytics-derived match fields (ARF >= 1.9) shared by MatchMetadata
- * and MatchSummary — all null unless ARENACOACH_ARENA_ANALYTICS_PATH is
+ * and MatchSummary — all null unless WINCONDITION_ARENA_ANALYTICS_PATH is
  * configured and this match correlates confidently against a recorded
  * addon entry (see analyzer/arena_analytics.py). */
 interface ArenaAnalyticsFields {
@@ -211,7 +211,7 @@ export interface ChatMessage {
 
 /** GET /matches/{id}/chat */
 export interface ChatHistory {
-  /** False when RAG isn't configured (needs ARENACOACH_STORAGE=postgres +
+  /** False when RAG isn't configured (needs WINCONDITION_STORAGE=postgres +
    * VOYAGE_API_KEY) — gates the chat UI the same way llmAvailable gates the
    * coaching-report button. */
   available: boolean;
@@ -244,7 +244,7 @@ export interface HealthStatus {
   outDir: string;
   spellsDb: boolean;
   classesDb: boolean;
-  /** False when ARENACOACH_STORAGE=postgres - the watcher tails a
+  /** False when WINCONDITION_STORAGE=postgres - the watcher tails a
    * server-local filesystem path, so hosted/multi-tenant deployment doesn't
    * mount /watcher/* at all (see backend/app/main.py). The frontend should
    * hide/disable watcher UI rather than poll a route that 404s. */

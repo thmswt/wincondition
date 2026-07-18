@@ -1,6 +1,6 @@
-# ArenaCoach — Core TBC Arena Principles
+# WinCondition — Core TBC Arena Principles
 
-These principles represent the fundamental concepts of high-level TBC Arena gameplay. They are intended to power ArenaCoach's Retrieval-Augmented Generation (RAG) system and should be referenced when generating coaching reports.
+These principles represent the fundamental concepts of high-level TBC Arena gameplay. They are intended to power WinCondition's Retrieval-Augmented Generation (RAG) system and should be referenced when generating coaching reports.
 
 ---
 

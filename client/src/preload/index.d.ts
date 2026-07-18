@@ -1,7 +1,7 @@
-import type { ArenaMindBridge } from "@shared/types";
+import type { WinConditionBridge } from "@shared/types";
 
 declare global {
   interface Window {
-    arenamind: ArenaMindBridge;
+    wincondition: WinConditionBridge;
   }
 }

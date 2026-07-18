@@ -29,7 +29,7 @@ export function createMainWindow(resolvedTheme: ResolvedTheme): BrowserWindow {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: backgroundColorFor(resolvedTheme),
-    title: "ArenaMind Watcher",
+    title: "WinCondition Watcher",
     // No native title bar — App.tsx marks its sidebar header row draggable
     // via `-webkit-app-region: drag` instead; the OS still independently
     // owns and draws the actual minimize/maximize/close buttons on top of
@@ -53,7 +53,7 @@ export function createMainWindow(resolvedTheme: ResolvedTheme): BrowserWindow {
       // electron-vite forces the preload build to ESM (.mjs) since this
       // package.json declares "type": "module" — .js here would be main's
       // extension, not preload's, and fails to load silently (window stays
-      // blank, window.arenamind is never defined).
+      // blank, window.wincondition is never defined).
       preload: path.join(__dirname, "../preload/index.mjs"),
       sandbox: false,
       contextIsolation: true,

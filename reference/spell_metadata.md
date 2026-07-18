@@ -1,6 +1,6 @@
 **Arena Metadata**
 
-Maintained by ArenaCoach.
+Maintained by WinCondition.
 
 Contains
 

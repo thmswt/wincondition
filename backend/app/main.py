@@ -21,7 +21,7 @@ from .routers import (admin, auth, brain, characters, classes, client, comps,
 log = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="ArenaCoach API",
+    title="WinCondition API",
     version=__version__,
     summary="Phase 1 backend serving ARF replay documents to the web app.",
 )
@@ -58,7 +58,7 @@ app.include_router(characters.router)
 
 # The watcher tails a server-local filesystem path - only safe/meaningful for
 # same-machine local dev (file backend). Hosted/multi-tenant deployment
-# (ARENACOACH_STORAGE=postgres) doesn't mount it; the desktop client (Phase C)
+# (WINCONDITION_STORAGE=postgres) doesn't mount it; the desktop client (Phase C)
 # replaces its job instead.
 if store.backend != "postgres":
     app.include_router(watcher.router)

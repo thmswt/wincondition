@@ -1,5 +1,5 @@
 --[[
-    ArenaCoach - UI/Reminders.lua
+    WinCondition - UI/Reminders.lua
 
     Rule-based, INFORMATIONAL coaching reminders shown as small fading toasts,
     e.g. "Priest Trinket Used", "Rogue Cloak Used", "Danger: Ice Block".
@@ -11,7 +11,7 @@
       2. The internal "COACH_EVENT" message, which Test Mode (Core/Mock.lua)
          fires to exercise the system without a real arena.
 
-    These are display-only. ArenaCoach never recommends or performs actions.
+    These are display-only. WinCondition never recommends or performs actions.
 ]]
 
 local _, ns = ...
@@ -39,7 +39,7 @@ local CATEGORY_COLOR = {
 
 local function ensureToastFrame()
     if toastFrame then return end
-    toastFrame = CreateFrame("Frame", "ArenaCoachToasts", UIParent)
+    toastFrame = CreateFrame("Frame", "WinConditionToasts", UIParent)
     toastFrame:SetSize(360, 120)
     toastFrame:SetPoint("TOP", UIParent, "TOP", 0, -160)
     toastFrame:SetFrameStrata("HIGH")

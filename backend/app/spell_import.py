@@ -39,7 +39,7 @@ log = logging.getLogger(__name__)
 
 
 def _use_pg() -> bool:
-    return os.environ.get("ARENACOACH_STORAGE", "file").strip().lower() in (
+    return os.environ.get("WINCONDITION_STORAGE", "file").strip().lower() in (
         "pg", "postgres", "postgresql")
 
 

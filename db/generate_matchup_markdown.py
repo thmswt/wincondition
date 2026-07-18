@@ -1,4 +1,4 @@
-"""Regenerate db/files/matchups/*.md from ArenaCoach/Matchups/Data/Matchups*.lua.
+"""Regenerate db/files/matchups/*.md from WinCondition/Matchups/Data/Matchups*.lua.
 
 The addon's Lua files are still the curated authority for matchup guides (same
 role Comps2v2.lua/Comps3v3.lua play for comps). This script turns each one into

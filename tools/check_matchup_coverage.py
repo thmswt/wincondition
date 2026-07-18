@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ArenaCoach - matchup coverage checker (standalone, NOT shipped with the addon).
+WinCondition - matchup coverage checker (standalone, NOT shipped with the addon).
 
 Reports how complete the matchup database is across the 2v2 and 3v3 brackets.
 It parses the Lua data files directly (no Lua runtime needed) and answers:
@@ -33,9 +33,9 @@ import sys
 from pathlib import Path
 
 # Repo layout: this file lives in <repo>/tools/, the addon data in
-# <repo>/ArenaCoach/Matchups/Data/.
+# <repo>/WinCondition/Matchups/Data/.
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = REPO_ROOT / "ArenaCoach" / "Matchups" / "Data"
+DATA_DIR = REPO_ROOT / "WinCondition" / "Matchups" / "Data"
 
 BRACKETS = ("2v2", "3v3")
 
@@ -178,7 +178,7 @@ def main():
 
     brackets = [args.bracket] if args.bracket else list(BRACKETS)
 
-    print(f"ArenaCoach matchup coverage  (data: {DATA_DIR})\n")
+    print(f"WinCondition matchup coverage  (data: {DATA_DIR})\n")
     had_errors = False
     for b in brackets:
         unknown_refs = report_bracket(b, args.matrix, args.missing_baselines)

@@ -28,7 +28,7 @@ from typing import Optional
 TOOLTIP_URL = "https://nether.wowhead.com/tbc/tooltip/spell/{id}"
 PAGE_URL = "https://www.wowhead.com/tbc/spell={id}"
 CACHE_DIR = Path(__file__).resolve().parent.parent / "data" / "wowhead_cache"
-_UA = {"User-Agent": "Mozilla/5.0 (ArenaCoach spell-db builder)"}
+_UA = {"User-Agent": "Mozilla/5.0 (WinCondition spell-db builder)"}
 
 _CLASSES = ("Warrior", "Paladin", "Hunter", "Rogue", "Priest",
             "Shaman", "Mage", "Warlock", "Druid", "Death Knight")

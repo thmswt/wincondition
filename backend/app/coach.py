@@ -44,7 +44,7 @@ class CoachError(RuntimeError):
 
 
 def _claude_bin() -> str | None:
-    return os.environ.get("ARENACOACH_CLAUDE_BIN") or shutil.which("claude")
+    return os.environ.get("WINCONDITION_CLAUDE_BIN") or shutil.which("claude")
 
 
 def available() -> bool:
@@ -53,7 +53,7 @@ def available() -> bool:
 
 
 def provider() -> str:
-    return os.environ.get("ARENACOACH_LLM_PROVIDER", "claude_cli")
+    return os.environ.get("WINCONDITION_LLM_PROVIDER", "claude_cli")
 
 
 def generate(prompt: str, *, model: str = DEFAULT_MODEL,
@@ -73,7 +73,7 @@ def generate(prompt: str, *, model: str = DEFAULT_MODEL,
     if not binpath:
         raise CoachError(
             "Claude Code CLI not found. Install it (claude.ai/code) and sign in "
-            "with your subscription, or set ARENACOACH_CLAUDE_BIN."
+            "with your subscription, or set WINCONDITION_CLAUDE_BIN."
         )
 
     cmd = [binpath, "-p", "--model", model, "--output-format", "json",

@@ -1,5 +1,5 @@
 --[[
-    ArenaCoach - Matchups/StrategyDB.lua
+    WinCondition - Matchups/StrategyDB.lua
 
     The strategy "engine": registries + resolution + lookup. The actual content
     (comp definitions and matchup guides) lives in the data files under
@@ -15,7 +15,7 @@
       specific:  "<friendly>_vs_<enemy>"   e.g. "WLD_vs_RMP"
       generic:   "ANY_vs_<enemy>"          applies to any friendly comp
 
-    User edits are stored as sparse overrides in ArenaCoachDB.strategyDB and win
+    User edits are stored as sparse overrides in WinConditionDB.strategyDB and win
     over the built-in guide, so shipping updated built-ins never clobbers them.
 ]]
 
@@ -199,7 +199,7 @@ end
 
 -- Resolve a guide for a key, preferring user overrides over built-ins.
 local function resolveGuide(key)
-    local override = ArenaCoachDB and ArenaCoachDB.strategyDB and ArenaCoachDB.strategyDB[key]
+    local override = WinConditionDB and WinConditionDB.strategyDB and WinConditionDB.strategyDB[key]
     if override then return override end
     return AC.BuiltinMatchups[key]
 end
@@ -230,7 +230,7 @@ end
 
 -- Save a user override.
 function StrategyDB:SetOverride(key, guide)
-    ArenaCoachDB.strategyDB[key] = guide
+    WinConditionDB.strategyDB[key] = guide
 end
 
 -- All known matchup keys (built-ins + overrides), sorted, for the editor.
@@ -239,8 +239,8 @@ function StrategyDB:AllKeys()
     for key in pairs(AC.BuiltinMatchups) do
         if not seen[key] then seen[key] = true; list[#list + 1] = key end
     end
-    if ArenaCoachDB and ArenaCoachDB.strategyDB then
-        for key in pairs(ArenaCoachDB.strategyDB) do
+    if WinConditionDB and WinConditionDB.strategyDB then
+        for key in pairs(WinConditionDB.strategyDB) do
             if not seen[key] then seen[key] = true; list[#list + 1] = key end
         end
     end

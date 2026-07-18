@@ -3,7 +3,7 @@
 The rest of the app imports `store` and calls `store.load_arf(...)` etc. without
 caring where the data lives. This module picks the concrete backend once, by env:
 
-    ARENACOACH_STORAGE = file       -> store_file (out/*.arf.json)   [default]
+    WINCONDITION_STORAGE = file       -> store_file (out/*.arf.json)   [default]
                        = postgres   -> store_pg   (Postgres + Timescale)
 
 Both backends expose the identical surface — valid_id, list_ids, load_arf,
@@ -16,14 +16,14 @@ remote_client_architecture.md §2): `store_pg` enforces it — every query is
 scoped/ownership-checked, so one user can never read or mutate another's
 match. `store_file` accepts and ignores it — dev/offline-only, never
 multi-tenant, matching `store_file.py`'s own docstring. Hosted deployment
-always runs `ARENACOACH_STORAGE=postgres`.
+always runs `WINCONDITION_STORAGE=postgres`.
 """
 
 from __future__ import annotations
 
 import os
 
-_BACKEND = os.environ.get("ARENACOACH_STORAGE", "file").strip().lower()
+_BACKEND = os.environ.get("WINCONDITION_STORAGE", "file").strip().lower()
 
 if _BACKEND in ("pg", "postgres", "postgresql"):
     from . import store_pg as _impl
@@ -31,7 +31,7 @@ elif _BACKEND in ("file", "", "files"):
     from . import store_file as _impl
 else:
     raise RuntimeError(
-        f"unknown ARENACOACH_STORAGE={_BACKEND!r} (use 'file' or 'postgres')"
+        f"unknown WINCONDITION_STORAGE={_BACKEND!r} (use 'file' or 'postgres')"
     )
 
 backend = _BACKEND

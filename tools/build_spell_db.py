@@ -1,11 +1,11 @@
-"""Refresh reference/spells.json - the ArenaCoach spell database (the source
+"""Refresh reference/spells.json - the WinCondition spell database (the source
 of truth).
 
 spells.json holds two kinds of data per spell:
 
   * **Factual** (from Wowhead, analyzer/wowhead.py): name, class, cooldown, cast
     time, gcd, school, dispel type, mechanic, effects, flags, cost, range, ...
-  * **Classification** (ArenaCoach's curated coaching knowledge): cc / DR group /
+  * **Classification** (WinCondition's curated coaching knowledge): cc / DR group /
     cc school, immunity scope, cooldownCategory, dispel, trinket, interrupt,
     burst, cooldownBuff, noise, classSignature, category, important.
 
@@ -162,7 +162,7 @@ def build(scrape: bool = True) -> tuple[list[dict], list[str]]:
 
 
 def build_metadata(records: list[dict]) -> list[dict]:
-    """The ArenaCoach *coaching* metadata layer (see spell_metadata.md).
+    """The WinCondition *coaching* metadata layer (see spell_metadata.md).
 
     A scaffold seeded with deterministic heuristic scores (0-10) derived from
     the DB flags, plus an ``aiMetadata`` slot left null for the future

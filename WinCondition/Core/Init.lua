@@ -1,5 +1,5 @@
 --[[
-    ArenaCoach - Core/Init.lua
+    WinCondition - Core/Init.lua
 
     Bootstraps the global addon table, a tiny module registry, and the
     central event-dispatch frame that every other module hangs off of.
@@ -10,8 +10,8 @@
 local ADDON_NAME, ns = ...
 
 -- Public global table (referenced by other modules and by slash commands).
-ArenaCoach = ArenaCoach or {}
-local AC = ArenaCoach
+WinCondition = WinCondition or {}
+local AC = WinCondition
 
 AC.name = ADDON_NAME
 AC.version = "0.1.0"
@@ -49,7 +49,7 @@ end
 -- A single hidden frame receives all Blizzard events. Modules subscribe through
 -- AC:RegisterEvent(); we fan the event out to every registered handler.
 
-local dispatcher = CreateFrame("Frame", "ArenaCoachEventFrame")
+local dispatcher = CreateFrame("Frame", "WinConditionEventFrame")
 AC._frame = dispatcher
 
 -- map: eventName -> array of handler functions
@@ -94,7 +94,7 @@ end)
 AC:RegisterEvent("ADDON_LOADED", function(_, loadedName)
     if loadedName ~= ADDON_NAME then return end
     -- Initialize SavedVariables defaults BEFORE any module OnLoad runs, so every
-    -- module can safely read ArenaCoachDB during its own load hook.
+    -- module can safely read WinConditionDB during its own load hook.
     if AC.InitDB then AC:InitDB() end
     for _, module in pairs(AC.modules) do
         if type(module.OnLoad) == "function" then

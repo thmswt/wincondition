@@ -89,7 +89,7 @@ export default function ChatPanel({
         <div className="p-4 text-[12.5px] leading-[1.5] text-arena-muted">
           Coach Chat needs Postgres storage and a Voyage AI key for
           retrieval. Set{" "}
-          <code className="text-arena-gold">ARENACOACH_STORAGE=postgres</code>{" "}
+          <code className="text-arena-gold">WINCONDITION_STORAGE=postgres</code>{" "}
           and <code className="text-arena-gold">VOYAGE_API_KEY</code> (see{" "}
           <code>.env.example</code>), then reload.
         </div>

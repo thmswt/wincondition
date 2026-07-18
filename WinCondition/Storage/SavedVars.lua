@@ -1,7 +1,7 @@
 --[[
-    ArenaCoach - Storage/SavedVars.lua
+    WinCondition - Storage/SavedVars.lua
 
-    Owns ArenaCoachDB. Defines defaults and deep-merges them into the persisted
+    Owns WinConditionDB. Defines defaults and deep-merges them into the persisted
     table so new settings appear for existing users without wiping their data.
 
     AC:InitDB() is called from Init.lua's ADDON_LOADED handler, before any module
@@ -74,16 +74,16 @@ local function applyDefaults(target, defaults)
 end
 
 function AC:InitDB()
-    ArenaCoachDB = ArenaCoachDB or {}
-    applyDefaults(ArenaCoachDB, DEFAULTS)
-    self.db = ArenaCoachDB
-    AC:Debug("SavedVars initialized (version %d)", ArenaCoachDB.version or 0)
-    return ArenaCoachDB
+    WinConditionDB = WinConditionDB or {}
+    applyDefaults(WinConditionDB, DEFAULTS)
+    self.db = WinConditionDB
+    AC:Debug("SavedVars initialized (version %d)", WinConditionDB.version or 0)
+    return WinConditionDB
 end
 
 -- Convenience accessor used throughout the addon.
 function AC:GetSettings()
-    return ArenaCoachDB and ArenaCoachDB.settings
+    return WinConditionDB and WinConditionDB.settings
 end
 
 -- Expose defaults so a "reset to defaults" action can deep-copy them later.

@@ -1,6 +1,6 @@
 /**
  * JSON config under Electron's userData dir
- * (`%APPDATA%\ArenaMind Watcher\config.json` on Windows) — see
+ * (`%APPDATA%\WinCondition Watcher\config.json` on Windows) — see
  * docs/history/remote_client_architecture.md §4 "client/src/config.ts".
  *
  * `apiKey` is encrypted at rest via Electron's `safeStorage` (OS-backed:

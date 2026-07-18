@@ -1,8 +1,8 @@
-# ArenaMind Watcher (desktop client)
+# WinCondition Watcher (desktop client)
 
 Phase C of `docs/history/remote_client_architecture.md`: a standalone
 Electron + TypeScript tray app that tails a player's WoW combat log and
-uploads completed arena matches to the hosted ArenaMind backend, so analysis
+uploads completed arena matches to the hosted WinCondition backend, so analysis
 doesn't require running anything on the same machine as the backend.
 
 Own package, own branding — **never imports `backend/app/*`** (no FastAPI/
@@ -28,7 +28,7 @@ src/
       runtime.ts               tail loop + upload orchestration (mirrors watcher.py)
       uploader.ts              POST /matches + poll /matches/jobs/{id}, retry+backoff
       queue.ts                 filesystem offline spool
-  preload/index.ts            contextBridge -> window.arenamind
+  preload/index.ts            contextBridge -> window.wincondition
   renderer/                   React UI (Watcher + Settings tabs)
 scripts/
   dump_segments.py            dumps segmenter.py's output as JSON
@@ -44,7 +44,7 @@ npm run typecheck    # tsc --noEmit, main + renderer
 npm run parity-check # requires Python on PATH; checks against logs/WoWCombatLog.txt
 ```
 
-Config lives in `%APPDATA%\ArenaMind Watcher\config.json` on Windows
+Config lives in `%APPDATA%\WinCondition Watcher\config.json` on Windows
 (Electron's `app.getPath('userData')`). Set the backend URL and an API key
 (generated from the web app's Settings → API Keys page) before starting the
 watcher — without a key, uploads are skipped and segments just accumulate in

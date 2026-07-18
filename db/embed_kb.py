@@ -17,7 +17,7 @@ tokens/account free) — see backend/app/embeddings.py and db/README.md.
 Simplicity beats staleness-tracking complexity at this scale.
 
 Needs VOYAGE_API_KEY set (.env / environment) and a reachable Postgres
-(ARENACOACH_DATABASE_URL, defaults to the docker-compose instance).
+(WINCONDITION_DATABASE_URL, defaults to the docker-compose instance).
 """
 
 from __future__ import annotations

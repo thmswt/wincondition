@@ -1,5 +1,5 @@
 --[[
-    ArenaCoach - UI/Briefing.lua
+    WinCondition - UI/Briefing.lua
 
     The strategy "dossier" card shown at arena start (on MATCHUP_RESOLVED).
 
@@ -92,7 +92,7 @@ local handle
 local function buildFrame()
     if frame then return end
 
-    frame = CreateFrame("Frame", "ArenaCoachBriefing", UIParent)
+    frame = CreateFrame("Frame", "WinConditionBriefing", UIParent)
     frame:SetWidth(CARD_WIDTH)
     frame:SetHeight(200) -- adjusted dynamically
     frame:SetFrameStrata("HIGH")
@@ -165,12 +165,12 @@ local function buildFrame()
     closeButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     -- Collapsed handle (separate small frame). Plain text only (no glyphs).
-    handle = CreateFrame("Button", "ArenaCoachBriefingHandle", UIParent)
+    handle = CreateFrame("Button", "WinConditionBriefingHandle", UIParent)
     handle:SetSize(170, 22)
     paintBackground(handle, 0.05, 0.06, 0.08, 0.95)
     handle.text = handle:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     handle.text:SetPoint("LEFT", handle, "LEFT", 8, 0)
-    handle.text:SetText("|cff33ff99ArenaCoach|r  (click to expand)")
+    handle.text:SetText("|cff33ff99WinCondition|r  (click to expand)")
     handle:SetScript("OnClick", function() Briefing:Expand() end)
     handle:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     handle:Hide()
@@ -305,7 +305,7 @@ function Briefing:Render(data)
     else
         -- Graceful fallback when no strategy entry exists.
         local l = line(content, GameFontHighlight, 0, y, CARD_WIDTH - PAD * 2)
-        l:SetText("No strategy on file for this matchup yet.\nAdd one in ArenaCoach settings.")
+        l:SetText("No strategy on file for this matchup yet.\nAdd one in WinCondition settings.")
         y = y + (l:GetStringHeight() + 8)
     end
 

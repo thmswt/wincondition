@@ -23,12 +23,12 @@ import psycopg
 from psycopg_pool import ConnectionPool
 
 # Default credentials/host mirror docker-compose.yml + .env.example.
-DEFAULT_DSN = "postgresql://arenacoach:arenacoach@localhost:5432/arenacoach"
+DEFAULT_DSN = "postgresql://wincondition:wincondition@localhost:5432/wincondition"
 
 
 def dsn() -> str:
-    """The Postgres DSN, from ARENACOACH_DATABASE_URL or the compose default."""
-    return os.environ.get("ARENACOACH_DATABASE_URL", DEFAULT_DSN)
+    """The Postgres DSN, from WINCONDITION_DATABASE_URL or the compose default."""
+    return os.environ.get("WINCONDITION_DATABASE_URL", DEFAULT_DSN)
 
 
 _pool: ConnectionPool | None = None

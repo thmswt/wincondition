@@ -1,4 +1,4 @@
-"""ArenaCoach Phase 1 backend — a thin FastAPI layer over the analyzer pipeline.
+"""WinCondition Phase 1 backend — a thin FastAPI layer over the analyzer pipeline.
 
 Reads the versioned ARF documents the analyzer produces (and the spell DB) off
 disk and serves them to the web app. No database: the ARF JSON *is* the

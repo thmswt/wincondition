@@ -1,5 +1,5 @@
 --[[
-    ArenaCoach - Core/Debug.lua
+    WinCondition - Core/Debug.lua
 
     Print/debug helpers. AC:Print is always shown; AC:Debug is gated behind a
     runtime toggle (also persisted in settings once SavedVars is loaded).
@@ -8,14 +8,14 @@
 local _, ns = ...
 local AC = ns.AC
 
-local PREFIX = "|cff33ff99ArenaCoach|r: "
+local PREFIX = "|cff33ff99WinCondition|r: "
 
 -- Runtime fallback used before SavedVariables are available.
 AC._debugEnabled = false
 
 -- Reads the persisted flag if settings exist, otherwise the runtime fallback.
 local function debugOn()
-    local db = ArenaCoachDB
+    local db = WinConditionDB
     if db and db.settings and db.settings.debug ~= nil then
         return db.settings.debug
     end
@@ -39,8 +39,8 @@ end
 function AC:SetDebug(enabled)
     enabled = not not enabled
     AC._debugEnabled = enabled
-    if ArenaCoachDB and ArenaCoachDB.settings then
-        ArenaCoachDB.settings.debug = enabled
+    if WinConditionDB and WinConditionDB.settings then
+        WinConditionDB.settings.debug = enabled
     end
     AC:Print("debug %s", enabled and "ON" or "OFF")
 end

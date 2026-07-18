@@ -59,7 +59,7 @@ export default function SignupPage() {
       <Panel className="w-[380px] p-6">
         <div className="mb-5 text-center">
           <div className="text-[18px] font-extrabold tracking-[0.5px]">
-            ARENA<span className="text-arena-gold">MIND</span>
+            WIN<span className="text-arena-gold">CONDITION</span>
           </div>
           <div className="mt-1 text-[13px] text-arena-muted">Create an account</div>
         </div>

@@ -1,5 +1,5 @@
 --[[
-    ArenaCoach - Matchups/Matchup.lua
+    WinCondition - Matchups/Matchup.lua
 
     Comp + matchup utilities shared across the addon:
       * class token -> shorthand letter mapping (fallback display only)

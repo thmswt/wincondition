@@ -1,4 +1,4 @@
--- ArenaCoach storage extensions (IMPLEMENTATION.md › Storage Architecture).
+-- WinCondition storage extensions (IMPLEMENTATION.md › Storage Architecture).
 -- One Postgres instance, three roles: relational + time-series + vector.
 --
 -- timescaledb is also listed in the image's shared_preload_libraries, so the

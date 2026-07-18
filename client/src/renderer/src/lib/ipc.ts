@@ -1,4 +1,4 @@
-/** Thin hooks over the `window.arenamind` bridge (preload/index.ts) — no
+/** Thin hooks over the `window.wincondition` bridge (preload/index.ts) — no
  * react-query here, the client app is small enough that plain
  * useState/useEffect subscriptions are clearer than pulling in a data
  * library for a handful of IPC calls. */
@@ -14,7 +14,7 @@ import type {
   WatcherStatus,
 } from "@shared/types";
 
-const bridge = () => window.arenamind;
+const bridge = () => window.wincondition;
 
 export function useWatcherStatus(): WatcherStatus | null {
   const [status, setStatus] = useState<WatcherStatus | null>(null);

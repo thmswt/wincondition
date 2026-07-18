@@ -1,13 +1,13 @@
 """Seed the Brain with the addon's curated matchup guides.
 
-Parses `ArenaCoach/Matchups/Data/Matchups{2v2,3v3}.lua` and upserts each entry as
+Parses `WinCondition/Matchups/Data/Matchups{2v2,3v3}.lua` and upserts each entry as
 a matchup guide (idempotent by bracket + friendly + enemy comp), so the existing
 hand-written strategy DB pre-populates the editable knowledge base.
 
     python -m backend.app.db.seed_guides            # both brackets
     python -m backend.app.db.seed_guides --dry-run  # parse + print, no writes
 
-Respects ARENACOACH_STORAGE (writes to Postgres or the file store accordingly).
+Respects WINCONDITION_STORAGE (writes to Postgres or the file store accordingly).
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from pathlib import Path
 
 from .. import brain, config
 
-_DATA_DIR = config.REPO_ROOT / "ArenaCoach" / "Matchups" / "Data"
+_DATA_DIR = config.REPO_ROOT / "WinCondition" / "Matchups" / "Data"
 _FILES = {"2v2": "Matchups2v2.lua", "3v3": "Matchups3v3.lua"}
 
 _BRACKET_RE = re.compile(r'RegisterMatchups\("(\d+v\d+)"')

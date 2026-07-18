@@ -289,7 +289,7 @@ def get_chat(
     match_id: str, user: auth.User = Depends(auth.get_current_user)
 ) -> dict:
     """Coach Chat history for this match, plus availability. Chat needs
-    `ARENACOACH_STORAGE=postgres` (RAG requires pgvector - no file-mode
+    `WINCONDITION_STORAGE=postgres` (RAG requires pgvector - no file-mode
     fallback, unlike the rest of this API) and `VOYAGE_API_KEY`
     (`backend/app/chat.py: available()`)."""
     _require_match(match_id, user.id)  # 404 if absent/not yours - match_chat_messages
@@ -332,7 +332,7 @@ def post_chat(
     if not chat.available():
         raise HTTPException(
             status_code=503,
-            detail="chat unavailable — needs ARENACOACH_STORAGE=postgres "
+            detail="chat unavailable — needs WINCONDITION_STORAGE=postgres "
                    "and VOYAGE_API_KEY")
     doc = _require_match(match_id, user.id)  # 404 if the match doesn't exist
     message = (body.message or "").strip()

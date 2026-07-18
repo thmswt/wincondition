@@ -1,4 +1,4 @@
-# ArenaCoach — Coach Chat Prompt Template
+# WinCondition — Coach Chat Prompt Template
 
 Companion to `PROMPT_TEMPLATE.md` (the full-report prompt) for the Coach
 Chat feature: conversational Q&A about one specific analyzed match, with

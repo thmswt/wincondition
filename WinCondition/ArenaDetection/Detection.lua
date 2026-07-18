@@ -1,5 +1,5 @@
 --[[
-    ArenaCoach - ArenaDetection/Detection.lua
+    WinCondition - ArenaDetection/Detection.lua
 
     Detects arena start and resolves both team compositions, then fires the
     internal "ARENA_DETECTED" message with friendly + enemy comps.

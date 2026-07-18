@@ -1,8 +1,8 @@
 --[[
-    ArenaCoach - UI/Settings.lua
+    WinCondition - UI/Settings.lua
 
     The configuration panel (registered into the Interface > AddOns options).
-    Live-updates the overlay: every setter writes to ArenaCoachDB and fires
+    Live-updates the overlay: every setter writes to WinConditionDB and fires
     "SETTINGS_CHANGED" so the Briefing reflects changes immediately.
 
     Sections:
@@ -67,7 +67,7 @@ local function makeSlider(parent, y, text, minV, maxV, step, getter, setter)
     sliderCount = sliderCount + 1
     label(parent, y, 26, text)
 
-    local slider = CreateFrame("Slider", "ArenaCoachSlider" .. sliderCount, parent)
+    local slider = CreateFrame("Slider", "WinConditionSlider" .. sliderCount, parent)
     slider:SetOrientation("HORIZONTAL")
     slider:SetSize(200, 18)
     slider:SetPoint("TOPLEFT", parent, "TOPLEFT", 26, -(y + 16))
@@ -197,22 +197,22 @@ end
 
 -- Ensure an editable override exists for key, seeded from the effective guide.
 local function ensureOverride(key)
-    local existing = ArenaCoachDB.strategyDB[key]
+    local existing = WinConditionDB.strategyDB[key]
     if existing then return existing end
     local effective = AC.StrategyDB:GetGuide(key)
     local override = effective and copyGuide(effective) or {}
-    ArenaCoachDB.strategyDB[key] = override
+    WinConditionDB.strategyDB[key] = override
     return override
 end
 
 local function buildPanel()
     if panel then return end
 
-    panel = CreateFrame("Frame", "ArenaCoachOptionsPanel", UIParent)
-    panel.name = "ArenaCoach"
+    panel = CreateFrame("Frame", "WinConditionOptionsPanel", UIParent)
+    panel.name = "WinCondition"
 
     -- Scroll frame so the (tall) content fits any resolution.
-    local scroll = CreateFrame("ScrollFrame", "ArenaCoachOptionsScroll", panel, "UIPanelScrollFrameTemplate")
+    local scroll = CreateFrame("ScrollFrame", "WinConditionOptionsScroll", panel, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", 4, -8)
     scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -28, 8)
 
@@ -225,7 +225,7 @@ local function buildPanel()
     -- Title.
     local title = content:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
     title:SetPoint("TOPLEFT", content, "TOPLEFT", 16, -y)
-    title:SetText("ArenaCoach")
+    title:SetText("WinCondition")
     y = y + 40
 
     --------------------------------------------------------------------------
@@ -304,7 +304,7 @@ local function buildPanel()
     local function loadEntry()
         local key = currentKey()
         local e = (key and AC.StrategyDB:GetGuide(key)) or {}
-        local overridden = key and ArenaCoachDB.strategyDB[key] ~= nil
+        local overridden = key and WinConditionDB.strategyDB[key] ~= nil
         keyName:SetText((key or "(none)") .. (overridden and "  |cffffd200(edited)|r" or ""))
         fields.winCondition:SetText(e.winCondition or "")
         fields.kill_order:SetText(listToText(e.kill_order))
@@ -327,8 +327,8 @@ local function buildPanel()
     end)
     makeButton(content, y, 176, "Reset to default", 130, function()
         local key = currentKey()
-        if key and ArenaCoachDB.strategyDB[key] then
-            ArenaCoachDB.strategyDB[key] = nil -- drop override; built-in returns
+        if key and WinConditionDB.strategyDB[key] then
+            WinConditionDB.strategyDB[key] = nil -- drop override; built-in returns
             loadEntry()
             changed()
         end

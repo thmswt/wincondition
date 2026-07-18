@@ -1,5 +1,5 @@
 --[[
-    ArenaCoach - Core/Events.lua
+    WinCondition - Core/Events.lua
 
     A lightweight internal pub/sub bus, separate from Blizzard's WoW events.
     Modules talk to each other through named messages like "ARENA_DETECTED"

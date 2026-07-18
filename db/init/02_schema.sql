@@ -1,4 +1,4 @@
--- ArenaCoach Phase 2 schema.
+-- WinCondition Phase 2 schema.
 --
 -- This is the migration target for the ARF document (analyzer/arf.py, v1.x).
 -- Each ARF section maps to the storage engine ARCHITECTURE.md prescribes:

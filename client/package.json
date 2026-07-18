@@ -1,10 +1,10 @@
 {
-  "name": "arenamind-watcher",
-  "productName": "ArenaMind Watcher",
+  "name": "wincondition-watcher",
+  "productName": "WinCondition Watcher",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Desktop log-watcher client for ArenaMind — tails the WoW combat log and uploads completed arena matches to the hosted backend (docs/history/remote_client_architecture.md, Phase C). Never imports backend/app/*.",
+  "description": "Desktop log-watcher client for WinCondition — tails the WoW combat log and uploads completed arena matches to the hosted backend (docs/history/remote_client_architecture.md, Phase C). Never imports backend/app/*.",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",

@@ -27,7 +27,7 @@ _PROMPT_END = "\n<!-- PROMPT END -->\n"
 
 
 def available() -> bool:
-    backend = os.environ.get("ARENACOACH_STORAGE", "file").strip().lower()
+    backend = os.environ.get("WINCONDITION_STORAGE", "file").strip().lower()
     return backend in ("pg", "postgres", "postgresql") and embeddings.available()
 
 

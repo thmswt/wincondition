@@ -2,7 +2,7 @@
 // addon's Lua strategy-DB format. Mirrors two existing Python generators so
 // the shapes stay a faithful round-trip with the rest of the pipeline:
 //   - Markdown: db/generate_matchup_markdown.py's `_render()`
-//   - Lua:      ArenaCoach/Matchups/Data/Matchups*.lua, parsed back by
+//   - Lua:      WinCondition/Matchups/Data/Matchups*.lua, parsed back by
 //               backend/app/db/seed_guides.py
 import type { MatchupGuide } from "../api/types";
 
@@ -69,7 +69,7 @@ export function guidesToLua(guides: MatchupGuide[]): string {
 
   const header = [
     "--[[",
-    "    ArenaCoach - exported matchup guides",
+    "    WinCondition - exported matchup guides",
     "]]",
     "",
     "local _, ns = ...",

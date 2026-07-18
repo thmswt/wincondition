@@ -19,7 +19,7 @@ import {
 export type Theme = "dark" | "light" | "system";
 type ResolvedTheme = "dark" | "light";
 
-export const THEME_STORAGE_KEY = "arenamind-theme";
+export const THEME_STORAGE_KEY = "wincondition-theme";
 
 function systemTheme(): ResolvedTheme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches

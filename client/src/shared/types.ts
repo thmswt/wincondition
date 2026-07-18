@@ -82,8 +82,8 @@ export interface ClaimSession {
   error?: string;
 }
 
-/** Renderer-facing bridge exposed by the preload script as `window.arenamind`. */
-export interface ArenaMindBridge {
+/** Renderer-facing bridge exposed by the preload script as `window.wincondition`. */
+export interface WinConditionBridge {
   /** `process.platform` ("darwin" | "win32" | "linux" | ...), exposed so the
    * custom draggable title strip (App.tsx) can reserve space for the OS's
    * native window controls: left padding for macOS's traffic lights, right

@@ -1,4 +1,4 @@
-# ArenaCoach — Stage 6 Coaching Prompt Template
+# WinCondition — Stage 6 Coaching Prompt Template
 
 This is the source-of-truth template for the prompt rendered by
 `analyzer/context.py: build_llm_prompt()`. `build_llm_prompt()` reads this

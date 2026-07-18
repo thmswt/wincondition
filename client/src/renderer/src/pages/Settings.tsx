@@ -147,7 +147,7 @@ export default function Settings() {
             />
             <div className="mt-[6px] text-[11px] text-arena-faint">
               No trailing path — e.g. <code>http://localhost:8000</code> for a local
-              backend, or <code>https://arenamind.example.com/api</code> once it's
+              backend, or <code>https://wincondition.example.com/api</code> once it's
               behind the hosted deployment's Caddy reverse proxy.
             </div>
           </div>

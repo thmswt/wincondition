@@ -2,7 +2,7 @@
 
 Two separate identity mechanisms, both landing on the same `User`:
 
-  * **Web session** - a JWT signed with `ARENACOACH_JWT_SECRET`, carried in an
+  * **Web session** - a JWT signed with `WINCONDITION_JWT_SECRET`, carried in an
     httpOnly `ac_session` cookie, issued by `routers/auth.py`'s signup/login.
     Validated by `get_current_web_user`.
   * **API key** - `ac_live_<random>`, issued from the Settings page for the

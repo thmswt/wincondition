@@ -12,7 +12,7 @@ sample has 1,553 snapshots) doesn't re-parse JSON every request.
 same `user_id` parameter `store_pg.py`'s versions enforce, purely so
 `store.py` stays a bare passthrough regardless of backend; here it's simply
 ignored (every match is visible regardless of who's asking). Hosted
-deployment always runs `ARENACOACH_STORAGE=postgres`.
+deployment always runs `WINCONDITION_STORAGE=postgres`.
 """
 
 from __future__ import annotations

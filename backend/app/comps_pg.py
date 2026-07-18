@@ -3,7 +3,7 @@
 Implements the same `list_tiers(bracket, player_class=None) -> (scope, entries)`
 contract as `comps.py`'s file-backed version, but reads `comp_tier_lists`
 instead of `db/files/tier_lists/*.md` + `comp_meta.json`. Selected by
-`comps.py` when `ARENACOACH_STORAGE=postgres`, mirroring `store.py`'s
+`comps.py` when `WINCONDITION_STORAGE=postgres`, mirroring `store.py`'s
 file/postgres switch for matches — same entry shape either way, so nothing
 downstream (the `/comps` router, the frontend) needs to know which backend
 answered.

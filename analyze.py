@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ArenaCoach - offline analysis CLI.
+"""WinCondition - offline analysis CLI.
 
 Runs the full deterministic pipeline over a WoW combat log and writes the
 versioned ARF replay plus the LLM coaching prompt. The LLM call itself is not

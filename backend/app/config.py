@@ -26,44 +26,44 @@ def _path_env(name: str, default: Path) -> Path:
 
 
 # Where analyzed ARF documents + prompts live. Mirrors analyze.py's default.
-OUT_DIR = _path_env("ARENACOACH_OUT_DIR", REPO_ROOT / "out")
+OUT_DIR = _path_env("WINCONDITION_OUT_DIR", REPO_ROOT / "out")
 
 # Uploaded raw combat logs awaiting / after analysis.
-UPLOAD_DIR = _path_env("ARENACOACH_UPLOAD_DIR", REPO_ROOT / "backend" / "uploads")
+UPLOAD_DIR = _path_env("WINCONDITION_UPLOAD_DIR", REPO_ROOT / "backend" / "uploads")
 
 # Spell DB — read-only reference for tooltips. spells.py is the canonical reader;
 # this path is only used for a fast existence check / direct load fallback.
-SPELLS_JSON = _path_env("ARENACOACH_SPELLS_JSON", REPO_ROOT / "reference" / "spells.json")
+SPELLS_JSON = _path_env("WINCONDITION_SPELLS_JSON", REPO_ROOT / "reference" / "spells.json")
 
 # Class/spec DB — read-only reference for presentation + inference.
 # analyzer/classes.py is the canonical reader; this path is only used for a
 # fast existence check.
-CLASSES_JSON = _path_env("ARENACOACH_CLASSES_JSON", REPO_ROOT / "reference" / "classes.json")
+CLASSES_JSON = _path_env("WINCONDITION_CLASSES_JSON", REPO_ROOT / "reference" / "classes.json")
 
 # Auto-fetch any spell referenced by a newly-ingested match that isn't in the
 # spell DB yet (backend/app/spell_import.py), in a background thread. On by
 # default; set to "0"/"false"/"no" to disable (e.g. offline dev, or to avoid
 # hitting Wowhead during a big backfill).
 SPELL_AUTOIMPORT_ENABLED = os.environ.get(
-    "ARENACOACH_SPELL_AUTOIMPORT", "1"
+    "WINCONDITION_SPELL_AUTOIMPORT", "1"
 ).strip().lower() not in ("0", "false", "no")
 
 # Live WoW combat-log directory the watcher tails. Defaults to the anniversary
 # client's path; override for a different install. The watcher follows the newest
 # `WoWCombatLog*.txt` in here.
 WOW_LOG_DIR = _path_env(
-    "ARENACOACH_WOW_LOG_DIR",
+    "WINCONDITION_WOW_LOG_DIR",
     Path(r"C:\Program Files (x86)\World of Warcraft\_anniversary_\Logs"),
 )
 
 # How often (seconds) the watcher polls the log file for new lines.
-WATCHER_POLL_SECONDS = float(os.environ.get("ARENACOACH_WATCHER_POLL_SECONDS", "1.0"))
+WATCHER_POLL_SECONDS = float(os.environ.get("WINCONDITION_WATCHER_POLL_SECONDS", "1.0"))
 
 # Backstop: finalize an in-progress arena segment after this many seconds with no
 # new combat-log lines, in case a match ends without a detectable team wipe or
 # zone-change-out (so the watcher can never get stuck "Recording").
 WATCHER_IDLE_FINALIZE_SECONDS = float(
-    os.environ.get("ARENACOACH_WATCHER_IDLE_FINALIZE_SECONDS", "120"))
+    os.environ.get("WINCONDITION_WATCHER_IDLE_FINALIZE_SECONDS", "120"))
 
 # Optional: the ArenaAnalytics addon's SavedVariables .lua file (faction/
 # race/rated-or-skirmish/MMR/rating enrichment - none of this is in the
@@ -73,7 +73,7 @@ WATCHER_IDLE_FINALIZE_SECONDS = float(
 # each match (see arena_analytics_upload_path() below and
 # routers/matches.py: upload_match's `arena_analytics` field). Unset means
 # the feature is simply off for the in-process watcher.
-_ARENA_ANALYTICS_RAW = os.environ.get("ARENACOACH_ARENA_ANALYTICS_PATH")
+_ARENA_ANALYTICS_RAW = os.environ.get("WINCONDITION_ARENA_ANALYTICS_PATH")
 ARENA_ANALYTICS_PATH = Path(_ARENA_ANALYTICS_RAW).resolve() if _ARENA_ANALYTICS_RAW else None
 
 
@@ -88,7 +88,7 @@ def arena_analytics_upload_path(user_id: str) -> Path:
 CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
-        "ARENACOACH_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+        "WINCONDITION_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
     ).split(",")
     if o.strip()
 ]
@@ -97,11 +97,11 @@ CORS_ORIGINS = [
 # the API is Postgres-backed (auth.py's queries are Postgres-only by
 # construction) - fail loudly at import time rather than 500ing on first
 # login, so a misconfigured deployment is caught before it's live.
-JWT_SECRET = os.environ.get("ARENACOACH_JWT_SECRET")
-_STORAGE = os.environ.get("ARENACOACH_STORAGE", "file").strip().lower()
+JWT_SECRET = os.environ.get("WINCONDITION_JWT_SECRET")
+_STORAGE = os.environ.get("WINCONDITION_STORAGE", "file").strip().lower()
 if _STORAGE in ("pg", "postgres", "postgresql") and not JWT_SECRET:
     raise RuntimeError(
-        "ARENACOACH_JWT_SECRET must be set when ARENACOACH_STORAGE=postgres "
+        "WINCONDITION_JWT_SECRET must be set when WINCONDITION_STORAGE=postgres "
         "(backend/app/auth.py signs web-session JWTs with it)"
     )
 
@@ -111,7 +111,7 @@ if _STORAGE in ("pg", "postgres", "postgresql") and not JWT_SECRET:
 # check like JWT_SECRET's above.
 ADMIN_EMAILS = frozenset(
     e.strip().lower()
-    for e in os.environ.get("ARENACOACH_ADMIN_EMAILS", "").split(",")
+    for e in os.environ.get("WINCONDITION_ADMIN_EMAILS", "").split(",")
     if e.strip()
 )
 
