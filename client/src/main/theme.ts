@@ -19,13 +19,13 @@ export function resolveTheme(cfg: AppConfig): ResolvedTheme {
 // — kept in sync manually, same convention as that file mirroring
 // frontend/src/index.css.
 export function backgroundColorFor(resolved: ResolvedTheme): string {
-  return resolved === "dark" ? "#110d0a" : "#f3ead4";
+  return resolved === "dark" ? "#000000" : "#ffffff";
 }
 
 export function titleBarOverlayFor(
   resolved: ResolvedTheme
 ): { color: string; symbolColor: string } {
   return resolved === "dark"
-    ? { color: "#110d0a", symbolColor: "#d8cbb0" }
-    : { color: "#f3ead4", symbolColor: "#4a3b22" };
+    ? { color: "#000000", symbolColor: "#e5e5e5" }
+    : { color: "#ffffff", symbolColor: "#14213d" };
 }

@@ -65,10 +65,10 @@ export function Sidebar() {
     <aside className="flex w-[230px] flex-shrink-0 flex-col gap-[3px] border-r border-arena-border bg-arena-panel p-[18px_14px]">
       <div className="flex items-center gap-[10px] px-2 pb-[18px] pt-[6px]">
         <div
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-[17px] font-extrabold text-[#1c1206]"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-[17px] font-extrabold text-[#000000]"
           style={{
-            background: "linear-gradient(135deg,#d9b15a,#7a5d28)",
-            boxShadow: "0 0 18px rgba(217,177,90,0.35)",
+            background: "linear-gradient(135deg,#fca311,#8a5909)",
+            boxShadow: "0 0 18px rgba(252,163,17,0.35)",
           }}
         >
           A

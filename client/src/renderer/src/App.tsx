@@ -19,7 +19,10 @@ export default function App() {
   useResolvedTheme(); // applies data-theme on <html> as a side effect
 
   return (
-    <div className="flex h-screen overflow-hidden bg-arena-bg text-arena-text">
+    <div
+      className="flex h-screen overflow-hidden text-arena-text"
+      style={{ background: "var(--arena-shell-gradient)" }}
+    >
       <aside className="flex w-[220px] flex-shrink-0 flex-col border-r border-arena-border bg-arena-panel">
         {/* No native title bar (main/windows.ts: titleBarStyle "hidden") —
             this strip and its twin atop `main` below are what make the
@@ -34,10 +37,10 @@ export default function App() {
         <div className="flex flex-1 flex-col gap-[3px] px-[14px] pb-[18px]">
           <div className="flex items-center gap-[10px] px-2 pb-[18px]">
             <div
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[17px] font-extrabold text-[#1c1206]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[17px] font-extrabold text-[#000000]"
               style={{
-                background: "linear-gradient(135deg,#d9b15a,#7a5d28)",
-                boxShadow: "0 0 18px rgba(217,177,90,0.35)",
+                background: "linear-gradient(135deg,#fca311,#8a5909)",
+                boxShadow: "0 0 18px rgba(252,163,17,0.35)",
               }}
             >
               A

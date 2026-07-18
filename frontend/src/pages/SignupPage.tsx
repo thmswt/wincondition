@@ -74,7 +74,7 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={!email || password.length < 8 || signup.isPending}
-            className="mt-2 rounded-md bg-arena-gold px-3 py-[9px] text-[13px] font-bold text-[#1c1206] disabled:opacity-50"
+            className="mt-2 rounded-md bg-arena-gold px-3 py-[9px] text-[13px] font-bold text-[#000000] disabled:opacity-50"
           >
             {signup.isPending ? "Creating account…" : "Sign up"}
           </button>

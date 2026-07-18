@@ -230,7 +230,7 @@ export default function Brain() {
             </button>
             <button
               onClick={() => navigate("/brain/matchups/new")}
-              className="rounded-lg bg-arena-gold px-[14px] py-2 text-[13px] font-bold text-[#1c1206]"
+              className="rounded-lg bg-arena-gold px-[14px] py-2 text-[13px] font-bold text-[#000000]"
             >
               + New guide
             </button>

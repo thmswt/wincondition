@@ -310,7 +310,7 @@ function DateRangePicker({
                         : inRange
                         ? "rgb(var(--arena-gold) / 0.18)"
                         : "transparent",
-                      color: isEnd ? "#1c1206" : "rgb(var(--arena-dim))",
+                      color: isEnd ? "#000000" : "rgb(var(--arena-dim))",
                       fontWeight: isEnd ? 700 : 400,
                     }}
                   >
@@ -605,7 +605,7 @@ function MatchRow({ m }: { m: MatchSummary }) {
               saveNotes();
               setNotesOpen(false);
             }}
-            className="rounded-md bg-arena-gold px-[10px] py-[5px] text-[11px] font-bold text-[#1c1206]"
+            className="rounded-md bg-arena-gold px-[10px] py-[5px] text-[11px] font-bold text-[#000000]"
           >
             Done
           </button>
@@ -678,7 +678,7 @@ export default function Matches() {
             <button
               onClick={() => fileRef.current?.click()}
               disabled={analyzing}
-              className="rounded-lg bg-arena-gold px-[14px] py-2 text-[13px] font-bold text-[#1c1206] disabled:opacity-60"
+              className="rounded-lg bg-arena-gold px-[14px] py-2 text-[13px] font-bold text-[#000000] disabled:opacity-60"
             >
               {analyzing ? "Analyzing…" : "+ Upload log"}
             </button>

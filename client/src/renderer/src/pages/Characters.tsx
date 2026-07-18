@@ -118,7 +118,7 @@ function ClaimPanel({
         </div>
         <button
           onClick={onStart}
-          className="flex-none rounded-lg bg-arena-gold px-4 py-[9px] text-[13px] font-bold text-[#1c1206]"
+          className="flex-none rounded-lg bg-arena-gold px-4 py-[9px] text-[13px] font-bold text-[#000000]"
         >
           Try again
         </button>
@@ -147,7 +147,7 @@ function ClaimPanel({
       </div>
       <button
         onClick={onStart}
-        className="flex-none rounded-lg bg-arena-gold px-4 py-[9px] text-[13px] font-bold text-[#1c1206]"
+        className="flex-none rounded-lg bg-arena-gold px-4 py-[9px] text-[13px] font-bold text-[#000000]"
       >
         Claim my character
       </button>

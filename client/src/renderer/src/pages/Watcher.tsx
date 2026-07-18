@@ -60,7 +60,7 @@ export default function Watcher() {
             onClick={() => (state === "offline" ? actions.startWatching() : actions.stopWatching())}
             className={`flex-none rounded-lg px-5 py-3 text-[13px] font-bold ${
               state === "offline"
-                ? "bg-arena-gold text-[#1c1206]"
+                ? "bg-arena-gold text-[#000000]"
                 : "border border-arena-border bg-arena-raised text-arena-dim"
             }`}
           >

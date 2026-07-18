@@ -90,7 +90,7 @@ function CoachingReport({
                 ? undefined
                 : "Claude Code CLI not found on the server"
             }
-            className="rounded-lg bg-arena-gold px-[14px] py-[7px] text-[12px] font-bold text-[#1c1206] disabled:opacity-50"
+            className="rounded-lg bg-arena-gold px-[14px] py-[7px] text-[12px] font-bold text-[#000000] disabled:opacity-50"
           >
             {generate.isPending
               ? "Generating…"

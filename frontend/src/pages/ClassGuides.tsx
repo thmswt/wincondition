@@ -358,7 +358,7 @@ function BestComps({ tierList }: { tierList: ClassGuideBracket[] }) {
               {b.tiers.map((t) => (
                 <div key={t.tier} className="flex items-start gap-[10px]">
                   <span
-                    className="flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-[6px] font-display text-[12px] font-extrabold text-[#1c1206]"
+                    className="flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-[6px] font-display text-[12px] font-extrabold text-[#000000]"
                     style={{ background: TIER_COLOR[t.tier] ?? "#ad9670" }}
                   >
                     {t.tier}

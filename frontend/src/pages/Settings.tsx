@@ -209,7 +209,7 @@ function ApiKeysPanel() {
         <button
           onClick={handleCreate}
           disabled={create.isPending}
-          className="flex-shrink-0 rounded-md bg-arena-gold px-3 py-[7px] text-[12px] font-bold text-[#1c1206] disabled:opacity-50"
+          className="flex-shrink-0 rounded-md bg-arena-gold px-3 py-[7px] text-[12px] font-bold text-[#000000] disabled:opacity-50"
         >
           {create.isPending ? "Generating…" : "Generate new key"}
         </button>
@@ -455,7 +455,7 @@ function ChangePasswordForm() {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="w-fit rounded-md bg-arena-gold px-3 py-[7px] text-[12px] font-bold text-[#1c1206] disabled:opacity-50"
+        className="w-fit rounded-md bg-arena-gold px-3 py-[7px] text-[12px] font-bold text-[#000000] disabled:opacity-50"
       >
         {change.isPending ? "Updating…" : "Update password"}
       </button>

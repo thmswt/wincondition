@@ -72,7 +72,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={!email || !password || login.isPending}
-            className="mt-2 rounded-md bg-arena-gold px-3 py-[9px] text-[13px] font-bold text-[#1c1206] disabled:opacity-50"
+            className="mt-2 rounded-md bg-arena-gold px-3 py-[9px] text-[13px] font-bold text-[#000000] disabled:opacity-50"
           >
             {login.isPending ? "Logging in…" : "Log in"}
           </button>

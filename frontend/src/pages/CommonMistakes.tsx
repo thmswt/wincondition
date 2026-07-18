@@ -156,7 +156,7 @@ function CategorySection({ category }: { category: MistakeCategory }) {
   return (
     <div id={categoryAnchorId(category.number)} className="scroll-mt-4">
       <div className="mb-3 flex items-center gap-[10px]">
-        <span className="flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center rounded-[7px] bg-arena-gold font-display text-[13px] font-extrabold text-[#1c1206]">
+        <span className="flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center rounded-[7px] bg-arena-gold font-display text-[13px] font-extrabold text-[#000000]">
           {category.number}
         </span>
         <div className="text-[15px] font-bold text-arena-text">{category.name}</div>

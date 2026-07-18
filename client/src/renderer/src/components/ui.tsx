@@ -75,7 +75,7 @@ export function ThemeSegmented<T extends string>({
           onClick={() => onChange(opt.value)}
           className={`rounded-md px-3 py-[6px] text-[12px] font-semibold transition-colors ${
             value === opt.value
-              ? "bg-arena-gold text-[#1c1206]"
+              ? "bg-arena-gold text-[#000000]"
               : "text-arena-faint hover:text-arena-dim"
           }`}
         >

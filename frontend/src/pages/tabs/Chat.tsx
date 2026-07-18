@@ -168,7 +168,7 @@ export default function ChatPanel({
             <button
               type="submit"
               disabled={send.isPending || !draft.trim()}
-              className="flex-shrink-0 rounded-lg bg-arena-gold px-4 text-[13px] font-bold text-[#1c1206] disabled:opacity-50"
+              className="flex-shrink-0 rounded-lg bg-arena-gold px-4 text-[13px] font-bold text-[#000000] disabled:opacity-50"
             >
               Send
             </button>
@@ -218,7 +218,7 @@ function Bubble({ message }: { message: ChatMessage }) {
       <div
         className={`max-w-[88%] rounded-xl px-[13px] py-[10px] text-[13px] leading-[1.5] ${
           isUser
-            ? "bg-arena-gold text-[#1c1206]"
+            ? "bg-arena-gold text-[#000000]"
             : "border border-arena-border2 bg-arena-raised text-arena-dim"
         }`}
       >

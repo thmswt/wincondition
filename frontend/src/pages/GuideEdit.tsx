@@ -172,7 +172,7 @@ export default function GuideEdit() {
             <button
               onClick={onSave}
               disabled={saving || !form.enemyComp.trim()}
-              className="rounded-lg bg-arena-gold px-[14px] py-2 text-[13px] font-bold text-[#1c1206] disabled:opacity-50"
+              className="rounded-lg bg-arena-gold px-[14px] py-2 text-[13px] font-bold text-[#000000] disabled:opacity-50"
             >
               {saving ? "Saving…" : "Save"}
             </button>

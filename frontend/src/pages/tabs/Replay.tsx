@@ -199,7 +199,7 @@ function ReplayInner({
         </button>
         <button
           onClick={() => setPlaying((p) => !p)}
-          className="flex h-10 w-10 items-center justify-center rounded-[9px] bg-arena-gold text-[15px] text-[#1c1206] shadow-[0_0_16px_rgb(var(--arena-gold)/0.4)]"
+          className="flex h-10 w-10 items-center justify-center rounded-[9px] bg-arena-gold text-[15px] text-[#000000] shadow-[0_0_16px_rgb(var(--arena-gold)/0.4)]"
         >
           {playing ? "⏸" : "▶"}
         </button>
@@ -802,7 +802,7 @@ function PositioningPanel({
                 zIndex: 3,
               }}
             >
-              <span className="font-display text-[11px] font-extrabold text-[#0b0907]">
+              <span className="font-display text-[11px] font-extrabold text-arena-black">
                 {i + 1}
               </span>
             </div>
@@ -828,7 +828,7 @@ function PositioningPanel({
               style={{ opacity: on ? 1 : 0.55 }}
             >
               <span
-                className="flex h-[18px] w-[18px] items-center justify-center rounded font-display text-[10px] font-extrabold text-[#1c1206]"
+                className="flex h-[18px] w-[18px] items-center justify-center rounded font-display text-[10px] font-extrabold text-[#000000]"
                 style={{ background: classColor(p.class) }}
               >
                 {i + 1}

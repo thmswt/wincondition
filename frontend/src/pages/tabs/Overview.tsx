@@ -162,7 +162,7 @@ export default function Overview({ doc }: { doc: ArfDocument }) {
             </div>
             <button
               onClick={() => navigate(`/matches/${id}/ai`)}
-              className="inline-flex items-center gap-[6px] rounded-lg bg-arena-gold px-[14px] py-2 text-[13px] font-bold text-[#1c1206]"
+              className="inline-flex items-center gap-[6px] rounded-lg bg-arena-gold px-[14px] py-2 text-[13px] font-bold text-[#000000]"
             >
               Open AI Coaching →
             </button>
