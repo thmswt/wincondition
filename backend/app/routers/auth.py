@@ -7,6 +7,8 @@ fallback) so an API key can never mint or revoke other API keys.
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, EmailStr, field_validator
 
@@ -33,6 +35,10 @@ def _validate_password_length(v: str) -> str:
 class SignupRequest(BaseModel):
     email: EmailStr
     password: str
+    # Required - registration is invite-only (see signup() below). Not an
+    # EmailStr/typed secret on purpose: it's opaque, hashed the same way as
+    # an API key, never round-tripped anywhere else.
+    inviteToken: str
     displayName: str | None = None
 
     @field_validator("password")
@@ -53,10 +59,13 @@ class MeResponse(BaseModel):
     # character (see GET /characters for the real, claimed-character-backed
     # identity: class icon, realm, etc. come from there instead).
     displayName: str | None
+    role: str
 
 
 def _me(user: auth.User) -> MeResponse:
-    return MeResponse(id=user.id, email=user.email, displayName=user.display_name)
+    return MeResponse(
+        id=user.id, email=user.email, displayName=user.display_name, role=user.role
+    )
 
 
 def _set_session_cookie(response: Response, user: auth.User) -> None:
@@ -66,7 +75,36 @@ def _set_session_cookie(response: Response, user: auth.User) -> None:
 
 @router.post("/signup", status_code=201)
 def signup(body: SignupRequest, response: Response) -> MeResponse:
+    """Invite-only: `inviteToken` must resolve to a live (not revoked/
+    redeemed/expired) invite bound to `body.email`. Every failure mode
+    collapses into one generic 400 - same reasoning `login()`'s "invalid
+    email or password" already uses - distinguishing "expired" from "wrong
+    email" from "already used" would let someone enumerate which emails have
+    been invited. The invite lookup uses FOR UPDATE so two concurrent
+    signups can never both redeem the same token; the whole thing (invite
+    check + user insert + invite redemption) is one transaction."""
+    invalid_invite = HTTPException(status_code=400, detail="invalid or expired invite")
+    invite_hash = auth.hash_key(body.inviteToken)
+
     with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT id, email, role, expires_at, redeemed_at, revoked_at
+            FROM invites WHERE token_hash = %s FOR UPDATE
+            """,
+            (invite_hash,),
+        )
+        invite = cur.fetchone()
+        if invite is None:
+            raise invalid_invite
+        invite_id, invite_email, invite_role, expires_at, redeemed_at, revoked_at = invite
+        if revoked_at is not None or redeemed_at is not None:
+            raise invalid_invite
+        if expires_at <= datetime.now(timezone.utc):
+            raise invalid_invite
+        if invite_email.lower() != body.email.lower():
+            raise invalid_invite
+
         cur.execute("SELECT 1 FROM users WHERE email = %s", (body.email,))
         if cur.fetchone() is not None:
             raise HTTPException(status_code=409, detail="email already registered")
@@ -74,14 +112,21 @@ def signup(body: SignupRequest, response: Response) -> MeResponse:
         password_hash = auth.hash_password(body.password)
         cur.execute(
             """
-            INSERT INTO users (email, password_hash, display_name)
-            VALUES (%s, %s, %s) RETURNING id
+            INSERT INTO users (email, password_hash, display_name, role)
+            VALUES (%s, %s, %s, %s) RETURNING id
             """,
-            (body.email, password_hash, body.displayName),
+            (body.email, password_hash, body.displayName, invite_role),
         )
         user_id = str(cur.fetchone()[0])
+        cur.execute(
+            "UPDATE invites SET redeemed_at = now(), redeemed_by_user_id = %s WHERE id = %s",
+            (user_id, invite_id),
+        )
 
-    user = auth.User(id=user_id, email=body.email, display_name=body.displayName)
+    user = auth.User(
+        id=user_id, email=body.email, display_name=body.displayName,
+        role=invite_role, is_active=True,
+    )
     _set_session_cookie(response, user)
     return _me(user)
 
@@ -90,7 +135,10 @@ def signup(body: SignupRequest, response: Response) -> MeResponse:
 def login(body: LoginRequest, response: Response) -> MeResponse:
     with connection.connect() as conn, conn.cursor() as cur:
         cur.execute(
-            "SELECT id, email, password_hash, display_name FROM users WHERE email = %s",
+            """
+            SELECT id, email, password_hash, display_name, role, is_active
+            FROM users WHERE email = %s
+            """,
             (body.email,),
         )
         row = cur.fetchone()
@@ -98,11 +146,18 @@ def login(body: LoginRequest, response: Response) -> MeResponse:
     invalid = HTTPException(status_code=401, detail="invalid email or password")
     if row is None:
         raise invalid
-    user_id, email, password_hash, display_name = row
+    user_id, email, password_hash, display_name, role, is_active = row
     if not auth.verify_password(body.password, password_hash):
         raise invalid
+    # Same generic error as a wrong password - a deactivated account
+    # shouldn't be distinguishable from "doesn't exist" to the client either.
+    if not is_active:
+        raise invalid
 
-    user = auth.User(id=str(user_id), email=email, display_name=display_name)
+    user = auth.User(
+        id=str(user_id), email=email, display_name=display_name,
+        role=role, is_active=is_active,
+    )
     _set_session_cookie(response, user)
     return _me(user)
 

@@ -94,47 +94,51 @@ export function Sidebar() {
       {MORE.map((n) => (
         <Item key={n.to} {...n} small />
       ))}
+      {user?.role === "admin" && <Item to="/admin" label="Admin" icon="⚑" small />}
 
       <div className="flex-1" />
       <div className="relative">
         {switcherOpen && (
-          <div className="absolute bottom-full left-0 mb-2 w-full overflow-hidden rounded-[10px] border border-arena-border2/40 bg-arena-panel2 shadow-lg">
-            {characters && characters.length > 0 ? (
-              characters.map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => {
-                    setSwitcherOpen(false);
-                    if (!c.isActive) setActive.mutate(c.id);
-                  }}
-                  className={[
-                    "flex w-full items-center gap-2 px-3 py-2 text-left text-[12.5px]",
-                    c.isActive
-                      ? "bg-arena-gold/10 text-arena-text"
-                      : "text-arena-faint hover:bg-arena-raised hover:text-arena-dim",
-                  ].join(" ")}
-                >
-                  <ClassGlyph cls={c.class} size={16} />
-                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                  {c.isActive && <span className="text-arena-gold">✓</span>}
-                </button>
-              ))
-            ) : (
-              <div className="px-3 py-2 text-[12px] text-arena-faint">
-                No characters claimed — claim one in the desktop watcher app.
-              </div>
-            )}
-            <div className="border-t border-arena-border2/40" />
-            <button
-              onClick={() => {
-                setSwitcherOpen(false);
-                logout.mutate();
-              }}
-              className="flex w-full items-center px-3 py-2 text-left text-[12.5px] text-arena-faint hover:bg-arena-raised hover:text-arena-dim"
-            >
-              {logout.isPending ? "Logging out…" : "Log out"}
-            </button>
-          </div>
+          <>
+            <div className="fixed inset-0 z-10" onClick={() => setSwitcherOpen(false)} />
+            <div className="absolute bottom-full left-0 z-20 mb-2 w-full overflow-hidden rounded-[10px] border border-arena-border2/40 bg-arena-panel2 shadow-lg">
+              {characters && characters.length > 0 ? (
+                characters.map((c) => (
+                  <button
+                    key={c.id}
+                    onClick={() => {
+                      setSwitcherOpen(false);
+                      if (!c.isActive) setActive.mutate(c.id);
+                    }}
+                    className={[
+                      "flex w-full items-center gap-2 px-3 py-2 text-left text-[12.5px]",
+                      c.isActive
+                        ? "bg-arena-gold/10 text-arena-text"
+                        : "text-arena-faint hover:bg-arena-raised hover:text-arena-dim",
+                    ].join(" ")}
+                  >
+                    <ClassGlyph cls={c.class} size={16} />
+                    <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                    {c.isActive && <span className="text-arena-gold">✓</span>}
+                  </button>
+                ))
+              ) : (
+                <div className="px-3 py-2 text-[12px] text-arena-faint">
+                  No characters claimed — claim one in the desktop watcher app.
+                </div>
+              )}
+              <div className="border-t border-arena-border2/40" />
+              <button
+                onClick={() => {
+                  setSwitcherOpen(false);
+                  logout.mutate();
+                }}
+                className="flex w-full items-center px-3 py-2 text-left text-[12.5px] text-arena-faint hover:bg-arena-raised hover:text-arena-dim"
+              >
+                {logout.isPending ? "Logging out…" : "Log out"}
+              </button>
+            </div>
+          </>
         )}
 
         <button

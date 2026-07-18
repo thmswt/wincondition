@@ -436,12 +436,17 @@ export interface SpellIndex {
 
 // --- auth (GET /auth/me, POST /auth/signup|login, /auth/api-keys) --------
 
+export type Role = "admin" | "member";
+
 export interface AuthUser {
   id: string;
   email: string;
   /** Optional, cosmetic nickname only - not tied to any WoW character (see
    * GET /characters for that: a real, claimed-character-backed identity). */
   displayName: string | null;
+  /** Groundwork for a future permission system - only gates the /admin area
+   * today, nothing else checks it yet. */
+  role: Role;
 }
 
 export interface ApiKeySummary {
@@ -458,6 +463,39 @@ export interface ApiKeySummary {
 /** POST /auth/api-keys response — the raw key is present only here, once. */
 export interface ApiKeyCreated extends ApiKeySummary {
   key: string;
+}
+
+// --- admin (GET/POST/DELETE /admin/invites, GET/PATCH /admin/users) -------
+
+export type InviteStatus = "pending" | "redeemed" | "expired" | "revoked";
+
+export interface InviteSummary {
+  id: string;
+  email: string;
+  role: Role;
+  tokenPrefix: string;
+  status: InviteStatus;
+  createdByEmail: string | null;
+  createdAt: string;
+  expiresAt: string;
+  redeemedAt: string | null;
+  redeemedByEmail: string | null;
+  revokedAt: string | null;
+}
+
+/** POST /admin/invites response — the raw token is present only here, once;
+ * the frontend builds the actual shareable signup link from it. */
+export interface InviteCreated extends InviteSummary {
+  token: string;
+}
+
+export interface AdminUserSummary {
+  id: string;
+  email: string;
+  displayName: string | null;
+  role: Role;
+  isActive: boolean;
+  createdAt: string;
 }
 
 // --- characters (GET/POST /characters*) -----------------------------------

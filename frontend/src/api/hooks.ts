@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { api, ApiError } from "./client";
 import type {
+  AdminUserSummary,
   ApiKeyCreated,
   ApiKeySummary,
   ArenaPrinciplesDoc,
@@ -22,6 +23,8 @@ import type {
   CompTierList,
   DashboardStats,
   HealthStatus,
+  InviteCreated,
+  InviteSummary,
   MatchAnnotation,
   MatchSummary,
   MatchupGuide,
@@ -29,6 +32,7 @@ import type {
   Mistake,
   MistakeTaxonomyDoc,
   ReplayPayload,
+  Role,
   SpellIndex,
   SpellRecord,
   WatcherStatus,
@@ -73,8 +77,12 @@ function _setAuthUser(qc: ReturnType<typeof useQueryClient>, user: AuthUser | nu
 export function useSignup() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { email: string; password: string; displayName?: string }) =>
-      api.post<AuthUser>("/auth/signup", body),
+    mutationFn: (body: {
+      email: string;
+      password: string;
+      inviteToken: string;
+      displayName?: string;
+    }) => api.post<AuthUser>("/auth/signup", body),
     onSuccess: (user) => _setAuthUser(qc, user),
   });
 }
@@ -124,6 +132,57 @@ export function useRevokeApiKey() {
   return useMutation({
     mutationFn: (id: string) => api.del(`/auth/api-keys/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["auth", "api-keys"] }),
+  });
+}
+
+// --- admin (invite management + basic user management) ---------------------
+
+export function useInvites() {
+  return useQuery({
+    queryKey: ["admin", "invites"],
+    queryFn: () => api.get<InviteSummary[]>("/admin/invites"),
+  });
+}
+
+export function useCreateInvite() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (email: string) =>
+      api.post<InviteCreated>("/admin/invites", { email }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "invites"] }),
+  });
+}
+
+export function useRevokeInvite() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.del(`/admin/invites/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "invites"] }),
+  });
+}
+
+export function useAdminUsers() {
+  return useQuery({
+    queryKey: ["admin", "users"],
+    queryFn: () => api.get<AdminUserSummary[]>("/admin/users"),
+  });
+}
+
+export function useUpdateUserRole() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, role }: { id: string; role: Role }) =>
+      api.patch(`/admin/users/${id}/role`, { role }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "users"] }),
+  });
+}
+
+export function useUpdateUserActive() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      api.patch(`/admin/users/${id}/active`, { isActive }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "users"] }),
   });
 }
 

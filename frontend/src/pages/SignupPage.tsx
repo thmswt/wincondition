@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, Link, useNavigate } from "react-router-dom";
+import { Navigate, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth, useSignup } from "../api/hooks";
 import { ErrorNote, Panel } from "../components/ui";
 
@@ -13,14 +13,40 @@ export default function SignupPage() {
   const { data: user, isLoading } = useAuth();
   const navigate = useNavigate();
   const signup = useSignup();
-  const [email, setEmail] = useState("");
+  const [searchParams] = useSearchParams();
+  // Registration is invite-only - this page is only reachable via a link an
+  // admin generated (Admin.tsx's INVITES panel), which always carries both.
+  const inviteToken = searchParams.get("invite");
+  const invitedEmail = searchParams.get("email") ?? "";
+  const [email, setEmail] = useState(invitedEmail);
   const [password, setPassword] = useState("");
 
   if (!isLoading && user) return <Navigate to="/" replace />;
 
+  if (!inviteToken) {
+    return (
+      <div
+        className="flex h-screen w-full items-center justify-center text-arena-text"
+        style={PAGE_BACKGROUND}
+      >
+        <Panel className="w-[380px] p-6 text-center">
+          <div className="text-[15px] font-bold">Invite required</div>
+          <div className="mt-2 text-[13px] leading-[1.5] text-arena-muted">
+            This app is invite-only right now. Ask an admin for a signup
+            link, or{" "}
+            <Link to="/login" className="text-arena-gold hover:underline">
+              log in
+            </Link>{" "}
+            if you already have an account.
+          </div>
+        </Panel>
+      </div>
+    );
+  }
+
   const submit = () => {
     signup.mutate(
-      { email, password },
+      { email, password, inviteToken },
       { onSuccess: () => navigate("/", { replace: true }) }
     );
   };
@@ -49,10 +75,11 @@ export default function SignupPage() {
             <span className={labelCls}>Email</span>
             <input
               type="email"
-              autoFocus
+              autoFocus={!invitedEmail}
               value={email}
+              readOnly={!!invitedEmail}
               onChange={(e) => setEmail(e.target.value)}
-              className={inputCls}
+              className={`${inputCls} ${invitedEmail ? "opacity-70" : ""}`}
             />
           </label>
           <label className="flex flex-col gap-[6px]">
@@ -64,6 +91,7 @@ export default function SignupPage() {
             </span>
             <input
               type="password"
+              autoFocus={!!invitedEmail}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={inputCls}

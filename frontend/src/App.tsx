@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { RequireAdmin } from "./components/RequireAdmin";
 import { RequireAuth } from "./components/RequireAuth";
 import { Sidebar } from "./components/Sidebar";
+import Admin from "./pages/Admin";
 import Dashboard from "./pages/Dashboard";
 import Matches from "./pages/Matches";
 import MatchDetail from "./pages/MatchDetail";
@@ -60,6 +62,14 @@ function Shell() {
           <Route path="/comps" element={<Comps />} />
           <Route path="/drills" element={<Drills />} />
           <Route path="/settings" element={<Settings />} />
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <Admin />
+              </RequireAdmin>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

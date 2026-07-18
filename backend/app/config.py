@@ -105,6 +105,16 @@ if _STORAGE in ("pg", "postgres", "postgresql") and not JWT_SECRET:
         "(backend/app/auth.py signs web-session JWTs with it)"
     )
 
+# Emails auto-promoted to role='admin' (backend/app/auth.py) - the bootstrap
+# path for the very first admin, since invites can only be created by an
+# existing admin. Empty is a safe default (no auto-admins), so no fail-fast
+# check like JWT_SECRET's above.
+ADMIN_EMAILS = frozenset(
+    e.strip().lower()
+    for e in os.environ.get("ARENACOACH_ADMIN_EMAILS", "").split(",")
+    if e.strip()
+)
+
 # Ensure writable dirs exist so the first upload / analysis doesn't 500.
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
