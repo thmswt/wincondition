@@ -15,14 +15,19 @@ import GuideEdit from "./pages/GuideEdit";
 import Comps from "./pages/Comps";
 import Drills from "./pages/Drills";
 import Settings from "./pages/Settings";
+import LandingPage from "./pages/LandingPage";
+import LegalStub from "./pages/LegalStub";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
+      <Route path="/privacy" element={<LegalStub title="Privacy Policy" />} />
+      <Route path="/terms" element={<LegalStub title="Terms of Service" />} />
       <Route
         path="/*"
         element={
@@ -44,7 +49,7 @@ function Shell() {
       <Sidebar />
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/app" element={<Dashboard />} />
           <Route path="/matches" element={<Matches />} />
           <Route path="/matches/:id" element={<MatchDetail />}>
             {/* tabs handled inside MatchDetail via :tab param */}
@@ -70,7 +75,7 @@ function Shell() {
               </RequireAdmin>
             }
           />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes>
       </main>
     </div>

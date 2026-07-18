@@ -16,14 +16,14 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  if (!isLoading && user) return <Navigate to="/" replace />;
+  if (!isLoading && user) return <Navigate to="/app" replace />;
 
   const errorMsg = login.error instanceof Error ? login.error.message : null;
 
   const submit = () => {
     login.mutate(
       { email, password },
-      { onSuccess: () => navigate("/", { replace: true }) }
+      { onSuccess: () => navigate("/app", { replace: true }) }
     );
   };
 

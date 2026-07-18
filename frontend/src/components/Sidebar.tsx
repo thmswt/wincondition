@@ -7,7 +7,7 @@ import { classColor } from "../lib/wow";
 // Mirrors the mockup's left rail. Primary nav + a "MORE" group, with the active
 // route highlighted in gold.
 const PRIMARY = [
-  { to: "/", label: "Dashboard", icon: "▣", end: true },
+  { to: "/app", label: "Dashboard", icon: "▣", end: true },
   { to: "/matches", label: "Matches", icon: "▤" },
   { to: "/brain", label: "Brain", icon: "◈" },
 ];

@@ -21,7 +21,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState(invitedEmail);
   const [password, setPassword] = useState("");
 
-  if (!isLoading && user) return <Navigate to="/" replace />;
+  if (!isLoading && user) return <Navigate to="/app" replace />;
 
   if (!inviteToken) {
     return (
@@ -47,7 +47,7 @@ export default function SignupPage() {
   const submit = () => {
     signup.mutate(
       { email, password, inviteToken },
-      { onSuccess: () => navigate("/", { replace: true }) }
+      { onSuccess: () => navigate("/app", { replace: true }) }
     );
   };
 
