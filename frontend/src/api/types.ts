@@ -237,6 +237,14 @@ export interface ArfDocument {
   annotation: MatchAnnotation;
 }
 
+/** GET /client/latest-version — passive update-check target for the desktop
+ * client and the landing page's download button; reflects the actual latest
+ * tagged GitHub Release (see backend/app/routers/client.py). */
+export interface ClientLatestVersion {
+  version: string;
+  downloadUrl: string;
+}
+
 /** GET /health — liveness + where the backend is reading data from. */
 export interface HealthStatus {
   status: string;

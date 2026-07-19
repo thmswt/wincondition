@@ -1,0 +1,30 @@
+# Keeps the build context small — the Dockerfile only COPYs analyzer/,
+# reference/, backend/, analyze.py, and db/, but everything below still gets
+# sent to the daemon on `docker build .` unless excluded here.
+.git/
+.claude/
+.venv/
+__pycache__/
+*.pyc
+
+# Node trees (frontend/client aren't part of the backend image at all)
+node_modules/
+frontend/dist/
+client/dist/
+client/out/
+
+# Local/dev-only data, never baked into the image
+out/
+logs/
+data/
+backend/uploads/
+.env
+.env.*
+!.env.example
+
+# Not shipped code (mockups, addon, docs)
+WinCondition/
+design/
+design_desktop_app/
+design_frontend/
+docs/

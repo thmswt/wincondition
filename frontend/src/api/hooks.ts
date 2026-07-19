@@ -18,6 +18,7 @@ import type {
   ClaimedCharacter,
   ClassGuide,
   ClassGuideSummary,
+  ClientLatestVersion,
   CoachingPayload,
   CoachingReport,
   CompTierList,
@@ -512,6 +513,15 @@ export function useHealth() {
   return useQuery({
     queryKey: ["health"],
     queryFn: () => api.get<HealthStatus>("/health"),
+  });
+}
+
+/** Public — no auth required, used from the pre-login landing page. */
+export function useClientLatestVersion() {
+  return useQuery({
+    queryKey: ["client", "latest-version"],
+    queryFn: () => api.get<ClientLatestVersion>("/client/latest-version"),
+    staleTime: 5 * 60 * 1000,
   });
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { useAuth } from "../api/hooks";
+import { api } from "../api/client";
+import { useAuth, useClientLatestVersion } from "../api/hooks";
 
 const PAGE_BACKGROUND = { background: "var(--arena-shell-gradient)" };
 
@@ -63,13 +64,7 @@ function Navbar() {
 }
 
 function Hero() {
-  const [showComingSoon, setShowComingSoon] = useState(false);
-
-  useEffect(() => {
-    if (!showComingSoon) return;
-    const t = setTimeout(() => setShowComingSoon(false), 3500);
-    return () => clearTimeout(t);
-  }, [showComingSoon]);
+  const { data: latest } = useClientLatestVersion();
 
   return (
     <section id="top" className="mx-auto max-w-[860px] px-6 pb-24 pt-24 text-center">
@@ -96,19 +91,12 @@ function Hero() {
       </p>
 
       <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <div className="relative">
-          <button
-            onClick={() => setShowComingSoon(true)}
-            className="rounded-md bg-arena-gold px-6 py-3 text-[14px] font-bold text-[#000000] transition hover:brightness-110"
-          >
-            Download Desktop App
-          </button>
-          {showComingSoon && (
-            <div className="absolute left-1/2 top-full z-10 mt-2 w-max -translate-x-1/2 rounded-md border border-arena-border2 bg-arena-panel2 px-3 py-[6px] text-[11px] text-arena-dim shadow-lg">
-              Coming soon — check back after launch.
-            </div>
-          )}
-        </div>
+        <a
+          href={latest ? api.rawUrl(latest.downloadUrl) : "#"}
+          className="rounded-md bg-arena-gold px-6 py-3 text-[14px] font-bold text-[#000000] transition hover:brightness-110"
+        >
+          Download Desktop App
+        </a>
         <Link
           to="/login"
           className="rounded-md border border-arena-border2 px-6 py-3 text-[14px] font-bold text-arena-dim transition hover:border-arena-gold/60 hover:text-arena-text"

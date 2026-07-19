@@ -1,0 +1,42 @@
+name: Backend CI
+
+# No test suite exists yet (confirmed: no pytest/conftest anywhere in the
+# repo) — this is an install + syntax + import smoke test, not a substitute
+# for real tests. `python -m compileall` catches broad syntax errors across
+# analyzer/ (imported by the backend) and reference/ (data, harmless to
+# include); the import check exercises FastAPI app construction and router
+# wiring without needing a Postgres instance (WINCONDITION_STORAGE defaults
+# to file mode, and spells_repo.sync_analyzer_cache() degrades gracefully
+# without a DB — see backend/app/main.py).
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "analyzer/**"
+      - "reference/**"
+      - ".github/workflows/backend-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "analyzer/**"
+      - "reference/**"
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - run: pip install -r backend/requirements.txt
+
+      - name: Compile-check
+        run: python -m compileall -q backend analyzer reference
+
+      - name: Import smoke test
+        run: python -c "import backend.app.main"

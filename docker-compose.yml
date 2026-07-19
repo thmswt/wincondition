@@ -17,6 +17,16 @@
 # existing name/volume/credentials (docker-compose.yml changes don't
 # retroactively rename a live container) — these defaults only apply to a
 # fresh `docker compose up` against an empty volume.
+#
+# Hosted deployment (docs/history/remote_client_architecture.md §5) adds a
+# `backend` and `caddy` service via an override file, applied on top of this
+# one rather than folded in here, so the plain `docker compose up -d` above
+# keeps working unchanged for local dev (no build step, no frontend/dist or
+# TLS cert prerequisites):
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# See docker-compose.prod.yml for those services.
 
 services:
   db:
@@ -28,7 +38,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wincondition}
       POSTGRES_DB: ${POSTGRES_DB:-wincondition}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Loopback-only: reachable from this host (local dev tools, `docker
+      # compose exec`) but never from another machine on the network — the
+      # `backend` service itself talks to `db` over the internal Compose
+      # network by service name, not through this published port at all.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - wincondition_pgdata:/home/postgres/pgdata/data
       # init/*.sql runs once, in filename order, on first cluster creation only

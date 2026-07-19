@@ -1,0 +1,29 @@
+# Reverse proxy + static frontend host for the hosted deployment
+# (docs/history/remote_client_architecture.md §5). Cloudflare terminates the
+# public-facing TLS and proxies to this instance in "Full (strict)" mode, so
+# Caddy here uses a Cloudflare Origin CA cert instead of its own automatic
+# Let's Encrypt (no public ACME challenge needed/reachable behind Cloudflare).
+#
+# {$WINCONDITION_DOMAIN} / cert paths come from the environment — see
+# infra/README.md for how the Origin CA cert/key land on the instance.
+
+{$WINCONDITION_DOMAIN:localhost} {
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
+
+	# Mirrors frontend/vite.config.ts's dev proxy rewrite exactly: the SPA
+	# calls fetch("/api/..."), backend routers are mounted at root (no /api
+	# prefix), so the prefix must be stripped here too.
+	handle_path /api/* {
+		reverse_proxy backend:8000
+	}
+
+	# Vite SPA — react-router-dom does client-side routing, so any unmatched
+	# path falls back to index.html rather than 404ing.
+	handle {
+		root * /srv/frontend
+		try_files {path} /index.html
+		file_server
+	}
+
+	encode gzip
+}

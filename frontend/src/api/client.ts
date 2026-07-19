@@ -45,6 +45,11 @@ async function requestNoBody(path: string, init?: RequestInit): Promise<void> {
 
 export const api = {
   get: <T>(path: string) => request<T>(path),
+  // For the rare case of a plain <a href> / window.location target rather
+  // than a fetch() call — e.g. the landing page's download link, which
+  // needs the browser to navigate through the same /api proxy prefix
+  // fetch() uses, not a bare backend-relative path.
+  rawUrl: (path: string) => `${BASE}${path}`,
   del: (path: string) => requestNoBody(path, { method: "DELETE" }),
   post: <T>(path: string, body?: unknown) =>
     request<T>(path, {

@@ -14,3 +14,15 @@ docs/history
 design/
 design_desktop_app/
 design_frontend/
+
+# Terraform (infra/) — .terraform.lock.hcl IS committed (pins provider
+# versions); everything below is either local cache/state or real secrets.
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/terraform.tfvars
+infra/*.tfplan
+infra/crash.log
+
+# Cloudflare Origin CA cert/key for the prod Caddy service (docker-compose.prod.yml)
+certs/

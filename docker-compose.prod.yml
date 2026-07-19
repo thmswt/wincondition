@@ -1,0 +1,64 @@
+# Hosted-deployment overlay (docs/history/remote_client_architecture.md §5) —
+# adds the backend API + Caddy reverse-proxy/static-host services on top of
+# the base docker-compose.yml's `db` service. Deliberately a separate file
+# rather than folded into docker-compose.yml, so local dev's plain
+# `docker compose up -d` is untouched (no build step, no frontend/dist or
+# TLS-cert prerequisites to satisfy).
+#
+# Bring the full stack up (from the repo root, on the deploy target):
+#
+#   npm --prefix frontend ci && npm --prefix frontend run build   # -> frontend/dist
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Apply schema migrations after the backend container exists:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml exec backend python db/migrate.py
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wincondition-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Forced regardless of what's in .env, since these two values only
+      # make sense from inside this Compose network / this topology — .env
+      # itself keeps the localhost-based defaults local dev already uses.
+      WINCONDITION_STORAGE: postgres
+      WINCONDITION_DATABASE_URL: postgresql://${POSTGRES_USER:-wincondition}:${POSTGRES_PASSWORD:-wincondition}@db:5432/${POSTGRES_DB:-wincondition}
+    volumes:
+      # ARF documents + prompts, and raw uploaded/ArenaAnalytics logs — real
+      # user data that must survive a container recreate and be covered by
+      # ops/backup.sh, not just the Postgres volume.
+      - wincondition_out:/app/out
+      - wincondition_uploads:/app/backend/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: wincondition-caddy
+    restart: unless-stopped
+    environment:
+      WINCONDITION_DOMAIN: ${WINCONDITION_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/dist:/srv/frontend:ro
+      # Cloudflare Origin CA cert/key (see infra/README.md for how these land
+      # on the instance) — never committed, gitignored like .env.
+      - ./certs:/etc/caddy/certs:ro
+      - caddy_data:/data
+    depends_on:
+      - backend
+
+volumes:
+  wincondition_out:
+  wincondition_uploads:
+  caddy_data:
