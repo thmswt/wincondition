@@ -10,7 +10,9 @@
  */
 
 import fs from "node:fs";
-import type { AppConfig } from "@shared/types";
+import path from "node:path";
+import * as claimsApi from "./claims-api";
+import type { AppConfig, MatchSummary } from "@shared/types";
 
 export interface UploadOutcome {
   ok: boolean;
@@ -37,17 +39,48 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Read fresh on every submit (not cached/snapshotted at segment-completion
-// time) — the addon's SavedVariables file only ever grows, so a later read
-// has strictly more entries to correlate against than an earlier one, and
-// this also means a retried/spooled upload picks up whatever's on disk at
-// retry time rather than a stale snapshot. Best-effort: a missing/unreadable
-// file (not configured, addon never ran, bad path) just means no enrichment
-// for this upload, never a failed upload.
-function readArenaAnalyticsSnapshot(cfg: AppConfig): Buffer | null {
+// `cfg.arenaAnalyticsPath` is either an old-style full literal path (kept
+// for anyone who configured it before this existed - back-compat, zero
+// migration) or a new-style base path up through "...\WTF\Account\<ACCOUNT>",
+// in which case the rest (\<Realm>\<Character>\SavedVariables\
+// ArenaAnalytics.lua) is derived from whichever claimed character is
+// currently active. Best-effort like the rest of this flow: no active
+// character, an unresolved realm, or any lookup failure just means "can't
+// derive a path right now" (null), same end result as a bad/missing path -
+// never a failed upload over this.
+async function resolveArenaAnalyticsPath(cfg: AppConfig): Promise<string | null> {
   if (!cfg.arenaAnalyticsPath) return null;
+  if (/ArenaAnalytics\.lua$/i.test(cfg.arenaAnalyticsPath)) {
+    return cfg.arenaAnalyticsPath;
+  }
   try {
-    return fs.readFileSync(cfg.arenaAnalyticsPath);
+    const characters = await claimsApi.listCharacters(cfg);
+    const active = characters.find((c) => c.isActive);
+    if (!active?.realm) return null;
+    // WoW's on-disk realm folders drop spaces from the display name (e.g.
+    // "Emerald Dream" -> "EmeraldDream") - unverified for accented/
+    // punctuated realm names, but a wrong guess just degrades to "no
+    // enrichment," never breaks the upload.
+    const realmFolder = active.realm.replace(/\s+/g, "");
+    return path.join(cfg.arenaAnalyticsPath, realmFolder, active.name, "SavedVariables", "ArenaAnalytics.lua");
+  } catch {
+    return null;
+  }
+}
+
+// Resolved + read fresh on every submit (not cached/snapshotted at segment-
+// completion time) — the addon's SavedVariables file only ever grows, so a
+// later read has strictly more entries to correlate against than an earlier
+// one, and this also means a retried/spooled upload picks up whatever's on
+// disk (and whichever character is active) at retry time rather than a
+// stale snapshot. Best-effort: a missing/unreadable file (not configured,
+// addon never ran, bad path, no active character) just means no enrichment
+// for this upload, never a failed upload.
+async function readArenaAnalyticsSnapshot(cfg: AppConfig): Promise<Buffer | null> {
+  const resolved = await resolveArenaAnalyticsPath(cfg);
+  if (!resolved) return null;
+  try {
+    return fs.readFileSync(resolved);
   } catch {
     return null;
   }
@@ -58,7 +91,7 @@ async function submit(cfg: AppConfig, filename: string, lines: string[]): Promis
   const blob = new Blob([`${lines.join("\n")}\n`], { type: "text/plain" });
   form.append("file", blob, filename);
 
-  const arenaAnalytics = readArenaAnalyticsSnapshot(cfg);
+  const arenaAnalytics = await readArenaAnalyticsSnapshot(cfg);
   if (arenaAnalytics) {
     form.append(
       "arena_analytics",
@@ -125,9 +158,18 @@ async function pollJob(cfg: AppConfig, jobId: string): Promise<UploadOutcome> {
   return { ok: false, error: "timed out waiting for ingestion" };
 }
 
-interface MatchSummary {
-  id: string;
-  matchType: string | null;
+/** Every one of this user's matches, not just this app session's uploads —
+ * Watcher.tsx's "All matches" view. Throws on failure (unlike
+ * checkEnrichment below, which is a silent best-effort background check);
+ * this is a user-initiated fetch, so the caller shows the error directly. */
+export async function listMatches(cfg: AppConfig): Promise<MatchSummary[]> {
+  const res = await fetch(joinUrl(cfg.backendUrl, "/matches"), {
+    headers: { Authorization: `Bearer ${cfg.apiKey}` },
+  });
+  if (!res.ok) {
+    throw new Error(`couldn't load matches: HTTP ${res.status}`);
+  }
+  return (await res.json()) as MatchSummary[];
 }
 
 /** Which of this user's most-recently-played matches now have ArenaAnalytics

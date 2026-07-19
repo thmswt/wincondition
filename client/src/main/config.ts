@@ -33,6 +33,7 @@ const CONFIG_FILE = "config.json";
 export const DEFAULT_CONFIG: AppConfig = {
   apiKey: "",
   backendUrl: "http://localhost:8000",
+  frontendUrl: "http://localhost:5173",
   wowLogDir: "",
   pollSeconds: 1.0,
   autoStart: false,

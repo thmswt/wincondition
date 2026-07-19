@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { actions, useConfig, useDetectedLogDirs } from "../lib/ipc";
-import { ErrorNote, Label, Panel, PageHeader, Toggle, ThemeSegmented } from "../components/ui";
+import { Label, Panel, PageHeader, Toggle, ThemeSegmented } from "../components/ui";
 import type { Theme } from "@shared/types";
 
 const THEME_OPTIONS: Array<{ value: Theme; label: string }> = [
@@ -22,6 +22,7 @@ export default function Settings() {
   const [apiKey, setApiKey] = useState("");
   const [apiKeyVisible, setApiKeyVisible] = useState(false);
   const [backendUrl, setBackendUrl] = useState("");
+  const [frontendUrl, setFrontendUrl] = useState("");
   const [logDir, setLogDir] = useState("");
   const [arenaAnalyticsPath, setArenaAnalyticsPath] = useState("");
   const [conn, setConn] = useState<ConnectionState>({ checking: false, result: null });
@@ -30,6 +31,7 @@ export default function Settings() {
     if (!config) return;
     setApiKey(config.apiKey);
     setBackendUrl(config.backendUrl);
+    setFrontendUrl(config.frontendUrl);
     setLogDir(config.wowLogDir);
     setArenaAnalyticsPath(config.arenaAnalyticsPath);
   }, [config]);
@@ -128,7 +130,9 @@ export default function Settings() {
               </button>
             </div>
             <div className="mt-[6px] text-[11px] text-arena-faint">
-              Generate one from the web app's Settings → API Keys page.
+              Minted automatically when you logged in — paste a different one
+              here (e.g. a specifically-labeled key from the web app's
+              Settings → API Keys page) to swap it out.
             </div>
           </div>
 
@@ -149,6 +153,27 @@ export default function Settings() {
               No trailing path — e.g. <code>http://localhost:8000</code> for a local
               backend, or <code>https://wincondition.example.com/api</code> once it's
               behind the hosted deployment's Caddy reverse proxy.
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-[6px] text-[12.5px] font-semibold">Web app URL</div>
+            <input
+              value={frontendUrl}
+              onChange={(e) => setFrontendUrl(e.target.value)}
+              onBlur={() => {
+                const trimmed = frontendUrl.trim();
+                setFrontendUrl(trimmed);
+                updateConfig({ frontendUrl: trimmed });
+              }}
+              placeholder="http://localhost:5173"
+              className="w-full rounded-lg border border-arena-border2 bg-arena-black px-3 py-[9px] font-display text-[12.5px] text-arena-text placeholder:text-arena-faint focus:outline-none focus:ring-1 focus:ring-arena-gold/40"
+            />
+            <div className="mt-[6px] text-[11px] text-arena-faint">
+              Only used for "Open in web app" links (Match Upload History below)
+              — a different origin from Backend URL in dev (Vite's own port,
+              5173), but usually the same domain (no <code>/api</code>) once
+              hosted.
             </div>
           </div>
 
@@ -234,7 +259,7 @@ export default function Settings() {
                   setArenaAnalyticsPath(trimmed);
                   updateConfig({ arenaAnalyticsPath: trimmed });
                 }}
-                placeholder="C:\...\WTF\Account\<ACCOUNT>\<Realm>\<Character>\SavedVariables\ArenaAnalytics.lua"
+                placeholder="C:\...\WTF\Account\<ACCOUNT>"
                 className="min-w-0 flex-1 rounded-lg border border-arena-border2 bg-arena-black px-3 py-[9px] font-display text-[12px] text-arena-text placeholder:text-arena-faint focus:outline-none focus:ring-1 focus:ring-arena-gold/40"
               />
               <button
@@ -255,6 +280,12 @@ export default function Settings() {
               correlate against the ArenaAnalytics addon's recorded history — none
               of which are in the combat log itself. Sent alongside every match
               upload; leave blank to turn this off.
+              <br />
+              Enter just the account folder (as above) and the realm/character
+              are filled in automatically from whichever character is
+              currently your active claimed character. A full path ending in{" "}
+              <code>ArenaAnalytics.lua</code> still works exactly as before,
+              if you'd rather always read one specific character's file.
             </div>
           </div>
 
@@ -278,14 +309,6 @@ export default function Settings() {
           />
         </div>
       </Panel>
-
-      {!config.apiKey && (
-        <div className="mt-5 max-w-[680px]">
-          <ErrorNote>
-            No API key set — the watcher can't upload matches until one is configured above.
-          </ErrorNote>
-        </div>
-      )}
     </div>
   );
 }

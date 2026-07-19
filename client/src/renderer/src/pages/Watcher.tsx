@@ -1,7 +1,13 @@
-import type { ReactNode } from "react";
-import { actions, useConfig, useUploadHistory, useWatcherStatus } from "../lib/ipc";
-import { Badge, Panel, PageHeader, StatusDot } from "../components/ui";
-import type { UploadRecord, WatcherState } from "@shared/types";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  actions,
+  useAllMatches,
+  useConfig,
+  useUploadHistory,
+  useWatcherStatus,
+} from "../lib/ipc";
+import { Badge, Panel, PageHeader, StatusDot, ThemeSegmented } from "../components/ui";
+import type { MatchSummary, UploadRecord, WatcherState } from "@shared/types";
 
 const STATE_LABEL: Record<WatcherState, string> = {
   offline: "Stopped",
@@ -43,11 +49,42 @@ const NOT_ENRICHED_HINT =
   "match's data yet (it only writes on /reload or exiting WoW). This will " +
   "fill in automatically next time it does; no action needed.";
 
+type HistoryMode = "session" | "all";
+
+const HISTORY_MODE_OPTIONS: Array<{ value: HistoryMode; label: string }> = [
+  { value: "session", label: "This session" },
+  { value: "all", label: "All matches" },
+];
+
+function matchResultBadge(winner: string | null): { kind: string; label: string } {
+  switch (winner?.toLowerCase()) {
+    case "friendly":
+      return { kind: "success", label: "Win" };
+    case "enemy":
+      return { kind: "error", label: "Loss" };
+    default:
+      return { kind: "queued", label: "Unknown" };
+  }
+}
+
+function openInWeb(frontendUrl: string, matchId: string): void {
+  window.open(`${frontendUrl.replace(/\/+$/, "")}/matches/${matchId}`, "_blank");
+}
+
 export default function Watcher() {
   const status = useWatcherStatus();
   const uploads = useUploadHistory();
   const [config] = useConfig();
   const state = status?.state ?? "offline";
+
+  const [mode, setMode] = useState<HistoryMode>("session");
+  const allMatches = useAllMatches();
+  const refreshAllMatches = allMatches.refresh;
+  useEffect(() => {
+    // Only hits the backend once the user actually asks for this view, not
+    // just because Watcher.tsx happens to be mounted.
+    if (mode === "all") void refreshAllMatches();
+  }, [mode, refreshAllMatches]);
 
   return (
     <div className="h-full overflow-auto px-8 pb-6">
@@ -113,49 +150,114 @@ export default function Watcher() {
           <div className="font-display text-[10px] uppercase tracking-[1.5px] text-arena-gold">
             Match Upload History
           </div>
-          <div className="text-[11.5px] text-arena-faint">{uploads.length} matches</div>
-        </div>
-        <Panel className="overflow-hidden">
-          <div className="grid grid-cols-[1fr_140px_90px_230px] bg-arena-panel2 px-4 py-[10px] text-[10.5px] uppercase tracking-[0.06em] text-arena-muted">
-            <span>Match</span>
-            <span>Started</span>
-            <span>Lines</span>
-            <span>Status</span>
+          <div className="flex items-center gap-3">
+            {mode === "all" && (
+              <span className="text-[11.5px] text-arena-faint">
+                {allMatches.loading
+                  ? "Loading…"
+                  : allMatches.error
+                  ? allMatches.error
+                  : `${allMatches.matches.length} matches`}
+              </span>
+            )}
+            {mode === "session" && (
+              <span className="text-[11.5px] text-arena-faint">{uploads.length} matches</span>
+            )}
+            <ThemeSegmented value={mode} onChange={setMode} options={HISTORY_MODE_OPTIONS} />
           </div>
-          {uploads.length === 0 && (
-            <div className="px-4 py-6 text-[13px] text-arena-muted">
-              No matches recorded yet — start the watcher to begin.
+        </div>
+
+        {mode === "session" ? (
+          <Panel className="overflow-hidden">
+            <div className="grid grid-cols-[1fr_140px_90px_230px] bg-arena-panel2 px-4 py-[10px] text-[10.5px] uppercase tracking-[0.06em] text-arena-muted">
+              <span>Match</span>
+              <span>Started</span>
+              <span>Lines</span>
+              <span>Status</span>
             </div>
-          )}
-          {uploads.map((u) => (
-            <div
-              key={u.id}
-              className="grid grid-cols-[1fr_140px_90px_230px] items-center border-t border-arena-rowline px-4 py-3 text-[12.5px]"
-            >
-              <span className="truncate font-display text-arena-dim">{u.map}</span>
-              <span className="text-arena-muted">{formatTime(u.startedAt)}</span>
-              <span className="text-arena-muted">{u.lineCount}</span>
-              <div className="flex items-center gap-2">
-                <Badge kind={UPLOAD_BADGE[u.status].kind}>{UPLOAD_BADGE[u.status].label}</Badge>
-                {config?.arenaAnalyticsPath &&
-                  u.status === "success" &&
-                  (u.enrichedCount ?? 0) < (u.matchCount ?? 0) && (
-                    <span title={NOT_ENRICHED_HINT}>
-                      <Badge kind="partial">Combat log only</Badge>
-                    </span>
-                  )}
-                {u.status === "error" && (
-                  <button
-                    onClick={() => actions.retryUpload(u.id)}
-                    className="text-[11.5px] font-semibold text-arena-gold hover:text-arena-gold/80"
-                  >
-                    Retry
-                  </button>
-                )}
+            {uploads.length === 0 && (
+              <div className="px-4 py-6 text-[13px] text-arena-muted">
+                No matches recorded yet — start the watcher to begin.
               </div>
+            )}
+            {uploads.map((u) => (
+              <div
+                key={u.id}
+                className="grid grid-cols-[1fr_140px_90px_230px] items-center border-t border-arena-rowline px-4 py-3 text-[12.5px]"
+              >
+                <span className="truncate font-display text-arena-dim">{u.map}</span>
+                <span className="text-arena-muted">{formatTime(u.startedAt)}</span>
+                <span className="text-arena-muted">{u.lineCount}</span>
+                <div className="flex items-center gap-2">
+                  <Badge kind={UPLOAD_BADGE[u.status].kind}>{UPLOAD_BADGE[u.status].label}</Badge>
+                  {config?.arenaAnalyticsPath &&
+                    u.status === "success" &&
+                    (u.enrichedCount ?? 0) < (u.matchCount ?? 0) && (
+                      <span title={NOT_ENRICHED_HINT}>
+                        <Badge kind="partial">Combat log only</Badge>
+                      </span>
+                    )}
+                  {u.status === "error" && (
+                    <button
+                      onClick={() => actions.retryUpload(u.id)}
+                      className="text-[11.5px] font-semibold text-arena-gold hover:text-arena-gold/80"
+                    >
+                      Retry
+                    </button>
+                  )}
+                  {config?.frontendUrl && u.matchIds.length > 0 && (
+                    <button
+                      onClick={() => openInWeb(config.frontendUrl, u.matchIds[0])}
+                      title="Open in web app"
+                      className="text-[12px] text-arena-faint hover:text-arena-gold"
+                    >
+                      ↗
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </Panel>
+        ) : (
+          <Panel className="overflow-hidden">
+            <div className="grid grid-cols-[1fr_1.4fr_100px_70px] bg-arena-panel2 px-4 py-[10px] text-[10.5px] uppercase tracking-[0.06em] text-arena-muted">
+              <span>Map</span>
+              <span>Comp</span>
+              <span>Result</span>
+              <span></span>
             </div>
-          ))}
-        </Panel>
+            {!allMatches.loading && !allMatches.error && allMatches.matches.length === 0 && (
+              <div className="px-4 py-6 text-[13px] text-arena-muted">
+                No matches uploaded yet.
+              </div>
+            )}
+            {allMatches.matches.map((m: MatchSummary) => {
+              const result = matchResultBadge(m.winner);
+              return (
+                <div
+                  key={m.id}
+                  className="grid grid-cols-[1fr_1.4fr_100px_70px] items-center border-t border-arena-rowline px-4 py-3 text-[12.5px]"
+                >
+                  <span className="truncate font-display text-arena-dim">{m.map ?? "—"}</span>
+                  <span className="truncate text-arena-muted">
+                    {m.friendlyComp ?? "—"}{" "}
+                    <span className="text-arena-faint">vs</span> {m.enemyComp ?? "—"}
+                  </span>
+                  <Badge kind={result.kind}>{result.label}</Badge>
+                  {config?.frontendUrl && (
+                    <button
+                      onClick={() => openInWeb(config.frontendUrl, m.id)}
+                      title="Open in web app"
+                      className="justify-self-start text-[12px] text-arena-faint hover:text-arena-gold"
+                    >
+                      Open ↗
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </Panel>
+        )}
       </div>
     </div>
   );

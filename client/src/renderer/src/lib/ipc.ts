@@ -9,6 +9,7 @@ import type {
   ClaimedCharacter,
   ClaimSession,
   DetectedLogDir,
+  MatchSummary,
   ResolvedTheme,
   UploadRecord,
   WatcherStatus,
@@ -60,8 +61,14 @@ export function useConfig(): [AppConfig | null, (patch: Partial<AppConfig>) => P
     bridge()
       .getConfig()
       .then((c) => !cancelled && setConfig(c));
+    // Every useConfig() call site has its own independent useState, so a
+    // write from one (e.g. Login.tsx's updateConfig({ apiKey })) is
+    // otherwise invisible to another (App.tsx's login gate) until this
+    // pushes it - see main/index.ts's setConfig().
+    const unsubscribe = bridge().onConfigChanged((c) => !cancelled && setConfig(c));
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, []);
 
@@ -151,7 +158,39 @@ export function useCharacters(): [ClaimedCharacter[], () => Promise<void>] {
   return [characters, refresh];
 }
 
+/** Every one of this user's matches (Watcher.tsx's "All matches" view) —
+ * unlike the hooks above, this never fetches on its own; the caller decides
+ * when it's actually needed (e.g. only once the user switches to that view)
+ * so simply having Watcher.tsx mounted doesn't generate backend traffic for
+ * a view the user isn't looking at. */
+export function useAllMatches(): {
+  matches: MatchSummary[];
+  loading: boolean;
+  error: string | null;
+  refresh: () => Promise<void>;
+} {
+  const [matches, setMatches] = useState<MatchSummary[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setMatches(await bridge().listMatches());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  return { matches, loading, error, refresh };
+}
+
 export const actions = {
+  loginWithPassword: (email: string, password: string) =>
+    bridge().loginWithPassword(email, password),
   browseForLogDir: () => bridge().browseForLogDir(),
   browseForArenaAnalyticsFile: () => bridge().browseForArenaAnalyticsFile(),
   startWatching: () => bridge().startWatching(),

@@ -2,7 +2,52 @@
  * frontend/src/components/ui.tsx's `arena` palette — same brand, this app is
  * a companion surface to the web dashboard, not a reskin of the
  * design_desktop_app/ mockup's colors. */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { classColor, classIcon, classLetter, iconUrl, type IconSize } from "../lib/wow";
+
+/** Real Wowhead class icon, ringed in the class color — falls back to a
+ * plain letter-in-a-box (classes.json's compLetter) if unknown or the image
+ * fails to load. Mirrors frontend/src/components/ui.tsx's ClassGlyph
+ * exactly (same brand, no shared package between the two apps). */
+export function ClassGlyph({
+  cls,
+  size = 15,
+  iconSize = "small",
+  title,
+}: {
+  cls: string | null;
+  size?: number;
+  iconSize?: IconSize;
+  title?: string;
+}) {
+  const icon = classIcon(cls);
+  const color = classColor(cls);
+  const [failed, setFailed] = useState(false);
+
+  if (icon && !failed) {
+    return (
+      <img
+        src={iconUrl(icon, iconSize)}
+        alt={cls ?? ""}
+        title={title ?? cls ?? undefined}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="flex-shrink-0 rounded object-cover"
+        style={{ width: size, height: size, border: `1.5px solid ${color}` }}
+      />
+    );
+  }
+
+  return (
+    <span
+      title={title ?? cls ?? undefined}
+      className="flex flex-shrink-0 items-center justify-center rounded font-display font-extrabold text-[#000000]"
+      style={{ width: size, height: size, background: color, fontSize: size * 0.6 }}
+    >
+      {classLetter(cls)}
+    </span>
+  );
+}
 
 export function Panel({
   children,

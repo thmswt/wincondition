@@ -1,7 +1,9 @@
 import { type BrowserWindow, type OpenDialogOptions, dialog, ipcMain } from "electron";
+import * as authApi from "./authApi";
 import { detectLogDirs, saveConfig } from "./config";
 import { resolveTheme } from "./theme";
 import * as claimsApi from "./watcher/claims-api";
+import * as uploader from "./watcher/uploader";
 import type { AppConfig } from "@shared/types";
 import type { WatcherRuntime } from "./watcher/runtime";
 
@@ -48,6 +50,7 @@ export function registerIpc(
 
   ipcMain.handle("watcher:status", () => watcher.status());
   ipcMain.handle("watcher:uploads", () => watcher.uploadHistory());
+  ipcMain.handle("matches:list", () => uploader.listMatches(getConfig()));
 
   ipcMain.handle("watcher:start", () => {
     watcher.start();
@@ -62,6 +65,10 @@ export function registerIpc(
   ipcMain.handle("watcher:retry", (_e, id: string) => {
     watcher.retryUpload(id);
   });
+
+  ipcMain.handle("auth:login", (_e, email: string, password: string) =>
+    authApi.login(getConfig(), email, password)
+  );
 
   ipcMain.handle("claim:status", () => watcher.claimStatus());
   ipcMain.handle("claim:start", () => watcher.startClaim());

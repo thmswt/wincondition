@@ -8,6 +8,12 @@ export type ResolvedTheme = "dark" | "light";
 export interface AppConfig {
   apiKey: string;
   backendUrl: string;
+  /** The React web app's own URL — a different origin/port from backendUrl
+   * in dev (Vite serves it separately, default port 5173; the backend is a
+   * separate uvicorn process, see config.ts's backendUrl comment). Used
+   * only to build "open in web app" links (Watcher.tsx) - never called
+   * directly, unlike backendUrl. */
+  frontendUrl: string;
   wowLogDir: string;
   pollSeconds: number;
   autoStart: boolean;
@@ -48,6 +54,21 @@ export interface UploadRecord {
    * uploader.checkEnrichment() without the client re-deriving it itself -
    * see watcher/runtime.ts's refreshPendingEnrichment(). */
   matchIds: string[];
+}
+
+/** Lightweight per-match summary for the client's "All matches" browse view
+ * (Watcher.tsx) — a small subset of the web app's full MatchSummary shape
+ * (backend/app/routers/matches.py: list_matches -> store.list_summaries),
+ * just what's needed to render a row + an "open in web app" link. */
+export interface MatchSummary {
+  id: string;
+  map: string | null;
+  date: string | null;
+  time: string | null;
+  friendlyComp: string | null;
+  enemyComp: string | null;
+  winner: string | null;
+  matchType: string | null;
 }
 
 export interface CurrentMatch {
@@ -107,6 +128,16 @@ export interface WinConditionBridge {
   platform: string;
   getConfig(): Promise<AppConfig>;
   updateConfig(patch: Partial<AppConfig>): Promise<AppConfig>;
+  /** Pushed whenever ANY updateConfig() call anywhere in the renderer
+   * settles - each useConfig() call site has its own independent React
+   * state, so without this, one component's config write is invisible to
+   * every other mounted component's copy until it happens to re-fetch. */
+  onConfigChanged(cb: (config: AppConfig) => void): () => void;
+  /** Logs in with the web app's email/password and returns a fresh API key -
+   * the caller still needs to persist it via updateConfig({ apiKey }), same
+   * as if the user had pasted one in manually. Rejects with a plain, UI-safe
+   * message on bad credentials/unreachable backend (see main/authApi.ts). */
+  loginWithPassword(email: string, password: string): Promise<string>;
   getResolvedTheme(): Promise<ResolvedTheme>;
   onThemeResolved(cb: (resolved: ResolvedTheme) => void): () => void;
   detectLogDirs(): Promise<DetectedLogDir[]>;
@@ -127,4 +158,8 @@ export interface WinConditionBridge {
   listCharacters(): Promise<ClaimedCharacter[]>;
   setActiveCharacter(characterId: string): Promise<void>;
   unclaimCharacter(characterId: string): Promise<void>;
+
+  /** Every one of this user's matches (not just this app session's uploads)
+   * — Watcher.tsx's "All matches" view. */
+  listMatches(): Promise<MatchSummary[]>;
 }

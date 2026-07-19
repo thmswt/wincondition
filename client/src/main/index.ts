@@ -34,6 +34,14 @@ const getConfig = (): AppConfig => currentConfig;
 const setConfig = (cfg: AppConfig): void => {
   currentConfig = cfg;
   applyTheme();
+  // Every config:update call (Settings, Login) goes through this single
+  // function - broadcasting here (rather than per-caller) is what lets ANY
+  // renderer-side useConfig() instance stay in sync with a change made by a
+  // DIFFERENT component's instance of that same hook (each call to
+  // useConfig() has its own useState, so without this push, e.g. Login.tsx
+  // updating apiKey never reaches App.tsx's separate config state, and the
+  // login gate never re-renders until a manual reload).
+  mainWindow?.webContents.send("config:changed", currentConfig);
 };
 
 // Pushes the resolved (dark/light, never "system") theme to the native

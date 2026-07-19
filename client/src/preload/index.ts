@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type {
   WinConditionBridge,
+  AppConfig,
   ClaimSession,
   ResolvedTheme,
   UploadRecord,
@@ -12,6 +13,12 @@ const bridge: WinConditionBridge = {
 
   getConfig: () => ipcRenderer.invoke("config:get"),
   updateConfig: (patch) => ipcRenderer.invoke("config:update", patch),
+  onConfigChanged: (cb) => {
+    const listener = (_event: Electron.IpcRendererEvent, config: AppConfig) => cb(config);
+    ipcRenderer.on("config:changed", listener);
+    return () => ipcRenderer.removeListener("config:changed", listener);
+  },
+  loginWithPassword: (email, password) => ipcRenderer.invoke("auth:login", email, password),
   detectLogDirs: () => ipcRenderer.invoke("config:detectLogDirs"),
   browseForLogDir: () => ipcRenderer.invoke("config:browseLogDir"),
   browseForArenaAnalyticsFile: () => ipcRenderer.invoke("config:browseArenaAnalyticsFile"),
@@ -48,6 +55,8 @@ const bridge: WinConditionBridge = {
     ipcRenderer.on("claim:status-changed", listener);
     return () => ipcRenderer.removeListener("claim:status-changed", listener);
   },
+  listMatches: () => ipcRenderer.invoke("matches:list"),
+
   listCharacters: () => ipcRenderer.invoke("characters:list"),
   setActiveCharacter: (characterId) => ipcRenderer.invoke("characters:setActive", characterId),
   unclaimCharacter: (characterId) => ipcRenderer.invoke("characters:unclaim", characterId),

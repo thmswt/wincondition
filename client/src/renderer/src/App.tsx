@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { useResolvedTheme, useWatcherStatus } from "./lib/ipc";
-import { StatusDot } from "./components/ui";
+import { actions, useCharacters, useConfig, useResolvedTheme } from "./lib/ipc";
+import { ClassGlyph } from "./components/ui";
+import { classColor } from "./lib/wow";
+import Login from "./pages/Login";
 import Watcher from "./pages/Watcher";
 import Characters from "./pages/Characters";
 import Settings from "./pages/Settings";
@@ -13,10 +15,100 @@ const NAV: Array<{ id: Tab; label: string; icon: string }> = [
   { id: "settings", label: "Settings", icon: "⚙" },
 ];
 
+/** Mirrors the web app's Sidebar identity card exactly
+ * (frontend/src/components/Sidebar.tsx: ClassGlyph + class-color border/glow
+ * + a click-to-open switcher/log-out dropdown) — the one difference is the
+ * "no active character" fallback: the client has no user profile (display
+ * name/email) to fall back to like the web app does, only the character
+ * roster, so it shows a plain "?" instead. */
+function IdentityCard() {
+  const [characters, refresh] = useCharacters();
+  const [, updateConfig] = useConfig();
+  const [open, setOpen] = useState(false);
+  const active = characters.find((c) => c.isActive) ?? null;
+  const color = classColor(active?.class ?? null);
+
+  const switchTo = async (id: string) => {
+    setOpen(false);
+    await actions.setActiveCharacter(id);
+    void refresh();
+  };
+
+  const logout = () => {
+    setOpen(false);
+    actions.stopWatching();
+    void updateConfig({ apiKey: "" });
+  };
+
+  return (
+    <div className="relative">
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <div className="absolute bottom-full left-0 z-20 mb-2 w-full overflow-hidden rounded-[10px] border border-arena-border2/40 bg-arena-panel2 shadow-lg">
+            {characters.length > 0 ? (
+              characters.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => void switchTo(c.id)}
+                  className={[
+                    "flex w-full items-center gap-2 px-3 py-2 text-left text-[12.5px]",
+                    c.isActive
+                      ? "bg-arena-gold/10 text-arena-text"
+                      : "text-arena-faint hover:bg-arena-raised hover:text-arena-dim",
+                  ].join(" ")}
+                >
+                  <ClassGlyph cls={c.class} size={16} />
+                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                  {c.isActive && <span className="text-arena-gold">✓</span>}
+                </button>
+              ))
+            ) : (
+              <div className="px-3 py-2 text-[12px] text-arena-faint">
+                No characters claimed — claim one in the Characters tab.
+              </div>
+            )}
+            <div className="border-t border-arena-border2/40" />
+            <button
+              onClick={logout}
+              className="flex w-full items-center px-3 py-2 text-left text-[12.5px] text-arena-faint hover:bg-arena-raised hover:text-arena-dim"
+            >
+              Log out
+            </button>
+          </div>
+        </>
+      )}
+
+      <button
+        onClick={() => setOpen((o) => !o)}
+        title="Switch character / log out"
+        className="flex w-full items-center gap-[10px] rounded-[10px] border bg-arena-raised p-[11px] text-left transition-[border-color,box-shadow]"
+        style={{
+          borderColor: active ? color : "rgb(var(--arena-gold) / 0.22)",
+          boxShadow: active ? `0 0 0 3px ${color}33` : "none",
+        }}
+      >
+        <ClassGlyph cls={active?.class ?? null} size={34} iconSize="large" />
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[13px] font-bold" style={{ color }}>
+            {active?.name ?? "?"}
+          </div>
+          <div className="font-display text-[11px] text-arena-muted">
+            {characters.length > 1 ? "Switch character" : "Account"}
+          </div>
+        </div>
+      </button>
+    </div>
+  );
+}
+
 export default function App() {
   const [tab, setTab] = useState<Tab>("watcher");
-  const status = useWatcherStatus();
+  const [config] = useConfig();
   useResolvedTheme(); // applies data-theme on <html> as a side effect
+
+  if (!config) return null; // brief flash while the main process's config loads
+  if (!config.apiKey) return <Login />;
 
   return (
     <div
@@ -73,17 +165,7 @@ export default function App() {
 
           <div className="flex-1" />
 
-          <div className="flex items-center gap-[10px] rounded-[10px] border border-arena-border2/40 bg-arena-raised p-[11px]">
-            <StatusDot kind={status?.state ?? "offline"} pulse={status?.state === "recording"} />
-            <div className="min-w-0">
-              <div className="truncate text-[12.5px] font-bold capitalize">
-                {status?.state ?? "…"}
-              </div>
-              <div className="font-display text-[10.5px] text-arena-muted">
-                v{__APP_VERSION__}
-              </div>
-            </div>
-          </div>
+          <IdentityCard />
         </div>
       </aside>
 
