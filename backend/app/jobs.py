@@ -33,6 +33,7 @@ class Job:
     error: str | None = None
     match_ids: list[str] = field(default_factory=list)
     skipped_ids: list[str] = field(default_factory=list)  # already-imported dupes
+    enriched_ids: list[str] = field(default_factory=list)  # got ArenaAnalytics data
     created_at: float = field(default_factory=time.time)
 
     def as_dict(self) -> dict:
@@ -44,6 +45,7 @@ class Job:
             "matchCount": len(self.match_ids),
             "skippedIds": self.skipped_ids,
             "skippedCount": len(self.skipped_ids),
+            "enrichedCount": len(self.enriched_ids),
         }
 
 
@@ -79,15 +81,19 @@ def run(job_id: str, log_path: str) -> None:
     try:
         ids: list[str] = []
         skipped: list[str] = []
+        enriched: list[str] = []
         for seg in segmenter.segment_file(log_path):
             if not segmenter.plausible(seg):
                 continue
-            match_id, _, is_duplicate = ingest.ingest_segment(
+            match_id, _, is_duplicate, was_enriched = ingest.ingest_segment(
                 seg["lines"], seg["start_dt"], job.user_id)
             (skipped if is_duplicate else ids).append(match_id)
+            if was_enriched:
+                enriched.append(match_id)
         with _LOCK:
             job.match_ids = ids
             job.skipped_ids = skipped
+            job.enriched_ids = enriched
             job.status = JobStatus.DONE
     except Exception as exc:  # surfaced to the client via the status endpoint
         with _LOCK:

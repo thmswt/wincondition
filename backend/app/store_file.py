@@ -74,6 +74,19 @@ def list_ids(user_id: str) -> list[str]:
     return [p.name[: -len(_ARF_SUFFIX)] for p in paths]
 
 
+def list_unenriched_ids(user_id: str, limit: int) -> list[str]:
+    """Newest `limit` match ids still missing ArenaAnalytics enrichment
+    (metadata.matchType is None) — used by ingest.py's backfill pass. File
+    mode is dev-only/single-tenant, so a full metadata scan is fine."""
+    out: list[str] = []
+    for match_id in list_ids(user_id):
+        if len(out) >= limit:
+            break
+        if load_arf(match_id, user_id).get("metadata", {}).get("matchType") is None:
+            out.append(match_id)
+    return out
+
+
 def load_arf(match_id: str, user_id: str) -> dict:
     """Full ARF document for a match. Raises MatchNotFound if absent."""
     path = _arf_path(match_id)

@@ -39,6 +39,7 @@ backend = _BACKEND
 MatchNotFound = _impl.MatchNotFound
 valid_id = _impl.valid_id
 list_ids = _impl.list_ids
+list_unenriched_ids = _impl.list_unenriched_ids
 load_arf = _impl.load_arf
 load_replay = _impl.load_replay
 load_prompt = _impl.load_prompt

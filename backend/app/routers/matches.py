@@ -15,8 +15,8 @@ from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
                       Query, Response, UploadFile)
 from pydantic import BaseModel
 
-from .. import (analysis, auth, brain, chat, coach, config, embeddings, jobs,
-                observability, rag, store)
+from .. import (analysis, auth, brain, chat, coach, config, embeddings, ingest,
+                jobs, observability, rag, store)
 
 router = APIRouter(prefix="/matches", tags=["matches"])
 
@@ -67,6 +67,16 @@ async def upload_match(
     ingest.py's `_enrich_from_arena_analytics`); this request doesn't wait
     on the ingest job that uses it, so it's saved synchronously here, before
     the background task is even queued.
+
+    The addon only rewrites its SavedVariables file on an in-game `/reload`
+    or exit, never per-match - so a match uploaded mid-session always gets
+    ingested against a stale snapshot and stays unenriched. When this
+    upload's snapshot bytes differ from what we had cached for this user
+    (i.e. the addon just flushed), that's the signal to catch up: a
+    background pass re-attempts enrichment on this user's other
+    still-unenriched matches using the fresh file (see
+    ingest.backfill_arena_analytics). An unchanged snapshot (the common
+    case mid-session) skips this - nothing new to correlate against yet.
     """
     job_id = uuid.uuid4().hex[:12]
     log_path = config.UPLOAD_DIR / f"upload-{job_id}.txt"
@@ -76,7 +86,11 @@ async def upload_match(
     if arena_analytics is not None:
         aa_data = await arena_analytics.read()
         if aa_data:
-            config.arena_analytics_upload_path(user.id).write_bytes(aa_data)
+            aa_path = config.arena_analytics_upload_path(user.id)
+            previous = aa_path.read_bytes() if aa_path.is_file() else None
+            aa_path.write_bytes(aa_data)
+            if aa_data != previous:
+                background.add_task(ingest.backfill_arena_analytics, user.id, aa_path)
 
     jobs.create(job_id, user.id)
     background.add_task(jobs.run, job_id, str(log_path))

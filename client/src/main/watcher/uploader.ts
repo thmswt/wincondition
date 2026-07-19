@@ -16,6 +16,8 @@ export interface UploadOutcome {
   ok: boolean;
   matchCount?: number;
   skippedCount?: number;
+  enrichedCount?: number;
+  matchIds?: string[];
   error?: string;
 }
 
@@ -82,6 +84,8 @@ interface JobStatusResponse {
   error: string | null;
   matchCount: number;
   skippedCount: number;
+  enrichedCount: number;
+  matchIds: string[];
 }
 
 async function pollJob(cfg: AppConfig, jobId: string): Promise<UploadOutcome> {
@@ -105,7 +109,13 @@ async function pollJob(cfg: AppConfig, jobId: string): Promise<UploadOutcome> {
     }
     const job = (await res.json()) as JobStatusResponse;
     if (job.status === "done") {
-      return { ok: true, matchCount: job.matchCount, skippedCount: job.skippedCount };
+      return {
+        ok: true,
+        matchCount: job.matchCount,
+        skippedCount: job.skippedCount,
+        enrichedCount: job.enrichedCount,
+        matchIds: job.matchIds,
+      };
     }
     if (job.status === "failed") {
       return { ok: false, error: job.error ?? "ingestion failed" };
@@ -113,6 +123,34 @@ async function pollJob(cfg: AppConfig, jobId: string): Promise<UploadOutcome> {
     await sleep(POLL_INTERVAL_MS);
   }
   return { ok: false, error: "timed out waiting for ingestion" };
+}
+
+interface MatchSummary {
+  id: string;
+  matchType: string | null;
+}
+
+/** Which of this user's most-recently-played matches now have ArenaAnalytics
+ * enrichment (metadata.matchType set) — used by runtime.ts to recheck
+ * previously "combat log only" rows on a later upload, instead of the
+ * client re-implementing analyzer/arena_analytics.py's correlation itself.
+ * `limit=50` is deliberately small: pending ids are always from very recent
+ * play, and GET /matches sorts newest-played-first, so they're always near
+ * the top - missing one here just means it's picked up on the next upload's
+ * recheck instead. Best-effort: never throws, an empty Set on any failure
+ * (network, non-200) so this can never disrupt the upload flow that
+ * triggers it. */
+export async function checkEnrichment(cfg: AppConfig): Promise<Set<string>> {
+  try {
+    const res = await fetch(joinUrl(cfg.backendUrl, "/matches?limit=50"), {
+      headers: { Authorization: `Bearer ${cfg.apiKey}` },
+    });
+    if (!res.ok) return new Set();
+    const summaries = (await res.json()) as MatchSummary[];
+    return new Set(summaries.filter((s) => s.matchType != null).map((s) => s.id));
+  } catch {
+    return new Set();
+  }
 }
 
 /** Upload one segment (or one spooled retry) end to end: submit, then poll

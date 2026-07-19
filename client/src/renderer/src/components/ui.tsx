@@ -122,6 +122,9 @@ const STATUS_STYLE: Record<string, { color: string; dot: string }> = {
   uploading: { color: "--arena-gold", dot: "--arena-gold" },
   error: { color: "--arena-bad", dot: "--arena-bad" },
   queued: { color: "--arena-muted", dot: "--arena-faint" },
+  // Informational, not an error — e.g. a match uploaded before ArenaAnalytics
+  // had flushed its SavedVariables file yet (Watcher.tsx's "Combat log only").
+  partial: { color: "--arena-faint", dot: "--arena-faint" },
 };
 
 export function StatusDot({ kind, pulse = false }: { kind: string; pulse?: boolean }) {
@@ -141,7 +144,7 @@ export function Badge({ kind, children }: { kind: string; children: ReactNode })
   const style = STATUS_STYLE[kind] ?? STATUS_STYLE.offline;
   return (
     <span
-      className="rounded px-2 py-[3px] text-[11px] font-semibold"
+      className="whitespace-nowrap rounded px-2 py-[3px] text-[11px] font-semibold"
       style={{ color: `rgb(var(${style.color}))`, background: `rgb(var(${style.color}) / 0.15)` }}
     >
       {children}

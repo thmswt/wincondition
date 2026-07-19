@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { actions, useUploadHistory, useWatcherStatus } from "../lib/ipc";
+import { actions, useConfig, useUploadHistory, useWatcherStatus } from "../lib/ipc";
 import { Badge, Panel, PageHeader, StatusDot } from "../components/ui";
 import type { UploadRecord, WatcherState } from "@shared/types";
 
@@ -32,9 +32,21 @@ const UPLOAD_BADGE: Record<UploadRecord["status"], { kind: string; label: string
   error: { kind: "error", label: "Failed" },
 };
 
+/** Combat-log-only matches aren't a failure — ArenaAnalytics only flushes
+ * its SavedVariables file on an in-game /reload or exit, so a match
+ * uploaded before that just isn't in the file yet. The backend catches
+ * these up automatically the next time a fresh snapshot arrives (see
+ * backend/app/ingest.py's backfill) — no action needed from the user, and
+ * no re-upload. */
+const NOT_ENRICHED_HINT =
+  "Uploaded from the combat log only — ArenaAnalytics hadn't saved this " +
+  "match's data yet (it only writes on /reload or exiting WoW). This will " +
+  "fill in automatically next time it does; no action needed.";
+
 export default function Watcher() {
   const status = useWatcherStatus();
   const uploads = useUploadHistory();
+  const [config] = useConfig();
   const state = status?.state ?? "offline";
 
   return (
@@ -104,7 +116,7 @@ export default function Watcher() {
           <div className="text-[11.5px] text-arena-faint">{uploads.length} matches</div>
         </div>
         <Panel className="overflow-hidden">
-          <div className="grid grid-cols-[1fr_140px_90px_140px] bg-arena-panel2 px-4 py-[10px] text-[10.5px] uppercase tracking-[0.06em] text-arena-muted">
+          <div className="grid grid-cols-[1fr_140px_90px_230px] bg-arena-panel2 px-4 py-[10px] text-[10.5px] uppercase tracking-[0.06em] text-arena-muted">
             <span>Match</span>
             <span>Started</span>
             <span>Lines</span>
@@ -118,13 +130,20 @@ export default function Watcher() {
           {uploads.map((u) => (
             <div
               key={u.id}
-              className="grid grid-cols-[1fr_140px_90px_140px] items-center border-t border-arena-rowline px-4 py-3 text-[12.5px]"
+              className="grid grid-cols-[1fr_140px_90px_230px] items-center border-t border-arena-rowline px-4 py-3 text-[12.5px]"
             >
               <span className="truncate font-display text-arena-dim">{u.map}</span>
               <span className="text-arena-muted">{formatTime(u.startedAt)}</span>
               <span className="text-arena-muted">{u.lineCount}</span>
               <div className="flex items-center gap-2">
                 <Badge kind={UPLOAD_BADGE[u.status].kind}>{UPLOAD_BADGE[u.status].label}</Badge>
+                {config?.arenaAnalyticsPath &&
+                  u.status === "success" &&
+                  (u.enrichedCount ?? 0) < (u.matchCount ?? 0) && (
+                    <span title={NOT_ENRICHED_HINT}>
+                      <Badge kind="partial">Combat log only</Badge>
+                    </span>
+                  )}
                 {u.status === "error" && (
                   <button
                     onClick={() => actions.retryUpload(u.id)}

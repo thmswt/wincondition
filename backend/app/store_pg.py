@@ -43,6 +43,18 @@ def list_ids(user_id: str) -> list[str]:
         return [row[0] for row in cur.fetchall()]
 
 
+def list_unenriched_ids(user_id: str, limit: int) -> list[str]:
+    """Newest `limit` match ids still missing ArenaAnalytics enrichment
+    (match_type IS NULL) — used by ingest.py's backfill pass."""
+    with connection.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT id FROM matches WHERE user_id = %s AND match_type IS NULL "
+            "ORDER BY ingested_at DESC LIMIT %s",
+            (user_id, limit),
+        )
+        return [row[0] for row in cur.fetchall()]
+
+
 def find_by_key(key: str, user_id: str) -> str | None:
     """This user's match id already stored under this matchKey (ARF >= 1.6),
     or None. Dedup is scoped per-user (matches_user_match_key_idx)."""

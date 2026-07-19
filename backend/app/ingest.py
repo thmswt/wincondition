@@ -36,6 +36,7 @@ import logging
 import uuid
 from datetime import datetime
 from functools import lru_cache
+from pathlib import Path
 from typing import Optional
 
 from analyzer import arena_analytics
@@ -63,32 +64,39 @@ def _resolve_arena_analytics_path(user_id: Optional[str]):
     return settings.arena_analytics_path()
 
 
-def _enrich_from_arena_analytics(replay, user_id: Optional[str]) -> None:
+def _enrich_from_arena_analytics(replay, user_id: Optional[str]) -> bool:
     """Best-effort: never lets a parse/correlation problem block ingestion -
-    the combat log is still the source of truth, this is purely additive."""
+    the combat log is still the source of truth, this is purely additive.
+    Returns whether enrichment actually applied, so callers (jobs.py) can
+    report it to the client."""
     path = _resolve_arena_analytics_path(user_id)
     if not path:
-        return
+        return False
     try:
         mtime = path.stat().st_mtime
         aa_matches = _load_arena_analytics_cached(str(path), mtime)
         aa_match = arena_analytics.find_match(aa_matches, replay)
         if aa_match:
             arena_analytics.enrich_replay(replay, aa_match)
+            return True
+        return False
     except Exception:
         log.exception("ArenaAnalytics enrichment failed for this match - "
                       "continuing without it")
+        return False
 
 
 def ingest_segment(lines: list[str], start_dt: Optional[datetime] = None,
                    user_id: Optional[str] = None,
-                   prefix: str = "match") -> tuple[str, dict, bool]:
-    """Persist one match segment. Returns (match_id, arf_document, is_duplicate).
+                   prefix: str = "match") -> tuple[str, dict, bool, bool]:
+    """Persist one match segment. Returns
+    (match_id, arf_document, is_duplicate, enriched).
 
     On a duplicate, ``match_id``/``arf_document`` are the *existing* match's,
-    not a new one - nothing new was stored. ``user_id`` scopes both the
-    duplicate lookup and the save (Phase A multi-tenancy); ``None`` is only
-    meaningful on the file backend, which ignores it.
+    not a new one - nothing new was stored, and ``enriched`` reflects that
+    existing doc's current state (not a fresh attempt). ``user_id`` scopes
+    both the duplicate lookup and the save (Phase A multi-tenancy); ``None``
+    is only meaningful on the file backend, which ignores it.
     """
     when = start_dt or datetime.now()
     match_id = f"{prefix}-{when:%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:4]}"
@@ -100,11 +108,51 @@ def ingest_segment(lines: list[str], start_dt: Optional[datetime] = None,
     existing_id = store.find_by_key(key, user_id) if key else None
     if existing_id is not None:
         log_path.unlink(missing_ok=True)  # don't keep an orphaned raw copy
-        return existing_id, store.load_arf(existing_id, user_id), True
+        existing_doc = store.load_arf(existing_id, user_id)
+        already_enriched = existing_doc.get("metadata", {}).get("matchType") is not None
+        return existing_id, existing_doc, True, already_enriched
 
-    _enrich_from_arena_analytics(replay, user_id)
+    enriched = _enrich_from_arena_analytics(replay, user_id)
 
     doc, prompt = analysis.analyze_replay(replay)
     store.save(match_id, doc, user_id, prompt)
     spell_import.dispatch_import(doc)
-    return match_id, doc, False
+    return match_id, doc, False, enriched
+
+
+def backfill_arena_analytics(user_id: Optional[str], path: Path, *,
+                             limit: int = 50) -> int:
+    """Re-attempt enrichment on this user's still-unenriched matches against
+    `path` (an ArenaAnalytics SavedVariables snapshot that just changed -
+    see routers/matches.py's mtime-diff trigger). Each match's full-precision
+    Replay is re-derived from its preserved raw log
+    (`config.UPLOAD_DIR/<id>.txt`) rather than the ARF's already-rounded
+    metadata, since correlation needs second-precision timestamps. Best-
+    effort per match - one bad match must never abort the rest of the batch.
+    Returns how many matches were newly enriched.
+    """
+    try:
+        aa_matches = _load_arena_analytics_cached(str(path), path.stat().st_mtime)
+    except Exception:
+        log.exception("ArenaAnalytics backfill: couldn't load %s", path)
+        return 0
+
+    enriched_count = 0
+    for match_id in store.list_unenriched_ids(user_id, limit):
+        log_path = config.UPLOAD_DIR / f"{match_id}.txt"
+        if not log_path.is_file():
+            continue
+        try:
+            replay = analysis.build_replay_only(str(log_path))
+            aa_match = arena_analytics.find_match(aa_matches, replay)
+            if aa_match is None:
+                continue
+            arena_analytics.enrich_replay(replay, aa_match)
+            doc = store.load_arf(match_id, user_id)
+            doc["metadata"] = replay.metadata()
+            store.save(match_id, doc, user_id, store.load_prompt(match_id, user_id))
+            enriched_count += 1
+        except Exception:
+            log.exception("ArenaAnalytics backfill failed for match %s - "
+                          "continuing with the rest", match_id)
+    return enriched_count

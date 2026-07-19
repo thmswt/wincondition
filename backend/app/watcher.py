@@ -230,7 +230,7 @@ class Watcher:
             # watcher is only ever mounted when store.backend != "postgres"
             # (see main.py's gating), and store_file.py ignores user_id
             # entirely, so None is the right value here regardless.
-            match_id, doc, is_duplicate = ingest.ingest_segment(
+            match_id, doc, is_duplicate, _ = ingest.ingest_segment(
                 seg["lines"], seg["start_dt"], user_id=None, prefix="live")
         except Exception as exc:  # never let an ingest error kill the thread
             self._set(error=f"ingest failed: {type(exc).__name__}: {exc}")

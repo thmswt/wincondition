@@ -163,6 +163,8 @@ export class WatcherRuntime extends EventEmitter {
         this.updateUpload(recordId, {
           status: "success",
           matchCount: outcome.matchCount ?? null,
+          enrichedCount: outcome.enrichedCount ?? null,
+          matchIds: outcome.matchIds ?? [],
           error: null,
         });
       } else {
@@ -171,6 +173,7 @@ export class WatcherRuntime extends EventEmitter {
       this.emitStatus();
       this.emitUploads();
       this.emitUploadResult(recordId);
+      if (outcome.ok) void this.refreshPendingEnrichment();
     })();
   }
 
@@ -372,6 +375,8 @@ export class WatcherRuntime extends EventEmitter {
       status: "uploading",
       error: null,
       matchCount: null,
+      enrichedCount: null,
+      matchIds: [],
     };
     this.pushUpload(record);
     this.emitUploads();
@@ -381,7 +386,13 @@ export class WatcherRuntime extends EventEmitter {
     const outcome = await uploader.postSegment(cfg, filename, seg.lines);
     if (outcome.ok) {
       this.uploadedCount += 1;
-      this.updateUpload(id, { status: "success", matchCount: outcome.matchCount ?? null, error: null });
+      this.updateUpload(id, {
+        status: "success",
+        matchCount: outcome.matchCount ?? null,
+        enrichedCount: outcome.enrichedCount ?? null,
+        matchIds: outcome.matchIds ?? [],
+        error: null,
+      });
     } else {
       this.failedCount += 1;
       const spoolFile = queue.spool(seg.lines);
@@ -391,6 +402,7 @@ export class WatcherRuntime extends EventEmitter {
     this.emitStatus();
     this.emitUploads();
     this.emitUploadResult(id);
+    if (outcome.ok) void this.refreshPendingEnrichment();
   }
 
   private async drainQueue(): Promise<void> {
@@ -398,6 +410,7 @@ export class WatcherRuntime extends EventEmitter {
     const cfg = this.getConfig();
     if (!cfg.apiKey) return;
     this.draining = true;
+    let didUpload = false;
     try {
       for (const filename of queue.listSpooled()) {
         const lines = queue.readSpooled(filename);
@@ -412,10 +425,13 @@ export class WatcherRuntime extends EventEmitter {
             this.updateUpload(recordId, {
               status: "success",
               matchCount: outcome.matchCount ?? null,
+              enrichedCount: outcome.enrichedCount ?? null,
+              matchIds: outcome.matchIds ?? [],
               error: null,
             });
             this.emitUploadResult(recordId);
           }
+          didUpload = true;
         } else {
           if (recordId) {
             this.updateUpload(recordId, { error: outcome.error ?? "upload failed" });
@@ -429,7 +445,36 @@ export class WatcherRuntime extends EventEmitter {
       this.draining = false;
       this.emitStatus();
       this.emitUploads();
+      if (didUpload) void this.refreshPendingEnrichment();
     }
+  }
+
+  /** Rechecks upload-history rows still showing "combat log only" against
+   * the server's current truth, piggybacking on a match upload that just
+   * succeeded (never a standalone timer - ArenaAnalytics enrichment only
+   * ever changes when the addon flushes on /reload or exit, so there's
+   * nothing to gain from polling on a clock). Rather than the client
+   * re-deriving correlation itself (duplicating analyzer/arena_analytics.py
+   * in TypeScript), it just asks GET /matches via uploader.checkEnrichment -
+   * see that function's docstring for why this is safe/cheap. */
+  private async refreshPendingEnrichment(): Promise<void> {
+    const pending = this.uploads.filter(
+      (u) => u.matchIds.length > 0 && (u.enrichedCount ?? 0) < (u.matchCount ?? 0)
+    );
+    if (pending.length === 0) return;
+
+    const enriched = await uploader.checkEnrichment(this.getConfig());
+    if (enriched.size === 0) return;
+
+    let changed = false;
+    for (const record of pending) {
+      const newCount = record.matchIds.filter((id) => enriched.has(id)).length;
+      if (newCount > (record.enrichedCount ?? 0)) {
+        this.updateUpload(record.id, { enrichedCount: newCount });
+        changed = true;
+      }
+    }
+    if (changed) this.emitUploads();
   }
 
   private findRecordBySpoolFile(filename: string): string | null {

@@ -35,6 +35,19 @@ export interface UploadRecord {
   status: UploadStatus;
   error: string | null;
   matchCount: number | null;
+  /** How many of matchCount's matches got ArenaAnalytics enrichment at
+   * upload time - null if unknown (e.g. still uploading). Fewer than
+   * matchCount doesn't mean failure: the addon only flushes its data on
+   * /reload or exit, so a match uploaded before that just isn't in the
+   * SavedVariables file yet (see backend/app/ingest.py's backfill, which
+   * catches these up automatically later without a re-upload). */
+  enrichedCount: number | null;
+  /** Real server-side match ids this upload produced (empty while still
+   * uploading, or for a segment that turned out to be a duplicate skip).
+   * Lets a later upload's success recheck THIS row's enrichment status via
+   * uploader.checkEnrichment() without the client re-deriving it itself -
+   * see watcher/runtime.ts's refreshPendingEnrichment(). */
+  matchIds: string[];
 }
 
 export interface CurrentMatch {
