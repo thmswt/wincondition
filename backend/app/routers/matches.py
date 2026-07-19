@@ -225,7 +225,7 @@ def get_coaching(
         "report": report,
         "generated": report is not None,
         "llmAvailable": coach.available(),
-        "model": coach.DEFAULT_MODEL,
+        "model": coach.default_model(),
     }
 
 
@@ -261,7 +261,7 @@ def generate_coaching(
                  "enemyComp": meta.get("enemyComp")},
     ):
         with observability.generation(
-            "generate", model=coach.DEFAULT_MODEL, input=prompt
+            "generate", model=coach.default_model(), input=prompt
         ) as gen:
             try:
                 report = coach.generate(prompt)
@@ -391,7 +391,7 @@ def post_chat(
 
         prompt = chat.render_prompt(ctx, retrieved, prior, message, moment=moment)
         with observability.generation(
-            "generate", model=coach.DEFAULT_MODEL, input=prompt
+            "generate", model=coach.default_model(), input=prompt
         ) as gen:
             try:
                 result = coach.generate(prompt)

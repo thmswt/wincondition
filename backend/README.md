@@ -107,7 +107,11 @@ active.
 
 | Var | Default | Purpose |
 |---|---|---|
-| `WINCONDITION_LLM_PROVIDER` | `claude_cli` | coaching backend (only `claude_cli` for now) |
-| `WINCONDITION_CLAUDE_BIN` | `claude` on PATH | path to the Claude Code CLI |
+| `WINCONDITION_LLM_PROVIDER` | `claude_cli` | coaching backend: `claude_cli`, `anthropic_api`, or `openrouter` |
+| `WINCONDITION_CLAUDE_BIN` | `claude` on PATH | path to the Claude Code CLI (`claude_cli` only) |
+| `ANTHROPIC_API_KEY` | unset | Anthropic Messages API key (`anthropic_api` only) |
+| `OPENROUTER_API_KEY` | unset | OpenRouter API key (`openrouter` only) |
+| `WINCONDITION_OPENROUTER_MODEL` | `coach.DEFAULT_OPENROUTER_MODEL` | override the `:free` model OpenRouter uses |
 
-The model is `claude-sonnet-5` (`coach.DEFAULT_MODEL`).
+The model is `coach.default_model()` — `claude-sonnet-5` for `claude_cli`/
+`anthropic_api`, or the OpenRouter model above for `openrouter`.
