@@ -48,6 +48,7 @@ export default function MatchDetail() {
         <div
           className="rounded-md px-[11px] py-[3px] font-display text-[13px] font-extrabold"
           style={{ background: badge.background, color: badge.color }}
+          title={badge.title}
         >
           {badge.label}
         </div>

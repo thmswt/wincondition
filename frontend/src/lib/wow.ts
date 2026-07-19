@@ -131,12 +131,13 @@ export function isWin(winner: string): boolean {
 
 const OUTCOME_STYLE: Record<
   MatchOutcome,
-  { label: string; color: string; background: string }
+  { label: string; title: string; color: string; background: string }
 > = {
-  win: { label: "WIN", color: "#6fae4f", background: "rgba(111,174,79,0.14)" },
-  loss: { label: "LOSS", color: "#c0392b", background: "rgba(192,57,43,0.14)" },
+  win: { label: "W", title: "Win", color: "#6fae4f", background: "rgba(111,174,79,0.14)" },
+  loss: { label: "L", title: "Loss", color: "#c0392b", background: "rgba(192,57,43,0.14)" },
   unknown: {
-    label: "UNKNOWN",
+    label: "U",
+    title: "Unknown — the analyzer couldn't confirm which team wiped",
     color: "#ad9670",
     background: "rgba(173,150,112,0.14)",
   },

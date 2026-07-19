@@ -92,6 +92,7 @@ export default function Dashboard() {
                   <span
                     className="w-[34px] text-center font-display text-[12px] font-extrabold"
                     style={{ color: badge.color }}
+                    title={badge.title}
                   >
                     {badge.label}
                   </span>

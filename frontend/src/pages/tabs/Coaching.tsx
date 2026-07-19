@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useCoaching, useGenerateCoaching } from "../../api/hooks";
 import { ErrorNote, Markdown, Panel, Spinner } from "../../components/ui";
 import ChatPanel from "./Chat";
@@ -55,6 +56,15 @@ function CoachingReport({
   showPrompt: boolean;
   setShowPrompt: (v: (prev: boolean) => boolean) => void;
 }) {
+  useEffect(() => {
+    if (!showPrompt) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowPrompt(() => false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showPrompt, setShowPrompt]);
+
   if (isLoading) return <Spinner />;
   if (error) return <ErrorNote error={error} />;
   if (!data) return null;
@@ -119,7 +129,7 @@ function CoachingReport({
 
       {generate.isPending && (
         <div className="mb-5 text-[13px] text-arena-muted">
-          Asking {data.model} to analyze the match… this takes a moment.
+          Asking AI Coach to analyze the match… this takes a moment.
         </div>
       )}
 
@@ -145,19 +155,47 @@ function CoachingReport({
               The deterministic pipeline already built the full coaching context
               and the exact prompt the model receives — it never sends the raw
               log. Click <span className="text-arena-gold">Generate report</span>{" "}
-              to have {data.model} analyze this match.
+              to have AI Coach analyze this match.
             </div>
           </div>
         )
       )}
 
-      {showPrompt && data.prompt && (
-        <Panel className="mb-5 p-4">
-          <pre className="max-h-[480px] overflow-auto whitespace-pre-wrap font-mono text-[12px] leading-[1.5] text-arena-dim">
-            {data.prompt}
-          </pre>
-        </Panel>
-      )}
+      {showPrompt &&
+        data.prompt &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-6"
+            style={{ background: "rgba(0,0,0,0.6)" }}
+            onClick={() => setShowPrompt(() => false)}
+          >
+            <div
+              className="flex max-h-[80vh] w-full max-w-[820px] flex-col rounded-xl border shadow-2xl"
+              style={{
+                borderColor: "rgb(var(--arena-gold) / 0.35)",
+                background:
+                  "linear-gradient(150deg, rgb(var(--arena-raised)), rgb(var(--arena-panel)))",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-arena-rowline px-5 py-3">
+                <span className="font-display text-[11px] tracking-[1.5px] text-arena-gold">
+                  COACHING PROMPT
+                </span>
+                <button
+                  onClick={() => setShowPrompt(() => false)}
+                  className="text-[13px] text-arena-faint hover:text-arena-dim"
+                >
+                  ✕
+                </button>
+              </div>
+              <pre className="flex-1 overflow-auto whitespace-pre-wrap px-5 py-4 font-mono text-[12px] leading-[1.5] text-arena-dim">
+                {data.prompt}
+              </pre>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

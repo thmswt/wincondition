@@ -454,6 +454,7 @@ function MatchRow({ m }: { m: MatchSummary }) {
         <span
           className="inline-block w-[34px] rounded py-[3px] text-center font-display text-[12px] font-extrabold"
           style={{ background: badge.background, color: badge.color }}
+          title={badge.title}
         >
           {badge.label}
         </span>
