@@ -53,7 +53,22 @@ export default function Watcher() {
             <Label>Status</Label>
             <div className="mt-[2px] text-[17px] font-bold">{STATE_LABEL[state]}</div>
             <div className="mt-[2px] text-[12px] text-arena-muted">
-              {status?.error ?? status?.message ?? STATE_HINT[state]}
+              {status?.error ? (
+                status.error
+              ) : status?.message ? (
+                status.message
+              ) : state === "recording" && status?.current ? (
+                <>
+                  <span className="font-display text-arena-gold">
+                    {status.current.map}
+                  </span>{" "}
+                  <span className="text-arena-faint">
+                    since {formatTime(status.current.startedAt)}
+                  </span>
+                </>
+              ) : (
+                STATE_HINT[state]
+              )}
             </div>
           </div>
           <button
@@ -80,16 +95,6 @@ export default function Watcher() {
           <Row label="Queued" value={status?.queuedCount ?? 0} />
         </Panel>
       </div>
-
-      {status?.current && (
-        <Panel className="mt-4 flex items-center gap-3 p-4">
-          <StatusDot kind="recording" pulse />
-          <div className="text-[13px]">
-            Recording <span className="font-display text-arena-gold">{status.current.map}</span>{" "}
-            <span className="text-arena-faint">since {formatTime(status.current.startedAt)}</span>
-          </div>
-        </Panel>
-      )}
 
       <div className="mt-6">
         <div className="mb-2 flex items-center justify-between">

@@ -25,7 +25,11 @@ export function backgroundColorFor(resolved: ResolvedTheme): string {
 export function titleBarOverlayFor(
   resolved: ResolvedTheme
 ): { color: string; symbolColor: string } {
+  // Both shells are radial gradients (--arena-shell-gradient, App.tsx), not
+  // a flat color — an opaque overlay color would paint a visibly mismatched
+  // solid box behind the window buttons, so both are transparent and let
+  // the gradient show through underneath.
   return resolved === "dark"
-    ? { color: "#000000", symbolColor: "#e5e5e5" }
-    : { color: "#ffffff", symbolColor: "#14213d" };
+    ? { color: "#00000000", symbolColor: "#e5e5e5" }
+    : { color: "#00000000", symbolColor: "#14213d" };
 }
