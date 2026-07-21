@@ -175,11 +175,34 @@ function inline(text: string): ReactNode {
   );
 }
 
+/** A `| cell | cell |` row split into trimmed cell strings (outer pipes
+ * optional, matching how GFM tables are actually written in practice). */
+function splitTableRow(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((c) => c.trim());
+}
+
+/** A table's second line: cells of only `-`/`:` (the header/body divider),
+ * e.g. `| --- | :--: | ---: |`. */
+function isTableSeparator(line: string): boolean {
+  const cells = splitTableRow(line);
+  return cells.length > 0 && cells.every((c) => /^:?-+:?$/.test(c));
+}
+
+function isTableRow(line: string): boolean {
+  return line.includes("|") && line.trim().length > 1;
+}
+
 /** Minimal Markdown renderer for LLM-generated text: ##/### headings,
- * - bullets, **bold**, and paragraphs. Builds React nodes directly (no HTML
- * injection) — deliberately not a full Markdown parser, just the subset the
- * coaching report and Coach Chat prompts are instructed to produce. Used by
- * both `Coaching.tsx` (the full report) and `Chat.tsx` (chat replies). */
+ * - bullets, **bold**, `| a | b |` tables, and paragraphs. Builds React
+ * nodes directly (no HTML injection) — deliberately not a full Markdown
+ * parser, just the subset the coaching report and Coach Chat prompts are
+ * instructed to produce. Used by both `Coaching.tsx` (the full report) and
+ * `Chat.tsx` (chat replies). */
 export function Markdown({ text }: { text: string }) {
   const out: ReactNode[] = [];
   let bullets: string[] = [];
@@ -195,8 +218,55 @@ export function Markdown({ text }: { text: string }) {
     bullets = [];
   };
 
-  for (const raw of text.split("\n")) {
-    const line = raw.replace(/\s+$/, "");
+  const lines = text.split("\n").map((raw) => raw.replace(/\s+$/, ""));
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (
+      isTableRow(line) &&
+      i + 1 < lines.length &&
+      isTableSeparator(lines[i + 1])
+    ) {
+      flush();
+      const header = splitTableRow(line);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && isTableRow(lines[i])) {
+        rows.push(splitTableRow(lines[i]));
+        i += 1;
+      }
+      out.push(
+        <div key={`table${out.length}`} className="my-3 overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr>
+                {header.map((h, hi) => (
+                  <th
+                    key={hi}
+                    className="border-b border-arena-rowline px-2 py-1 font-display text-[11px] tracking-wide text-arena-gold"
+                  >
+                    {inline(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, ri) => (
+                <tr key={ri} className="border-b border-arena-rowline">
+                  {r.map((c, ci) => (
+                    <td key={ci} className="px-2 py-1 align-top">
+                      {inline(c)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      continue;
+    }
+
     if (/^###\s/.test(line)) {
       flush();
       out.push(
@@ -223,6 +293,7 @@ export function Markdown({ text }: { text: string }) {
         </p>
       );
     }
+    i += 1;
   }
   flush();
   return <div className="text-[13px] text-arena-dim">{out}</div>;
