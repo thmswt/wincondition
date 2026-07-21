@@ -11,12 +11,14 @@ function ScoreRow({
   heal,
   dmgMax,
   healMax,
+  showLeft,
 }: {
   p: Player;
   dmg: number;
   heal: number;
   dmgMax: number;
   healMax: number;
+  showLeft: boolean;
 }) {
   const profileUrl = ironforgeUrl(p.name, p.server);
   return (
@@ -56,8 +58,13 @@ function ScoreRow({
         <div className="font-display text-[10px] text-arena-faint">
           {p.class ?? "?"}
           {p.race && ` · ${p.race}`}
-          {p.diedAt != null && (
+          {p.diedAt != null ? (
             <span className="text-arena-bad"> · died {clock(p.diedAt)}</span>
+          ) : (
+            showLeft &&
+            p.leftAt != null && (
+              <span className="text-arena-gold"> · left {clock(p.leftAt)}</span>
+            )
           )}
         </div>
       </div>
@@ -101,6 +108,9 @@ export default function Overview({ doc }: { doc: ArfDocument }) {
 
   const friendly = doc.metadata.players.filter((p) => p.team === "friendly");
   const enemy = doc.metadata.players.filter((p) => p.team === "enemy");
+  const winner = doc.metadata.winner;
+  const showLeftFriendly = winner === "Unknown" || winner === "Enemy";
+  const showLeftEnemy = winner === "Unknown" || winner === "Friendly";
   const topMistakes = [...doc.mistakes]
     .sort((a, b) => b.confidence - a.confidence)
     .slice(0, 3);
@@ -123,6 +133,7 @@ export default function Overview({ doc }: { doc: ArfDocument }) {
               heal={heal[p.name] ?? 0}
               dmgMax={dmgMax}
               healMax={healMax}
+              showLeft={showLeftFriendly}
             />
           ))}
           <div className="px-[18px] pb-1 pt-2 font-display text-[10px] tracking-[1px] text-arena-bad">
@@ -136,6 +147,7 @@ export default function Overview({ doc }: { doc: ArfDocument }) {
               heal={heal[p.name] ?? 0}
               dmgMax={dmgMax}
               healMax={healMax}
+              showLeft={showLeftEnemy}
             />
           ))}
         </Panel>
