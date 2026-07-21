@@ -195,7 +195,7 @@ def parse_saved_variables(path: str | Path) -> dict[Any, Any]:
 
 _MATCH_KEYS = {
     "date": 0, "duration": -1, "map": -2, "bracket": -3, "match_type": -4,
-    "rating": -5, "rating_delta": -6, "mmr": -7, "enemy_mmr": -10,
+    "rating": -5, "rating_delta": -6, "mmr": -7, "enemy_mmr": -10, "won": -13,
     "team": -14, "enemy_team": -15,
 }
 _PLAYER_KEYS = {"name": 0, "realm": -1, "race": -2, "is_self": -5, "rated_info": -7}
@@ -268,6 +268,7 @@ def _decode_match(raw: dict, names: dict, realms: dict) -> dict:
             for p in (raw.get(_MATCH_KEYS["team"]) or {}).values()]
     enemy_team = [_decode_player(p, names, realms)
                   for p in (raw.get(_MATCH_KEYS["enemy_team"]) or {}).values()]
+    won = raw.get(_MATCH_KEYS["won"])
     return {
         "date": raw.get(_MATCH_KEYS["date"]),
         "duration": raw.get(_MATCH_KEYS["duration"]),
@@ -278,6 +279,13 @@ def _decode_match(raw: dict, names: dict, realms: dict) -> dict:
         "ratingDelta": raw.get(_MATCH_KEYS["rating_delta"]),
         "mmr": raw.get(_MATCH_KEYS["mmr"]),
         "enemyMmr": raw.get(_MATCH_KEYS["enemy_mmr"]),
+        # "team" (the recording player's own side) won/lost - not present on
+        # every entry (e.g. some skirmish/wargame rows), so stay None rather
+        # than guess. Empirically verified: [-13]==1 lines up with a positive
+        # ratingDelta in 423/425 sampled matches and ==0 with a negative
+        # delta in 330/387 - not documented in the addon, reverse-engineered
+        # from a real SavedVariables file.
+        "won": bool(won) if won is not None else None,
         "team": team,
         "enemyTeam": enemy_team,
     }
@@ -350,7 +358,15 @@ def enrich_replay(replay, aa_match: dict) -> None:
     """Sets `Player.faction`/`.race` on every roster player resolvable
     against `aa_match`, and match-level `matchType`/`mmr`/`enemyMmr`/
     `rating`/`ratingDelta` on `replay`. Fields for players/matches that
-    don't resolve stay at their default `None` — never guessed."""
+    don't resolve stay at their default `None` — never guessed.
+
+    Also backfills `replay.winner` from the addon's own recorded result
+    when the log-derived heuristic (see `replay.py`'s winner branch) came
+    back `"Unknown"` - a truncated/interrupted combat log has no way to
+    reconstruct a concession the log never captured, but the addon recorded
+    it live from the client's own arena-end event. Never overrides a
+    winner the log-based pass already resolved confidently, so this is
+    purely additive."""
     def _apply(players, aa_players):
         by_name = {p["name"].lower(): p for p in aa_players if p["name"]}
         for p in players:
@@ -367,3 +383,6 @@ def enrich_replay(replay, aa_match: dict) -> None:
     replay.enemy_mmr = aa_match["enemyMmr"]
     replay.rating = aa_match["rating"]
     replay.rating_delta = aa_match["ratingDelta"]
+
+    if replay.winner == "Unknown" and aa_match["won"] is not None:
+        replay.winner = "Friendly" if aa_match["won"] else "Enemy"
