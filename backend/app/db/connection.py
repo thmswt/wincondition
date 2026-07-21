@@ -23,7 +23,11 @@ import psycopg
 from psycopg_pool import ConnectionPool
 
 # Default credentials/host mirror docker-compose.yml + .env.example.
-DEFAULT_DSN = "postgresql://wincondition:wincondition@localhost:5432/wincondition"
+# 127.0.0.1, not localhost: on some Windows/Docker Desktop setups localhost
+# resolves IPv6-first and psycopg_pool's async connect polling hangs forever
+# on that (SSL_STARTUP never completes) even though a plain blocking
+# psycopg.connect() to the same host succeeds fine.
+DEFAULT_DSN = "postgresql://wincondition:wincondition@127.0.0.1:5432/wincondition"
 
 
 def dsn() -> str:
