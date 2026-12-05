@@ -4,8 +4,8 @@
 # Caddy here uses a Cloudflare Origin CA cert instead of its own automatic
 # Let's Encrypt (no public ACME challenge needed/reachable behind Cloudflare).
 #
-# {$WINCONDITION_DOMAIN} / cert paths come from the environment — see
-# infra/README.md for how the Origin CA cert/key land on the instance.
+# {$WINCONDITION_DOMAIN} comes from the environment; the Origin CA cert/key
+# are mounted from ./certs on the host (gitignored, see docker-compose.prod.yml).
 
 {$WINCONDITION_DOMAIN:localhost} {
 	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem

@@ -31,8 +31,8 @@ services:
       WINCONDITION_DATABASE_URL: postgresql://${POSTGRES_USER:-wincondition}:${POSTGRES_PASSWORD:-wincondition}@db:5432/${POSTGRES_DB:-wincondition}
     volumes:
       # ARF documents + prompts, and raw uploaded/ArenaAnalytics logs — real
-      # user data that must survive a container recreate and be covered by
-      # ops/backup.sh, not just the Postgres volume.
+      # user data that must survive a container recreate and be included in
+      # backups, not just the Postgres volume.
       - wincondition_out:/app/out
       - wincondition_uploads:/app/backend/uploads
     depends_on:
@@ -51,8 +51,8 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./frontend/dist:/srv/frontend:ro
-      # Cloudflare Origin CA cert/key (see infra/README.md for how these land
-      # on the instance) — never committed, gitignored like .env.
+      # Cloudflare Origin CA cert/key, placed in ./certs on the host — never
+      # committed, gitignored like .env.
       - ./certs:/etc/caddy/certs:ro
       - caddy_data:/data
     depends_on:
